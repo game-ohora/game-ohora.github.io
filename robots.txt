@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://game.ohora.ai.kr/sitemap.xml

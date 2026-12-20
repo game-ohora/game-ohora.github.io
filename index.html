@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오호라 놀이터 · 게임방과 연습장</title>
 <meta name="description" content="코딩하는그랜파와 AI 글로가 함께 만든 무료 웹 게임과 연습장. 콩콩이의 당근섬 대모험, 데굴데굴 하늘길, 들꽃 피우기 대작전, 등급별 체스, 굴삭기 레버 연습장, 3쿠션 파이브앤하프 연습장.">
+<link rel="canonical" href="https://game.ohora.ai.kr/">
 <meta property="og:title" content="오호라 놀이터">
 <meta property="og:description" content="설치 없이 바로 하는 게임방과 연습장">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +48,7 @@ main{max-width:1100px;margin:0 auto;padding:0 18px 40px}
 .room-head small{color:var(--soft);font-size:16px}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-.card{display:flex;flex-direction:column;text-decoration:none;background:var(--card);border-radius:22px;overflow:hidden;
+.card{display:flex;flex-direction:column;background:var(--card);border-radius:22px;overflow:hidden;
   box-shadow:0 6px 0 var(--line);transition:transform .12s}
 .card:hover{transform:translateY(-4px)}
 .thumb{height:120px;display:grid;place-items:center;font-size:62px;position:relative}
@@ -58,7 +59,12 @@ main{max-width:1100px;margin:0 auto;padding:0 18px 40px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .meta span{font-size:13px;padding:1px 9px;border-radius:999px;background:#f1ead2;color:#5a4f2c}
 .meta span.age{background:#e3f4da;color:#2f6a2a}
-.go{margin-top:8px;font-family:Jua;font-size:17px;color:var(--accent)}
+.card a.main{display:flex;flex-direction:column;flex:1;text-decoration:none;color:inherit}
+.acts{display:flex;justify-content:space-between;align-items:center;padding:0 16px 14px}
+.acts a{font-family:Jua;font-size:17px;text-decoration:none}
+.acts .go{color:var(--accent)}
+.acts .how{color:#2f6a2a;font-size:15px;background:#e3f4da;padding:2px 12px;border-radius:999px}
+.acts a:hover{text-decoration:underline}
 
 .msg{text-align:center;color:var(--soft);padding:30px}
 
@@ -85,7 +91,8 @@ footer a{color:#2f6a2a}
 </main>
 
 <footer>
-  만든 사람 · 코딩하는그랜파(이구남)와 글로 ·
+  만든 사람 · 코딩하는그랜파(이구남)와 글로 · 문의 <a href="mailto:2929nam@gmail.com">2929nam@gmail.com</a><br>
+  <a href="about.html">놀이터 소개</a> · <a href="privacy.html">개인정보처리방침</a> ·
   공부는 <a href="https://ohora.ai.kr" target="_blank" rel="noopener">오호라 학습 사이트</a>에서 해요
 </footer>
 
@@ -105,18 +112,20 @@ footer a{color:#2f6a2a}
   const isNew = d => d && (now - new Date(d).getTime()) / 864e5 <= NEW_DAYS;
 
   const card = it => `
-    <a class="card" href="${esc(it.file)}">
-      <div class="thumb" style="background:linear-gradient(135deg,${esc(it.color)}33,${esc(it.color)}88)">
-        ${isNew(it.added) ? '<span class="new">새로 나왔어요</span>' : ''}
-        <span aria-hidden="true">${esc(it.emoji)}</span>
-      </div>
-      <div class="body">
-        <h3>${esc(it.title)}</h3>
-        <p>${esc(it.desc)}</p>
-        <div class="meta"><span class="age">${esc(it.age)}</span>${(it.tags||[]).map(t => `<span>${esc(t)}</span>`).join('')}</div>
-        <div class="go">하러 가기 →</div>
-      </div>
-    </a>`;
+    <div class="card">
+      <a class="main" href="play.html?g=${esc(it.id)}">
+        <div class="thumb" style="background:linear-gradient(135deg,${esc(it.color)}33,${esc(it.color)}88)">
+          ${isNew(it.added) ? '<span class="new">새로 나왔어요</span>' : ''}
+          <span aria-hidden="true">${esc(it.emoji)}</span>
+        </div>
+        <div class="body">
+          <h3>${esc(it.title)}</h3>
+          <p>${esc(it.desc)}</p>
+          <div class="meta"><span class="age">${esc(it.age)}</span>${(it.tags||[]).map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        </div>
+      </a>
+      <div class="acts"><a class="go" href="play.html?g=${esc(it.id)}">▶ 하러 가기</a><a class="how" href="info/${esc(it.id)}.html">📖 하는 법</a></div>
+    </div>`;
 
   let current = 'all';
   function render() {
@@ -127,7 +136,7 @@ footer a{color:#2f6a2a}
       .map(r => {
         const items = data.items.filter(it => it.room === r.id);
         if (!items.length) return '';
-        return `<section class="room"><div class="room-head"><h2>${esc(r.icon)} ${esc(r.name)}</h2><small>${esc(r.desc)} · ${items.length}개</small></div>
+        return `<section class="room" id="${esc(r.id)}"><div class="room-head"><h2>${esc(r.icon)} ${esc(r.name)}</h2><small>${esc(r.desc)} · ${items.length}개</small></div>
           <div class="grid">${items.map(card).join('')}</div></section>`;
       }).join('');
   }
@@ -136,6 +145,7 @@ footer a{color:#2f6a2a}
     current = b.dataset.r; render();
   });
   render();
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
 })();
 </script>
 </body>

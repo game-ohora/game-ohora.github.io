@@ -1,0 +1,47 @@
+/* 오호라 놀이터 공통 스타일 (소개·안내 페이지용) */
+:root{
+  --sky:#dff3fb; --sky2:#b9e4f6;
+  --ink:#22331f; --soft:#5a6b55; --card:#fffdf6; --line:#e6dcbc;
+  --accent:#ff5d8f; --green:#2f6a2a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:17px/1.75 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:#fbf8ee}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+a{color:var(--green)}
+
+.topnav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;background:linear-gradient(var(--sky2),var(--sky));}
+.topnav .home{font-family:Jua;font-size:22px;color:#1f4a26;text-decoration:none}
+.topnav .home span{color:var(--accent)}
+.topnav nav{display:flex;gap:14px;margin-left:auto;font-size:15px}
+.topnav nav a{color:#2f4a2c;text-decoration:none}
+.topnav nav a:hover{text-decoration:underline}
+
+.page{max-width:820px;margin:0 auto;padding:26px 18px 50px}
+.page h1{font-size:clamp(30px,6vw,44px);line-height:1.2;margin:0 0 6px}
+.page h2{font-size:26px;margin:34px 0 10px}
+.lead{font-size:18px;color:#36502f}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.badges span{font-size:14px;padding:2px 11px;border-radius:999px;background:#f1ead2;color:#5a4f2c}
+.badges span.age{background:#e3f4da;color:var(--green)}
+
+.hero{border-radius:24px;padding:26px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.hero .emo{font-size:84px;line-height:1}
+.hero .txt{flex:1;min-width:240px}
+
+.play{display:inline-block;font-family:Jua;font-size:22px;background:var(--accent);color:#fff;text-decoration:none;
+  padding:12px 30px;border-radius:999px;box-shadow:0 5px 0 #c23a66;margin:6px 0}
+.play:active{transform:translateY(2px);box-shadow:0 3px 0 #c23a66}
+
+.box{background:var(--card);border-radius:20px;padding:18px 22px;box-shadow:0 5px 0 var(--line)}
+.box ol,.box ul{margin:0;padding-left:22px}
+.box li{margin:6px 0}
+.story{background:#fff6e3;border-left:5px solid #ffc93c;border-radius:0 16px 16px 0;padding:14px 18px}
+
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.more a{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px;text-decoration:none;color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.more a b{font-family:Jua;font-weight:400;font-size:17px}
+.more a span.e{font-size:30px}
+
+footer.site{text-align:center;color:var(--soft);font-size:14px;padding:26px 16px 40px;border-top:1px solid var(--line);max-width:1100px;margin:0 auto}
+footer.site a{color:var(--green)}

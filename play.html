@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>오호라 놀이터</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b2140;overflow:hidden}
+.bar{position:fixed;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:#fffdf6;border-bottom:3px solid #e6dcbc;font-family:Jua,system-ui,sans-serif;z-index:5}
+.bar a,.bar button{font:inherit;font-size:16px;border:0;border-radius:999px;padding:5px 13px;cursor:pointer;text-decoration:none;
+  background:#f1ead2;color:#22331f;white-space:nowrap}
+.bar a.home{background:#ff5d8f;color:#fff}
+.bar .title{flex:1;min-width:0;text-align:center;font-size:18px;color:#22331f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+iframe{position:fixed;left:0;right:0;top:46px;bottom:0;width:100%;height:calc(100% - 46px);border:0;display:block;background:#fff}
+.msg{color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:90px 20px}
+.msg a{color:#ffc93c}
+@media(max-width:520px){.bar .lbl{display:none}.bar .title{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="home" href="./" title="놀이터로 돌아가기">🏠 <span class="lbl">놀이터</span></a>
+  <div class="title" id="title"></div>
+  <a id="info" href="#" title="하는 법과 소개">📖 <span class="lbl">하는 법</span></a>
+  <button id="full" title="크게 보기">⛶ <span class="lbl">크게</span></button>
+</div>
+<div id="slot"></div>
+<script>
+(async () => {
+  const id = new URLSearchParams(location.search).get('g');
+  const slot = document.getElementById('slot');
+  let it = null;
+  try {
+    const reg = await (await fetch('registry.json', {cache: 'no-cache'})).json();
+    it = reg.items.find(x => x.id === id);
+  } catch (e) {}
+  if (!it) {
+    slot.innerHTML = '<p class="msg">작품을 찾지 못했어요. <a href="./">놀이터로 돌아가기</a></p>';
+    return;
+  }
+  document.title = it.title + ' | 오호라 놀이터';
+  document.getElementById('title').textContent = it.emoji + ' ' + it.title;
+  document.getElementById('info').href = 'info/' + it.id + '.html';
+  const f = document.createElement('iframe');
+  f.src = it.file;
+  f.title = it.title;
+  f.allow = 'fullscreen; autoplay; gamepad';
+  f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} });
+  slot.appendChild(f);
+  document.getElementById('full').onclick = () => {
+    const el = f;
+    (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+    setTimeout(() => { try { f.contentWindow.focus(); } catch (e) {} }, 300);
+  };
+})();
+</script>
+</body>
+</html>
