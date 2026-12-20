@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>오목 한 판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2116;--soft:#6b5a45;--card:#fffaf0;--line:#e3d3b0;--accent:#ff5d8f;--wood1:#e9c27a;--wood2:#d9a956;--green:#2f6a2a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#f6eddc,#efe2c6);min-height:100vh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,button,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+button{font-size:17px;border:0;border-radius:14px;padding:9px 16px;min-height:44px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--accent);color:#fff;box-shadow:0 3px 0 #c23a66}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+
+/* 시작 화면 */
+#start{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+#start h1{font-size:clamp(38px,8vw,58px);margin:4px 0 0;line-height:1.1}
+#start .sub{color:var(--soft);margin:6px 0 16px;font-size:17px}
+.sec{margin:16px 0 6px;font-family:Jua;font-size:20px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button.on{background:#2b2116;color:#fff;box-shadow:0 3px 0 #000}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.lv{text-align:left;padding:10px 12px;display:flex;gap:10px;align-items:center;min-height:64px}
+.lv .ic{font-size:30px}
+.lv b{display:block;font-weight:400;font-size:18px}
+.lv small{display:block;color:var(--soft);font-family:"Gowun Dodum";font-size:13px;line-height:1.35}
+.lv.on{outline:3px solid var(--accent)}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;color:var(--soft)}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts input{width:18px;height:18px}
+#go{font-size:22px;padding:12px 34px;margin-top:20px}
+.rule{margin-top:22px;background:var(--card);border-radius:16px;padding:12px 16px;color:var(--soft);font-size:15px;box-shadow:0 4px 0 var(--line)}
+.rule b{color:var(--ink)}
+
+/* 대국 화면 */
+#game{display:flex;gap:18px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:14px 10px 30px}
+#boardBox{position:relative;width:min(94vw,calc(100vh - 40px),640px);aspect-ratio:1;touch-action:none}
+#board{width:100%;height:100%;display:block;border-radius:12px;box-shadow:0 10px 26px rgba(80,50,10,.35);cursor:pointer}
+#side{width:min(94vw,300px);display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 0 var(--line)}
+.who{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.who div{display:flex;align-items:center;gap:8px;font-family:Jua;font-size:17px}
+.st{width:22px;height:22px;border-radius:50%;display:inline-block;flex:none}
+.st.b{background:radial-gradient(circle at 35% 30%,#666,#111 65%)}
+.st.w{background:radial-gradient(circle at 35% 30%,#fff,#d8d2c4 70%);box-shadow:inset 0 0 0 1px #b8ad97}
+.who .turn{outline:3px solid var(--accent);outline-offset:3px;border-radius:50%}
+#status{font-family:Jua;font-size:20px;min-height:30px}
+#sub{color:var(--soft);font-size:14px;min-height:22px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tip{font-size:13px;color:var(--soft)}
+
+/* 결과 */
+.ov{position:fixed;inset:0;background:rgba(40,25,5,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.box{background:var(--card);border-radius:22px;padding:22px 24px;text-align:center;width:min(380px,100%);box-shadow:0 8px 0 var(--line);animation:pop .35s}
+@keyframes pop{from{transform:scale(.75);opacity:0}}
+.box .big{font-size:56px;line-height:1.1}
+.box h2{margin:4px 0;font-size:30px}
+.box p{color:var(--soft);margin:6px 0 14px}
+.box .btns{grid-template-columns:1fr 1fr}
+@media(max-width:700px){#side{width:min(94vw,640px)}#side .btns{grid-template-columns:repeat(4,1fr)}#side .btns button{padding:8px 4px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.box{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="start">
+  <h1>⚫ 오목 한 판 ⚪</h1>
+  <p class="sub">가로·세로·대각선으로 내 돌 다섯 개를 먼저 잇는 사람이 이겨요.<br>새싹부터 마스터까지 6단계 컴퓨터와 두거나, 옆 사람과 둘이서 둘 수 있어요.</p>
+
+  <div class="sec">누구와 둘까요?</div>
+  <div class="seg" id="modeSeg">
+    <button data-m="cpu" class="on">🤖 컴퓨터와</button>
+    <button data-m="two">👫 둘이서 (한 화면)</button>
+  </div>
+
+  <div id="cpuOpts">
+    <div class="sec">컴퓨터 등급</div>
+    <div class="levels" id="levels"></div>
+    <div class="sec">내 돌</div>
+    <div class="seg" id="colorSeg">
+      <button data-c="b" class="on">⚫ 흑 (먼저 둠)</button>
+      <button data-c="w">⚪ 백</button>
+      <button data-c="r">🎲 무작위</button>
+    </div>
+  </div>
+
+  <div class="opts">
+    <label><input type="checkbox" id="optLast" checked> 마지막 수 표시</label>
+    <label><input type="checkbox" id="optNum"> 수 번호 보기</label>
+    <label><input type="checkbox" id="optSound" checked> 소리</label>
+  </div>
+
+  <button class="main" id="go">대국 시작 ▶</button>
+
+  <div class="rule">
+    <b>두는 법</b> 판의 빈 곳을 누르면 돌이 놓여요. 휴대폰에서는 실수하지 않게 <b>한 번 누르면 자리 표시, 같은 곳을 한 번 더 누르면 놓기</b>예요.<br>
+    <b>규칙</b> 흑이 먼저 둬요. 다섯 개 이상 이으면 이겨요(금수 없는 자유 오목). 판이 가득 차면 무승부예요.<br>
+    <b>도우미</b> [무르기]는 내 수와 컴퓨터 수를 한 번에 되돌려요. [힌트]는 추천 자리를 깜빡여 보여 줘요.
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div id="boardBox"><canvas id="board" aria-label="오목판"></canvas></div>
+  <aside id="side">
+    <div class="card who">
+      <div><span class="st b" id="dotB"></span><span id="nameB">흑</span></div>
+      <div><span id="nameW">백</span><span class="st w" id="dotW"></span></div>
+    </div>
+    <div class="card"><div id="status">흑 차례예요</div><div id="sub"></div></div>
+    <div class="btns">
+      <button id="bUndo">↩ 무르기</button>
+      <button id="bHint">💡 힌트</button>
+      <button id="bNew">🔄 새 판</button>
+      <button id="bHome">🏠 처음</button>
+    </div>
+    <div class="tip" id="tip"></div>
+  </aside>
+</section>
+
+<div class="ov hidden" id="ov"><div class="box" id="ovBox"></div></div>
+
+<script>
+'use strict';
+/* ==================== 오목 엔진 (화면과 분리) ==================== */
+const N = 15, NN = N * N;
+const ENGINE = (() => {
+  // 다섯 칸짜리 줄(오목 판정 단위)을 모두 미리 만들어 둔다
+  const tuples = [], cellT = Array.from({length: NN}, () => []);
+  const D = [[1,0],[0,1],[1,1],[1,-1]];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (const [dx, dy] of D) {
+    const ex = x + dx * 4, ey = y + dy * 4;
+    if (ex < 0 || ex >= N || ey < 0 || ey >= N) continue;
+    const t = [];
+    for (let k = 0; k < 5; k++) t.push((y + dy * k) * N + (x + dx * k));
+    const id = tuples.length; tuples.push(t);
+    for (const c of t) cellT[c].push(id);
+  }
+  // 자리 점수표: [내 돌 수][상대 돌 수] (섞여 있으면 0)
+  const ATK = [7, 35, 800, 15000, 800000], DEF = [0, 15, 400, 1800, 100000];
+  function cellScore(b, c, p, defW = 1) {
+    const o = 3 - p; let s = 0;
+    for (const id of cellT[c]) {
+      let a = 0, d = 0;
+      for (const q of tuples[id]) { const v = b[q]; if (v === p) a++; else if (v === o) d++; }
+      if (a && d) continue;
+      if (d) s += DEF[d] * defW; else s += ATK[a];
+    }
+    return s;
+  }
+  // 둘 만한 자리: 놓인 돌에서 두 칸 안쪽의 빈 곳
+  function candidates(b) {
+    const mark = new Uint8Array(NN); let any = false;
+    for (let c = 0; c < NN; c++) if (b[c]) {
+      any = true; const x = c % N, y = (c / N) | 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < N && ny >= 0 && ny < N && !b[ny * N + nx]) mark[ny * N + nx] = 1;
+      }
+    }
+    if (!any) return [((N / 2) | 0) * N + ((N / 2) | 0)];
+    const out = []; for (let c = 0; c < NN; c++) if (mark[c]) out.push(c);
+    return out;
+  }
+  function isWin(b, c) {
+    const p = b[c]; if (!p) return null;
+    const x = c % N, y = (c / N) | 0;
+    for (const [dx, dy] of D) {
+      const line = [c];
+      for (let s = 1; s < N; s++) { const nx = x + dx * s, ny = y + dy * s; if (nx < 0 || nx >= N || ny < 0 || ny >= N || b[ny * N + nx] !== p) break; line.push(ny * N + nx); }
+      for (let s = 1; s < N; s++) { const nx = x - dx * s, ny = y - dy * s; if (nx < 0 || nx >= N || ny < 0 || ny >= N || b[ny * N + nx] !== p) break; line.unshift(ny * N + nx); }
+      if (line.length >= 5) return line;
+    }
+    return null;
+  }
+  // 판 전체 형세 (p 입장)
+  const V = [0, 2, 30, 400, 9000];
+  function evalBoard(b, p) {
+    const o = 3 - p; let s = 0;
+    for (const t of tuples) {
+      let a = 0, d = 0;
+      for (const q of t) { const v = b[q]; if (v === p) a++; else if (v === o) d++; }
+      if (a && !d) s += V[a]; else if (d && !a) s -= V[d] * 3;
+    }
+    return s;
+  }
+  function ranked(b, p, defW = 1) {
+    return candidates(b).map(c => ({c, s: cellScore(b, c, p, defW)})).sort((u, v) => v.s - u.s);
+  }
+  const WIN = 1e9;
+  function negamax(b, p, depth, alpha, beta, K) {
+    const list = ranked(b, p).slice(0, K);
+    if (!list.length) return 0;
+    let best = -Infinity;
+    for (const {c} of list) {
+      b[c] = p;
+      let v;
+      if (isWin(b, c)) v = WIN + depth;
+      else if (depth <= 1) v = evalBoard(b, p);
+      else v = -negamax(b, 3 - p, depth - 1, -beta, -alpha, K);
+      b[c] = 0;
+      if (v > best) best = v;
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  // 바로 이기는 자리 / 꼭 막아야 하는 자리
+  function urgent(b, p) {
+    const o = 3 - p, cs = candidates(b);
+    for (const c of cs) { b[c] = p; const w = isWin(b, c); b[c] = 0; if (w) return c; }
+    for (const c of cs) { b[c] = o; const w = isWin(b, c); b[c] = 0; if (w) return c; }
+    return -1;
+  }
+  const LEVELS = [
+    {pick: 6, defW: 0.25, blunder: 0.25},
+    {pick: 3, defW: 0.6, blunder: 0.08},
+    {pick: 1, defW: 1},
+    {depth: 2, K: 10},
+    {depth: 3, K: 10},
+    {depth: 4, K: 12}
+  ];
+  function choose(b, p, lv) {
+    const L = LEVELS[lv];
+    const cs = candidates(b);
+    if (cs.length === 1 && !b.some(v => v)) return cs[0];
+    if (L.depth) {
+      const u = urgent(b, p); if (u >= 0) return u;
+      const list = ranked(b, p).slice(0, L.K);
+      let best = list[0].c, bv = -Infinity, alpha = -Infinity;
+      for (const {c} of list) {
+        b[c] = p;
+        const v = isWin(b, c) ? WIN + 99 : -negamax(b, 3 - p, L.depth - 1, -Infinity, -alpha, L.K);
+        b[c] = 0;
+        if (v > bv) { bv = v; best = c; }
+        if (v > alpha) alpha = v;
+      }
+      return best;
+    }
+    if (lv >= 1) { const u = urgent(b, p); if (u >= 0 && Math.random() > (L.blunder || 0)) return u; }
+    else { // 새싹: 이길 수 있으면 대체로 이기지만 막기는 자주 놓침
+      const cs2 = candidates(b);
+      for (const c of cs2) { b[c] = p; const w = isWin(b, c); b[c] = 0; if (w && Math.random() > 0.2) return c; }
+    }
+    const list = ranked(b, p, L.defW);
+    if (L.pick === 1) {
+      const top = list.filter(x => x.s >= list[0].s * 0.97);
+      return top[(Math.random() * top.length) | 0].c;
+    }
+    if (Math.random() < (L.blunder || 0)) { const near = list.slice(0, 12); return near[(Math.random() * near.length) | 0].c; }
+    const top = list.slice(0, L.pick);
+    return top[(Math.random() * top.length) | 0].c;
+  }
+  function hint(b, p) { return choose(b, p, 4); }
+  return {choose, hint, isWin, candidates};
+})();
+/* ==================== 엔진 끝 ==================== */
+
+const $ = id => document.getElementById(id);
+const GRADES = [
+  {ic: '🌱', name: '새싹', desc: '막 배운 친구처럼 자주 놓쳐요'},
+  {ic: '🥉', name: '브론즈', desc: '눈앞의 넷은 막아요'},
+  {ic: '🥈', name: '실버', desc: '공격과 수비를 고루 봐요'},
+  {ic: '🥇', name: '골드', desc: '한 수 앞을 내다봐요'},
+  {ic: '💎', name: '플래티넘', desc: '두 수 앞까지 읽어요'},
+  {ic: '🏆', name: '마스터', desc: '세 수 앞까지 읽는 최강'}
+];
+const KEY = 'ohora-omok-v1';
+let save = {rec: {}, lv: 0, color: 'b', mode: 'cpu', last: true, num: false, sound: true};
+try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+let G = null, ghost = -1, hintCell = -1, hintT = 0, busy = false;
+
+/* ---------- 시작 화면 ---------- */
+function recText(i) { const r = save.rec[i]; if (!r) return GRADES[i].desc; return `${r.w ? '🏅 ' : ''}승 ${r.w || 0} · 패 ${r.l || 0}${r.d ? ' · 무 ' + r.d : ''}`; }
+function renderStart() {
+  $('levels').innerHTML = GRADES.map((g, i) => `<button class="lv ${i === save.lv ? 'on' : ''}" data-l="${i}"><span class="ic">${g.ic}</span><span><b>${i + 1}. ${g.name}</b><small>${recText(i)}</small></span></button>`).join('');
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === save.mode));
+  document.querySelectorAll('#colorSeg button').forEach(b => b.classList.toggle('on', b.dataset.c === save.color));
+  $('cpuOpts').classList.toggle('hidden', save.mode !== 'cpu');
+  $('optLast').checked = save.last; $('optNum').checked = save.num; $('optSound').checked = save.sound;
+}
+$('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; save.lv = +b.dataset.l; store(); renderStart(); };
+$('modeSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; save.mode = b.dataset.m; store(); renderStart(); };
+$('colorSeg').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; save.color = b.dataset.c; store(); renderStart(); };
+['optLast', 'optNum', 'optSound'].forEach(id => $(id).onchange = e => { save[{optLast: 'last', optNum: 'num', optSound: 'sound'}[id]] = e.target.checked; store(); draw(); });
+$('go').onclick = startGame;
+
+/* ---------- 대국 ---------- */
+function startGame() {
+  const human = save.mode === 'two' ? 0 : (save.color === 'r' ? (Math.random() < .5 ? 1 : 2) : (save.color === 'b' ? 1 : 2));
+  G = {b: new Int8Array(NN), turn: 1, moves: [], human, cpu: human ? 3 - human : 0, lv: save.lv, over: null};
+  ghost = -1; hintCell = -1; busy = false;
+  $('start').classList.add('hidden'); $('game').classList.remove('hidden'); $('ov').classList.add('hidden');
+  if (save.mode === 'cpu') {
+    const g = GRADES[G.lv];
+    $('nameB').textContent = G.human === 1 ? '나' : `${g.ic} ${g.name}`;
+    $('nameW').textContent = G.human === 2 ? '나' : `${g.ic} ${g.name}`;
+  } else { $('nameB').textContent = '흑'; $('nameW').textContent = '백'; }
+  $('tip').textContent = isTouch() ? '한 번 누르면 자리 표시, 같은 곳을 한 번 더 누르면 놓여요.' : '빈 곳을 누르면 돌이 놓여요.';
+  resize(); update();
+  if (G.cpu === 1) cpuMove();
+}
+function place(c) {
+  if (!G || G.over || G.b[c]) return false;
+  G.b[c] = G.turn; G.moves.push(c); ghost = -1; hintCell = -1;
+  tone(G.turn === 1 ? 300 : 360, .07, 'triangle', .25);
+  const line = ENGINE.isWin(G.b, c);
+  if (line) { G.over = {winner: G.turn, line}; finish(); }
+  else if (G.moves.length === NN) { G.over = {winner: 0, line: null}; finish(); }
+  else G.turn = 3 - G.turn;
+  update(); return true;
+}
+function cpuMove() {
+  if (!G || G.over || G.turn !== G.cpu) return;
+  busy = true; update();
+  const t0 = performance.now(), gref = G;
+  setTimeout(() => {
+    if (G !== gref) return;
+    const c = ENGINE.choose(G.b, G.cpu, G.lv);
+    const wait = Math.max(0, 450 - (performance.now() - t0));
+    setTimeout(() => { if (G !== gref) return; busy = false; place(c); }, wait);
+  }, 40);
+}
+function humanTap(c) {
+  if (!G || G.over || busy || G.b[c]) return;
+  if (save.mode === 'cpu' && G.turn !== G.human) return;
+  if (place(c) && save.mode === 'cpu') cpuMove();
+}
+function finish() {
+  const o = G.over;
+  if (save.mode === 'cpu') {
+    const r = save.rec[G.lv] = save.rec[G.lv] || {w: 0, l: 0, d: 0};
+    if (o.winner === 0) r.d++; else if (o.winner === G.human) r.w++; else r.l++;
+    store();
+  }
+  const win = o.winner && (save.mode === 'two' || o.winner === G.human);
+  if (win) [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .2, i * .11));
+  else if (o.winner) [392, 330, 262].forEach((f, i) => tone(f, .28, 'sine', .18, i * .15));
+  setTimeout(showResult, 900);
+}
+function showResult() {
+  if (!G || !G.over) return;
+  const o = G.over, g = GRADES[G.lv], next = GRADES[G.lv + 1];
+  let h;
+  if (o.winner === 0) h = `<div class="big">🤝</div><h2>무승부</h2><p>판이 가득 찼어요. 팽팽한 승부였어요!</p>`;
+  else if (save.mode === 'two') h = `<div class="big">🎉</div><h2>${o.winner === 1 ? '흑' : '백'} 승리!</h2><p>${G.moves.length}수 만에 다섯 개를 이었어요.</p>`;
+  else if (o.winner === G.human) h = `<div class="big">${g.ic}🎉</div><h2>승리!</h2><p><b>${g.name}</b> 컴퓨터를 ${G.moves.length}수 만에 이겼어요.${next ? `<br>이제 <b>${next.ic} ${next.name}</b>에 도전해 볼까요?` : '<br>마스터를 꺾은 진짜 고수예요!'}</p>`;
+  else h = `<div class="big">😢</div><h2>아쉽게 졌어요</h2><p>[무르기]로 되돌려서 어디서 막았어야 했는지 찾아보세요.</p>`;
+  const nextBtn = save.mode === 'cpu' && o.winner === G.human && next ? `<button class="main" id="oNext">${next.ic} 다음 등급</button>` : `<button class="main" id="oAgain">다시 하기</button>`;
+  h += `<div class="btns">${nextBtn}<button id="oLook">판 살펴보기</button></div><button id="oHome" style="margin-top:8px;width:100%">처음 화면</button>`;
+  $('ovBox').innerHTML = h; $('ov').classList.remove('hidden');
+  const n = $('oNext'); if (n) n.onclick = () => { save.lv++; store(); startGame(); };
+  const a = $('oAgain'); if (a) a.onclick = startGame;
+  $('oLook').onclick = () => $('ov').classList.add('hidden');
+  $('oHome').onclick = goHome;
+}
+function goHome() { G = null; busy = false; $('ov').classList.add('hidden'); $('game').classList.add('hidden'); $('start').classList.remove('hidden'); renderStart(); }
+function undo() {
+  if (!G || busy || !G.moves.length) return;
+  const steps = save.mode === 'two' ? 1 : (G.turn === G.human && !G.over ? 2 : (G.over && G.over.winner === G.human ? 1 : 2));
+  for (let i = 0; i < steps && G.moves.length; i++) { const c = G.moves.pop(); G.b[c] = 0; }
+  G.over = null; G.turn = G.moves.length % 2 ? 2 : 1; ghost = -1; hintCell = -1;
+  if (save.mode === 'cpu' && G.turn === G.cpu) cpuMove();
+  update();
+}
+function doHint() {
+  if (!G || G.over || busy) return;
+  if (save.mode === 'cpu' && G.turn !== G.human) return;
+  busy = true; $('sub').textContent = '💡 좋은 자리를 찾는 중…';
+  setTimeout(() => { hintCell = ENGINE.hint(G.b, G.turn); hintT = performance.now(); busy = false; update(); $('sub').textContent = '💡 깜빡이는 자리가 추천 수예요.'; }, 30);
+}
+$('bUndo').onclick = undo; $('bHint').onclick = doHint; $('bNew').onclick = startGame; $('bHome').onclick = goHome;
+
+function update() {
+  if (!G) return;
+  const tb = G.turn === 1;
+  $('dotB').classList.toggle('turn', !G.over && tb); $('dotW').classList.toggle('turn', !G.over && !tb);
+  let s, sub = '';
+  if (G.over) s = G.over.winner === 0 ? '🤝 무승부' : (save.mode === 'two' ? `🎉 ${G.over.winner === 1 ? '흑' : '백'} 승리!` : (G.over.winner === G.human ? '🎉 이겼어요!' : '😢 졌어요'));
+  else if (save.mode === 'two') s = `${tb ? '⚫ 흑' : '⚪ 백'} 차례예요`;
+  else if (G.turn === G.human) s = '내 차례예요';
+  else { s = `${GRADES[G.lv].ic} 컴퓨터가 생각 중…`; }
+  if (!G.over) sub = `${G.moves.length}수째`;
+  $('status').textContent = s; if (hintCell < 0) $('sub').textContent = sub;
+  $('bUndo').disabled = busy || !G.moves.length || (save.mode === 'cpu' && G.moves.length < (G.human === 2 ? 2 : 1));
+  $('bHint').disabled = busy || !!G.over || (save.mode === 'cpu' && G.turn !== G.human);
+  draw();
+}
+
+/* ---------- 그리기 ---------- */
+const cv = $('board'), cx = cv.getContext('2d');
+let S = 600, cell = 40, pad = 20, dpr = 1;
+function resize() {
+  const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
+  S = r.width || 600; cv.width = S * dpr; cv.height = S * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cell = S / (N + 1); pad = cell; draw();
+}
+addEventListener('resize', resize);
+const P = i => pad + i * cell;
+function draw() {
+  if (!G) return;
+  const g = cx.createLinearGradient(0, 0, S, S); g.addColorStop(0, '#ecc884'); g.addColorStop(1, '#d6a454');
+  cx.fillStyle = g; cx.fillRect(0, 0, S, S);
+  cx.strokeStyle = 'rgba(90,60,20,.75)'; cx.lineWidth = Math.max(1, S / 600);
+  for (let i = 0; i < N; i++) {
+    cx.beginPath(); cx.moveTo(P(0), P(i)); cx.lineTo(P(N - 1), P(i)); cx.stroke();
+    cx.beginPath(); cx.moveTo(P(i), P(0)); cx.lineTo(P(i), P(N - 1)); cx.stroke();
+  }
+  cx.fillStyle = 'rgba(90,60,20,.85)';
+  for (const [x, y] of [[3,3],[11,3],[7,7],[3,11],[11,11]]) { cx.beginPath(); cx.arc(P(x), P(y), cell * .11, 0, 7); cx.fill(); }
+  const r = cell * .45, last = G.moves[G.moves.length - 1], win = G.over && G.over.line ? new Set(G.over.line) : null;
+  G.moves.forEach((c, i) => {
+    const x = P(c % N), y = P((c / N) | 0), black = G.b[c] === 1;
+    cx.save(); cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = r * .35; cx.shadowOffsetY = r * .12;
+    const gg = cx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
+    if (black) { gg.addColorStop(0, '#6a6a6a'); gg.addColorStop(1, '#0d0d0d'); } else { gg.addColorStop(0, '#ffffff'); gg.addColorStop(1, '#d9d2c3'); }
+    cx.fillStyle = gg; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.restore();
+    if (win && win.has(c)) { cx.strokeStyle = '#ff5d8f'; cx.lineWidth = r * .22; cx.beginPath(); cx.arc(x, y, r * .78, 0, 7); cx.stroke(); }
+    if (save.num) { cx.fillStyle = black ? '#fff' : '#222'; cx.font = `${Math.max(8, r * (i + 1 > 99 ? .7 : .85))}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(i + 1, x, y + 1); }
+    else if (save.last && c === last && !win) { cx.fillStyle = '#ff5d8f'; cx.beginPath(); cx.arc(x, y, r * .28, 0, 7); cx.fill(); }
+  });
+  if (ghost >= 0 && !G.b[ghost]) {
+    const x = P(ghost % N), y = P((ghost / N) | 0);
+    cx.globalAlpha = .5; cx.fillStyle = G.turn === 1 ? '#111' : '#fff'; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.globalAlpha = 1;
+    cx.strokeStyle = '#ff5d8f'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, r + 2, 0, 7); cx.stroke();
+  }
+  if (hintCell >= 0 && !G.b[hintCell]) {
+    const x = P(hintCell % N), y = P((hintCell / N) | 0), a = .5 + .5 * Math.sin((performance.now() - hintT) / 160);
+    cx.strokeStyle = `rgba(47,106,42,${.4 + .6 * a})`; cx.lineWidth = r * .25; cx.beginPath(); cx.arc(x, y, r * .9, 0, 7); cx.stroke();
+  }
+}
+(function loop() { if (G && hintCell >= 0) draw(); requestAnimationFrame(loop); })();
+
+/* ---------- 입력 ---------- */
+const isTouch = () => matchMedia('(pointer:coarse)').matches;
+function cellAt(e) {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * S, y = (e.clientY - r.top) / r.height * S;
+  const i = Math.round((x - pad) / cell), j = Math.round((y - pad) / cell);
+  if (i < 0 || i >= N || j < 0 || j >= N) return -1;
+  return j * N + i;
+}
+cv.addEventListener('pointerdown', e => {
+  ac();
+  const c = cellAt(e); if (c < 0 || !G || G.over || busy || G.b[c]) return;
+  if (save.mode === 'cpu' && G.turn !== G.human) return;
+  if (e.pointerType === 'mouse') { humanTap(c); return; }
+  if (ghost === c) humanTap(c); else { ghost = c; draw(); }
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !G || G.over || busy) return;
+  if (save.mode === 'cpu' && G.turn !== G.human) { if (ghost >= 0) { ghost = -1; draw(); } return; }
+  const c = cellAt(e), n = c >= 0 && !G.b[c] ? c : -1;
+  if (n !== ghost) { ghost = n; draw(); }
+});
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && ghost >= 0) { ghost = -1; draw(); } });
+addEventListener('keydown', e => {
+  if (!G) return;
+  if (e.key === 'z' || e.key === 'Z') undo();
+  else if (e.key === 'h' || e.key === 'H') doHint();
+});
+
+/* ---------- 소리 ---------- */
+let AC = null;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function tone(f, d, type, v, when = 0) {
+  if (!save.sound || !ac()) return;
+  const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+
+renderStart();
+window.__omok = {ENGINE, get G() { return G; }, startGame, place};
+</script>
+</body>
+</html>
