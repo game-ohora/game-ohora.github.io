@@ -1,0 +1,80 @@
+{
+  "rooms": [
+    { "id": "games", "name": "게임방", "icon": "🎮", "desc": "아이부터 어른까지 함께 즐기는 게임" },
+    { "id": "practice", "name": "연습장", "icon": "🛠", "desc": "취미와 기술을 익히는 시뮬레이션" }
+  ],
+  "items": [
+    {
+      "id": "kongkong",
+      "room": "games",
+      "file": "games/kongkong.html",
+      "emoji": "🐰",
+      "title": "콩콩이의 당근섬 대모험",
+      "desc": "토끼 콩콩이와 달리고 점프해서 무지개 문까지! 당근을 모으고 숨은 황금 당근도 찾아요.",
+      "age": "유아~초등",
+      "tags": ["달리기", "점프", "4단계"],
+      "color": "#ff9a2e",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "sky-roll",
+      "room": "games",
+      "file": "games/sky-roll.html",
+      "emoji": "⚽",
+      "title": "데굴데굴 하늘길",
+      "desc": "하늘 위 타일 길을 공이 굴러가요. 구멍은 피하고 점프 타일로 훌쩍! 내가 만든 길도 달려 봐요.",
+      "age": "어린이~어른",
+      "tags": ["3D", "반사신경", "맵 만들기"],
+      "color": "#4aa8ff",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "wildflower-flip",
+      "room": "games",
+      "file": "games/wildflower-flip.html",
+      "emoji": "🌼",
+      "title": "들꽃 피우기 대작전",
+      "desc": "꽃봉오리를 누르면 이웃 꽃까지 함께 뒤집혀요. 순서를 잘 생각해서 들판의 꽃을 모두 피워요.",
+      "age": "초등 고학년~어른",
+      "tags": ["생각 퍼즐", "힌트", "끝없는 도전"],
+      "color": "#ff5d8f",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "chess",
+      "room": "games",
+      "file": "games/chess.html",
+      "emoji": "♞",
+      "title": "등급별 체스 도전",
+      "desc": "새싹부터 마스터까지 6단계 컴퓨터와 한 판! 힌트와 무르기로 배우면서 둘 수 있어요.",
+      "age": "청소년~어른",
+      "tags": ["두뇌", "6단계", "힌트"],
+      "color": "#3d5245",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "excavator",
+      "room": "practice",
+      "file": "practice/excavator.html",
+      "emoji": "🏗️",
+      "title": "굴삭기 레버 연습장",
+      "desc": "3D 작업장에서 굴삭기 레버를 직접 움직여 봐요. 붐·암·버킷 조작 감각을 익히는 연습 도구예요.",
+      "age": "어른",
+      "tags": ["3D", "레버 조작", "자격증 준비"],
+      "color": "#f2b705",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "billiards-five-half",
+      "room": "practice",
+      "file": "practice/billiards-five-half.html",
+      "emoji": "🎱",
+      "title": "파이브앤하프 시스템 연습장",
+      "desc": "3쿠션 당구의 파이브앤하프 공식을 당구대 위에서 눈으로 익혀요. 겨냥 퀴즈와 계산 퀴즈도 있어요.",
+      "age": "어른 (당구 동호인)",
+      "tags": ["3쿠션", "공식", "퀴즈"],
+      "color": "#2a7bb6",
+      "added": "2026-12-20"
+    }
+  ]
+}

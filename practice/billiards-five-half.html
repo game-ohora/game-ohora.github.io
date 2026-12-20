@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파이브앤하프 시스템 연습장</title>
+<meta name="claude:search" content="3쿠션 당구의 파이브앤하프(코너5) 다이아몬드 시스템을 익히는 연습 도구. 위에서 본 당구대에 수구 수, 1쿠션 수, 3쿠션 수를 표시하고 수구 수 − 3쿠션 수 = 1쿠션 수 공식을 선과 숫자로 보여 준다. 수구를 옮기고 겨냥점을 고르며 겨냥 퀴즈와 계산 퀴즈를 풀 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 굴삭기 연습장과 같은 다크 계기판 스타일. 가운데 당구대, 왼쪽 설명·계산판, 아래 조작 안내. */
+:root {
+  color-scheme: dark;
+  --bg: #14181d;
+  --panel: #1a2027;
+  --line: #343d47;
+  --fg: #e8ecef;
+  --muted: #9aa6b2;
+  --amber: #f2b705;
+  --cue: #f4f1e8;      /* 수구(흰 공) */
+  --aim: #4fb3ff;      /* 1쿠션 */
+  --arr: #ff7a59;      /* 3쿠션 */
+  --c-cue: #f2b705;    /* 수구 수 */
+  --good: #4cc38a;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; }
+#app { display: grid; grid-template-columns: 330px 1fr; grid-template-rows: auto 1fr; height: 100%; }
+#topbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+#topbar h1 { font-size: 16px; margin: 0; font-weight: 700; }
+#topbar h1 span { color: var(--amber); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { background: transparent; color: var(--muted); border: 0; padding: 6px 11px; font: inherit; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--amber); color: #1a1a1a; font-weight: 700; }
+.btn { background: #1d232a; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px; font: inherit; cursor: pointer; }
+.btn:hover { border-color: var(--amber); }
+.btn.primary { background: var(--amber); color: #1a1a1a; font-weight: 700; border-color: var(--amber); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+label.inline { display: flex; gap: 6px; align-items: center; color: var(--muted); cursor: pointer; }
+.spacer { flex: 1; }
+
+#side { overflow: auto; padding: 12px 14px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.card h2 { font-size: 15px; margin: 0 0 8px; }
+.card p, .card li { line-height: 1.6; margin: 0; }
+.card ol { margin: 6px 0 0; padding-left: 20px; }
+.key { display: inline-block; font-family: var(--font-mono); background: #2a323b; border: 1px solid #46515d; border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font-size: 12px; }
+.formula { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; text-align: center; gap: 4px; }
+.formula .v { font-family: var(--font-mono); font-size: 26px; font-variant-numeric: tabular-nums; }
+.formula .lbl { font-size: 12px; color: var(--muted); }
+.formula .op { font-size: 22px; color: var(--muted); }
+.c-cue { color: var(--c-cue); } .c-aim { color: var(--aim); } .c-arr { color: var(--arr); }
+.phase { border-left: 3px solid var(--amber); padding: 8px 10px; background: #1d232a; border-radius: 0 6px 6px 0; line-height: 1.6; }
+.phase.good { border-color: var(--good); }
+.phase.bad { border-color: var(--arr); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+input[type=number] { width: 80px; background: #1d232a; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; font-family: var(--font-mono); font-size: 16px; }
+input[type=range] { width: 100%; accent-color: var(--arr); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.stats div { background: #1d232a; border-radius: 6px; padding: 6px 8px; font-size: 12px; color: var(--muted); }
+.stats b { display: block; font-family: var(--font-mono); font-size: 18px; color: var(--fg); }
+small.note { color: var(--muted); line-height: 1.5; display: block; }
+
+#stage { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#tableWrap { flex: 1; min-height: 0; position: relative; }
+#table { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+#keys { padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+#toast { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: var(--good); color: #1a1a1a; font-weight: 700; padding: 7px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+#toast.bad { background: var(--arr); }
+#toast.show { opacity: 1; }
+.hidden { display: none !important; }
+
+@media (max-width: 820px) {
+  #app { grid-template-columns: 1fr; grid-template-rows: auto 50vh auto; }
+  #stage { grid-row: 2; }
+  #side { grid-row: 3; border-right: 0; border-top: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <h1>파이브앤하프 <span>시스템 연습장</span></h1>
+    <div class="seg" id="modeSeg" role="tablist">
+      <button data-mode="learn" class="on">원리 보기</button>
+      <button data-mode="aim">겨냥 퀴즈</button>
+      <button data-mode="calc">계산 퀴즈</button>
+      <button data-mode="free">자유 조작</button>
+    </div>
+    <div class="spacer"></div>
+    <label class="inline"><input type="checkbox" id="chkNums" checked> 숫자 표시</label>
+    <label class="inline"><input type="checkbox" id="chkGuide" checked> 계산선 표시</label>
+    <button class="btn" id="btnHelp">설명서</button>
+  </header>
+
+  <aside id="side">
+    <div class="card">
+      <h2>공식 한 줄</h2>
+      <div class="formula">
+        <div><div class="v c-cue" id="fCue">50</div><div class="lbl">수구 수</div></div>
+        <div class="op">−</div>
+        <div><div class="v c-arr" id="fArr">30</div><div class="lbl">3쿠션 수</div></div>
+        <div class="op">=</div>
+        <div><div class="v c-aim" id="fAim">20</div><div class="lbl">1쿠션 수</div></div>
+      </div>
+    </div>
+
+    <div class="card" id="panelLearn">
+      <h2>원리 보기</h2>
+      <ol>
+        <li>흰 공(수구)을 끌어다 놓거나 <span class="key">W A S D</span>로 옮깁니다.</li>
+        <li>아래 장축의 <b class="c-arr">3쿠션 도착점</b>을 클릭하거나 슬라이더로 고릅니다.</li>
+        <li>앱이 공식에 맞는 <b class="c-aim">1쿠션 겨냥점</b>을 찾아 줍니다.</li>
+        <li><span class="key">Space</span>로 공을 굴려 봅니다.</li>
+      </ol>
+      <div style="margin-top:10px">
+        <div class="row" style="justify-content:space-between"><span>3쿠션 목표</span><b class="c-arr" id="lblTarget">30</b></div>
+        <input type="range" id="rngTarget" min="0" max="70" step="5" value="30">
+      </div>
+      <div class="phase" id="learnMsg" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card hidden" id="panelAim">
+      <h2>겨냥 퀴즈</h2>
+      <p>수구 위치와 3쿠션 목표가 주어집니다. 위쪽 장축에서 <b class="c-aim">1쿠션 겨냥점</b>을 클릭하거나 <span class="key">Q</span>/<span class="key">E</span>로 맞춘 뒤 <span class="key">Enter</span>.</p>
+      <div class="phase" id="aimMsg" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="btnAimCheck">확인 (Enter)</button>
+        <button class="btn" id="btnAimNext">다음 문제 (N)</button>
+      </div>
+      <div class="stats"><div>문제<b id="sAimN">0</b></div><div>정답<b id="sAimOk">0</b></div><div>평균 오차<b id="sAimErr">-</b></div></div>
+      <small class="note" style="margin-top:8px">±3 이내면 정답으로 칩니다. 실제로도 반 다이아 이내면 훌륭한 겨냥입니다.</small>
+    </div>
+
+    <div class="card hidden" id="panelCalc">
+      <h2>계산 퀴즈</h2>
+      <p id="calcQ" style="font-size:16px"></p>
+      <div class="row" style="margin-top:10px">
+        <input type="number" id="calcIn" inputmode="numeric" aria-label="답">
+        <button class="btn primary" id="btnCalcCheck">확인</button>
+        <button class="btn" id="btnCalcNext">다음</button>
+      </div>
+      <div class="phase" id="calcMsg" style="margin-top:10px">숫자를 넣고 Enter.</div>
+      <div class="stats"><div>문제<b id="sCalcN">0</b></div><div>정답<b id="sCalcOk">0</b></div><div>연속<b id="sCalcStreak">0</b></div></div>
+    </div>
+
+    <div class="card hidden" id="panelFree">
+      <h2>자유 조작</h2>
+      <p>수구와 1쿠션 겨냥점을 마음대로 놓아 보세요. 3쿠션이 어디 떨어질지 시스템이 계산합니다 (수구 수 − 1쿠션 수).</p>
+      <div class="phase" id="freeMsg" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card hidden" id="helpCard">
+      <h2>설명서: 숫자 읽는 법</h2>
+      <p>3쿠션 당구대는 장축 8칸, 단축 4칸입니다(다이아몬드 사이 한 칸).</p>
+      <ol>
+        <li><b class="c-aim">1쿠션 수</b> (위 장축): 왼쪽 코너 0, 다이아마다 10씩. 0·10·20…</li>
+        <li><b class="c-arr">3쿠션 수</b> (아래 장축): 왼쪽 코너 0, 다이아마다 10씩.</li>
+        <li><b class="c-cue">수구 수</b>: 오른쪽 아래 코너가 50. 아래 장축 쪽으로는 다이아마다 5씩 줄고(45·40·35·30), 오른쪽 단축 쪽으로는 10씩 늡니다(60·70·80).</li>
+        <li>수구 수는 공이 놓인 자리가 아니라, <b>1쿠션 겨냥점에서 수구를 지나 뒤로 연장한 선</b>이 레일에 닿는 곳의 숫자입니다(노란 점선).</li>
+        <li>그래서 겨냥점을 바꾸면 수구 수도 같이 바뀝니다. 실전에서는 겨냥점을 조금씩 옮겨 가며 “수구 수 − 1쿠션 수 = 원하는 3쿠션 수”가 되는 자리를 찾습니다.</li>
+      </ol>
+      <small class="note" style="margin-top:8px">상단 1팁 정도의 회전(같은 방향 회전)을 주고 중간 세기로 칠 때 기준입니다. 테이블·천·공 상태에 따라 실제 도착점은 조금씩 달라서, 프로도 자기 테이블에 맞게 보정합니다. 이 앱의 숫자는 교재에 흔히 나오는 기본형입니다.</small>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <div id="tableWrap"><canvas id="table" aria-label="당구대"></canvas><div id="toast"></div></div>
+    <div id="keys">
+      <span><span class="key">W A S D</span> 수구 이동</span>
+      <span><span class="key">Q</span>/<span class="key">E</span> 1쿠션 겨냥 이동</span>
+      <span><span class="key">Z</span>/<span class="key">C</span> 3쿠션 목표 이동</span>
+      <span><span class="key">Shift</span> 미세 이동</span>
+      <span><span class="key">Space</span> 치기</span>
+      <span><span class="key">Enter</span> 확인 · <span class="key">N</span> 다음</span>
+    </div>
+  </main>
+</div>
+
+<script>
+// ---------- 좌표계 ----------
+// 당구대 안쪽(쿠션 코)을 다이아 단위로: x 0~8(왼→오), y 0~4(아래→위).
+// 위 장축 = 1쿠션, 왼쪽 단축 = 2쿠션, 아래 장축 = 3쿠션, 수구 수는 아래 장축·오른쪽 단축에서 읽는다.
+const W = 8, H = 4, BALL_R = 0.087; // 공 지름 61.5mm / 다이아 간격 355mm
+
+const aimToX = a => a / 10;           // 1쿠션 수 -> 위 장축 x
+const xToAim = x => x * 10;
+const arrToX = t => t / 10;           // 3쿠션 수 -> 아래 장축 x
+const xToArr = x => x * 10;
+
+// 레일 위 점 -> 수구 수. 아래 장축: 10 + 5x (코너 50, 다이아마다 5). 오른쪽 단축: 50 + 10y.
+function railToCueNum(p) {
+  if (Math.abs(p.y) < 1e-6) return 10 + 5 * p.x;
+  return 50 + 10 * p.y;
+}
+
+// 1쿠션 겨냥점(위 장축)에서 수구를 지나 뒤로 연장해 아래 장축/오른쪽 단축과 만나는 점
+function extendToCueRail(aimX, cue) {
+  const A = { x: aimX, y: H };
+  const dx = cue.x - A.x, dy = cue.y - A.y; // 아래쪽으로 향해야 함
+  if (dy >= -1e-6) return null;
+  // 아래 장축(y=0)
+  let s = (0 - A.y) / dy;
+  let p = { x: A.x + dx * s, y: 0 };
+  if (p.x > W) { // 오른쪽 단축(x=8)에 먼저 닿음
+    if (dx <= 0) return null;
+    s = (W - A.x) / dx;
+    p = { x: W, y: A.y + dy * s };
+  }
+  if (p.x < 0) return null;
+  return p;
+}
+
+function cueNumFor(aimX, cue) {
+  const p = extendToCueRail(aimX, cue);
+  return p ? { num: railToCueNum(p), pt: p } : null;
+}
+
+// 원하는 3쿠션 수 target에 맞는 1쿠션 수 찾기: 수구수(a) - a = target
+function solveAim(cue, target) {
+  let best = null;
+  for (let a = 0; a <= 80; a += 0.05) {
+    const c = cueNumFor(aimToX(a), cue);
+    if (!c) continue;
+    const err = Math.abs(c.num - a - target);
+    if (!best || err < best.err) best = { aim: a, cue: c.num, pt: c.pt, err };
+  }
+  return best && best.err < 0.6 ? best : null;
+}
+
+// 시스템이 예측하는 경로: 수구 -> 1쿠션 -> 2쿠션(왼쪽 단축) -> 3쿠션 -> 4쿠션 방향
+function systemPath(cue, aim, arr) {
+  const A = { x: aimToX(aim), y: H };
+  const T = { x: arrToX(arr), y: 0 };
+  const pts = [{ x: cue.x, y: cue.y }, A];
+  if (T.x < 0 || arr < 0) return { pts, ok: false };
+  // 왼쪽 단축의 2쿠션 점: A 와 T의 거울점(-T.x, 0)을 잇는 선이 x=0과 만나는 곳
+  const y2 = H * T.x / (A.x + T.x || 1e-6);
+  const P2 = { x: 0, y: y2 };
+  pts.push(P2, T);
+  // 3쿠션 뒤: P2->T 방향을 아래 레일에서 반사
+  const dx = T.x - P2.x, dy = -(T.y - P2.y);
+  let s = (H - T.y) / dy;
+  let P4 = { x: T.x + dx * s, y: H };
+  if (P4.x > W) { s = (W - T.x) / dx; P4 = { x: W, y: T.y + dy * s }; }
+  pts.push(P4);
+  return { pts, ok: true };
+}
+
+// ---------- 상태 ----------
+const state = {
+  mode: 'learn',
+  cue: { x: 6.4, y: 1.0 },
+  aim: 20,        // 1쿠션 수
+  target: 30,     // 3쿠션 목표(원리 보기/퀴즈)
+  showNums: true, showGuide: true,
+  anim: null,     // {path, t, len}
+  quiz: null,     // 겨냥 퀴즈 {cue, target, answer, checked}
+  aimStats: { n: 0, ok: 0, errSum: 0 },
+  calc: null, calcStats: { n: 0, ok: 0, streak: 0 },
+  drag: null,
+};
+
+// ---------- 그리기 ----------
+const cv = document.getElementById('table');
+const ctx = cv.getContext('2d');
+let view = { s: 80, ox: 0, oy: 0 };
+
+function resize() {
+  const r = cv.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const mx = 92, my = 84; // 레일+숫자 자리
+  const s = Math.min((r.width - mx * 2) / W, (r.height - my * 2) / H);
+  view = { s: Math.max(s, 20), ox: (r.width - W * s) / 2, oy: (r.height - H * s) / 2 + H * s };
+  draw();
+}
+const X = x => view.ox + x * view.s;
+const Y = y => view.oy - y * view.s;
+const toTable = (px, py) => ({ x: (px - view.ox) / view.s, y: (view.oy - py) / view.s });
+
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+const COL = {};
+function loadCols() { ['--cue','--aim','--arr','--c-cue','--muted','--fg','--good','--amber'].forEach(k => COL[k] = css(k)); }
+
+function line(a, b, color, w, dash) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b.x), Y(b.y)); ctx.stroke(); ctx.restore();
+}
+function dot(p, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r, 0, Math.PI * 2); ctx.fill(); }
+function label(text, px, py, color, size, align) {
+  ctx.fillStyle = color; ctx.font = `${size || 12}px ${css('--font-mono')}`;
+  ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, px, py);
+}
+function tag(text, p, color, dx, dy) {
+  ctx.font = `700 13px ${css('--font-body')}`;
+  const w = ctx.measureText(text).width + 12;
+  const px = X(p.x) + dx, py = Y(p.y) + dy;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(px - w / 2, py - 11, w, 22, 5); ctx.fill();
+  ctx.fillStyle = '#14181d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, px, py + 1);
+}
+
+function drawTable() {
+  const s = view.s, rail = 30;
+  const r = cv.getBoundingClientRect();
+  ctx.clearRect(0, 0, r.width, r.height);
+  // 레일(나무)
+  ctx.fillStyle = '#3b2a1e';
+  ctx.beginPath(); ctx.roundRect(X(0) - rail, Y(H) - rail, W * s + rail * 2, H * s + rail * 2, 12); ctx.fill();
+  // 쿠션
+  ctx.fillStyle = '#1f5f8f';
+  ctx.fillRect(X(0) - 8, Y(H) - 8, W * s + 16, H * s + 16);
+  // 천
+  ctx.fillStyle = '#2a7bb6';
+  ctx.fillRect(X(0), Y(H), W * s, H * s);
+  // 다이아몬드
+  ctx.fillStyle = '#f2efe6';
+  const dOff = rail * 0.55 + 8;
+  for (let i = 0; i <= W; i++) {
+    if (i > 0 && i < W) { diamond(X(i), Y(H) - dOff); diamond(X(i), Y(0) + dOff); }
+  }
+  for (let j = 1; j < H; j++) { diamond(X(0) - dOff, Y(j)); diamond(X(W) + dOff, Y(j)); }
+  // 옅은 격자
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+  for (let i = 1; i < W; i++) { ctx.beginPath(); ctx.moveTo(X(i), Y(0)); ctx.lineTo(X(i), Y(H)); ctx.stroke(); }
+  for (let j = 1; j < H; j++) { ctx.beginPath(); ctx.moveTo(X(0), Y(j)); ctx.lineTo(X(W), Y(j)); ctx.stroke(); }
+  ctx.restore();
+
+  if (state.showNums) {
+    const o = rail + 14;
+    for (let i = 0; i <= W; i++) {
+      label(String(i * 10), X(i), Y(H) - o, COL['--aim'], 12);           // 1쿠션 수
+      label(String(i * 10), X(i), Y(0) + o - 4, COL['--arr'], 12);       // 3쿠션 수
+      const cn = 10 + 5 * i;                                             // 수구 수(아래 장축)
+      if (i >= 2) label(String(cn), X(i), Y(0) + o + 12, COL['--c-cue'], 11);
+    }
+    for (let j = 1; j <= H; j++) label(String(50 + 10 * j), X(W) + o, Y(j), COL['--c-cue'], 12, 'left');
+    ctx.font = `12px ${css('--font-body')}`; ctx.textAlign = 'left';
+    ctx.textAlign = 'right'; ctx.fillStyle = COL['--aim']; ctx.fillText('1쿠션 수', X(0) - 14, Y(H) - rail - 14);
+    ctx.fillStyle = COL['--arr']; ctx.fillText('3쿠션 수', X(0) - 14, Y(0) + rail + 10);
+    ctx.fillStyle = COL['--c-cue']; ctx.textAlign = 'right'; ctx.fillText('수구 수 (노랑)', X(W) + rail + 4, Y(0) + rail + 38);
+    ctx.fillStyle = COL['--muted']; ctx.textAlign = 'center';
+    ctx.save(); ctx.translate(X(0) - rail - 16, Y(H / 2)); ctx.rotate(-Math.PI / 2); ctx.fillText('2쿠션', 0, 0); ctx.restore();
+  }
+  function diamond(x, y) { ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 3, y); ctx.lineTo(x, y + 4); ctx.lineTo(x - 3, y); ctx.closePath(); ctx.fill(); }
+}
+
+function drawShot(cue, aim, arr, opts) {
+  opts = opts || {};
+  const A = { x: aimToX(aim), y: H };
+  const cn = cueNumFor(A.x, cue);
+  // 계산선: 겨냥점 -> 수구 -> 수구 레일
+  if (state.showGuide && cn) {
+    line(cue, cn.pt, COL['--c-cue'], 1.5, [6, 5]);
+    dot(cn.pt, 5, COL['--c-cue']);
+    tag('수구 ' + fmt(cn.num), cn.pt, COL['--c-cue'], cn.pt.y < 0.01 ? 0 : 34, cn.pt.y < 0.01 ? 26 : 0);
+  }
+  if (arr != null) {
+    const path = systemPath(cue, aim, arr);
+    if (path.ok) {
+      const col = opts.color || 'rgba(255,255,255,0.85)';
+      for (let i = 0; i < 3; i++) line(path.pts[i], path.pts[i + 1], col, 2.2, opts.dash);
+      line(path.pts[3], path.pts[4], 'rgba(255,255,255,0.3)', 1.5, [3, 5]);
+      dot(path.pts[2], 4, '#fff');
+      if (!opts.noTags) tag('3쿠션 ' + fmt(arr), path.pts[3], COL['--arr'], 0, 26);
+    }
+  }
+  if (arr == null) line(cue, A, 'rgba(255,255,255,0.6)', 2, [8, 4]);
+  dot(A, 6, COL['--aim']);
+  if (!opts.noTags) tag('1쿠션 ' + fmt(aim), A, COL['--aim'], 0, -26);
+}
+
+function drawBall(p, color) {
+  const r = Math.max(BALL_R * view.s, 6);
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+
+function fmt(v) { return (Math.round(v * 2) / 2).toString(); }
+
+function draw() {
+  drawTable();
+  const m = state.mode;
+  let cue = state.cue;
+  if (m === 'learn') {
+    const sol = solveAim(cue, state.target);
+    if (sol) { state.aim = sol.aim; drawShot(cue, sol.aim, state.target); }
+    else markTarget(state.target);
+  } else if (m === 'free') {
+    const cn = cueNumFor(aimToX(state.aim), cue);
+    const arr = cn ? cn.num - state.aim : null;
+    drawShot(cue, state.aim, arr != null && arr >= 0 && arr <= 80 ? arr : null);
+  } else if (m === 'aim' && state.quiz) {
+    const q = state.quiz; cue = q.cue;
+    markTarget(q.target);
+    if (q.checked) {
+      drawShot(cue, q.answer, q.target, { color: COL['--good'], noTags: true });
+      tag('정답 ' + fmt(q.answer), { x: aimToX(q.answer), y: H }, COL['--good'], 0, -52);
+    }
+    const cn = cueNumFor(aimToX(state.aim), cue);
+    const arr = cn ? cn.num - state.aim : null;
+    drawShot(cue, state.aim, q.checked && arr != null && arr >= 0 ? arr : null, { dash: [8, 4] });
+  } else if (m === 'calc' && state.calc) {
+    const c = state.calc;
+    if (c.checked) drawShot(c.cueBall, c.aim, c.arr);
+    cue = c.cueBall;
+  }
+  if (state.anim) drawBall(state.anim.pos, COL['--cue']);
+  else drawBall(cue, COL['--cue']);
+}
+
+function markTarget(t) {
+  const p = { x: arrToX(t), y: 0 };
+  ctx.save(); ctx.strokeStyle = COL['--arr']; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 12, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  tag('목표 3쿠션 ' + fmt(t), p, COL['--arr'], 0, 26);
+}
+
+// ---------- 공식 표시 ----------
+function updateFormula() {
+  let cueN = null, aim = state.aim, arr = null;
+  const m = state.mode;
+  if (m === 'learn') {
+    const sol = solveAim(state.cue, state.target);
+    arr = state.target;
+    if (sol) { cueN = sol.cue; aim = sol.aim; }
+    document.getElementById('learnMsg').innerHTML = sol
+      ? `겨냥점을 <b class="c-aim">${fmt(aim)}</b>에 두면 뒤로 연장한 선이 수구 수 <b class="c-cue">${fmt(cueN)}</b>에 닿습니다.<br>${fmt(cueN)} − ${fmt(arr)} = ${fmt(aim)} 이니 공식이 맞습니다.`
+      : '이 자리에서는 이 3쿠션 목표가 공식 범위 밖입니다. 수구를 오른쪽 아래로 옮기거나 목표를 바꿔 보세요.';
+  } else if (m === 'free') {
+    const cn = cueNumFor(aimToX(aim), state.cue);
+    cueN = cn ? cn.num : null; arr = cn ? cn.num - aim : null;
+    document.getElementById('freeMsg').innerHTML = cn
+      ? (arr < 0 ? '1쿠션 수가 수구 수보다 크면 3쿠션 전에 다른 레일에 먼저 맞습니다(이 시스템 범위 밖).' : `3쿠션 예상 도착: <b class="c-arr">${fmt(arr)}</b>`)
+      : '수구가 겨냥점보다 아래에 있어야 합니다.';
+  } else if (m === 'aim' && state.quiz) {
+    const cn = cueNumFor(aimToX(aim), state.quiz.cue);
+    cueN = cn ? cn.num : null; arr = state.quiz.checked ? state.quiz.target : null;
+  } else if (m === 'calc' && state.calc) {
+    const c = state.calc;
+    cueN = c.cue; aim = c.aim; arr = c.arr;
+    if (!c.checked) { if (c.kind === 'aim') aim = null; if (c.kind === 'arr') arr = null; if (c.kind === 'cue') cueN = null; }
+  }
+  document.getElementById('fCue').textContent = cueN == null ? '?' : fmt(cueN);
+  document.getElementById('fAim').textContent = aim == null ? '?' : fmt(aim);
+  document.getElementById('fArr').textContent = arr == null ? '?' : fmt(arr);
+}
+
+function refresh() { updateFormula(); if (!state.anim) draw(); }
+
+// ---------- 굴리기 애니메이션 ----------
+function shoot() {
+  let cue = state.cue, aim = state.aim, arr;
+  if (state.mode === 'learn') arr = state.target;
+  else if (state.mode === 'aim' && state.quiz) { cue = state.quiz.cue; const cn = cueNumFor(aimToX(aim), cue); arr = cn ? cn.num - aim : null; }
+  else if (state.mode === 'calc' && state.calc && state.calc.checked) { cue = state.calc.cueBall; aim = state.calc.aim; arr = state.calc.arr; }
+  else { const cn = cueNumFor(aimToX(aim), cue); arr = cn ? cn.num - aim : null; }
+  if (arr == null || arr < 0) { toast('이 겨냥으로는 3쿠션 경로가 나오지 않습니다', true); return; }
+  const path = systemPath(cue, aim, arr);
+  if (!path.ok) return;
+  const pts = path.pts.slice();
+  // 4쿠션 방향으로 조금만 더
+  const p3 = pts[3], p4 = pts[4];
+  pts[4] = { x: p3.x + (p4.x - p3.x) * 0.35, y: p3.y + (p4.y - p3.y) * 0.35 };
+  const segs = []; let len = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); segs.push(d); len += d; }
+  const anim = { pts, segs, len, d: 0, pos: { ...cue }, last: performance.now() };
+  state.anim = anim;
+  requestAnimationFrame(function step(now) {
+    const dt = Math.min(0.05, (now - anim.last) / 1000); anim.last = now;
+    const remain = anim.len - anim.d;
+    const speed = 4 + 10 * Math.min(1, remain / anim.len); // 점점 느려짐(다이아/초)
+    anim.d = Math.min(anim.len, anim.d + speed * dt);
+    let d = anim.d, i = 0;
+    while (i < segs.length - 1 && d > segs[i]) { d -= segs[i]; i++; }
+    const t = segs[i] ? d / segs[i] : 1;
+    anim.pos = { x: pts[i].x + (pts[i + 1].x - pts[i].x) * t, y: pts[i].y + (pts[i + 1].y - pts[i].y) * t };
+    draw();
+    if (anim.d < anim.len) requestAnimationFrame(step);
+    else setTimeout(() => { state.anim = null; draw(); }, 700);
+  });
+}
+
+// ---------- 겨냥 퀴즈 ----------
+function newAimQuiz() {
+  for (let k = 0; k < 200; k++) {
+    const cue = { x: 4.2 + Math.random() * 3.5, y: 0.25 + Math.random() * 2.4 };
+    const target = [10, 15, 20, 25, 30, 35, 40][Math.floor(Math.random() * 7)];
+    const sol = solveAim(cue, target);
+    if (sol && sol.aim >= 5 && sol.aim <= 60 && aimToX(sol.aim) < cue.x - 0.3) {
+      state.quiz = { cue, target, answer: sol.aim, checked: false };
+      state.aim = Math.max(0, Math.min(80, sol.aim + (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 10)));
+      document.getElementById('aimMsg').innerHTML = `목표: 3쿠션 <b class="c-arr">${target}</b>에 보내려면 1쿠션 어디를 겨냥할까요?<br><small class="note">힌트: 겨냥점을 움직이면 노란 수구 수가 같이 변합니다. 수구 수 − 1쿠션 수 = ${target} 이 되는 자리를 찾으세요.</small>`;
+      document.getElementById('aimMsg').className = 'phase';
+      refresh(); return;
+    }
+  }
+}
+function checkAim() {
+  const q = state.quiz; if (!q || q.checked) return;
+  q.checked = true;
+  const err = Math.abs(state.aim - q.answer);
+  const S = state.aimStats; S.n++; S.errSum += err; if (err <= 3) S.ok++;
+  const cn = cueNumFor(aimToX(state.aim), q.cue);
+  const got = cn ? cn.num - state.aim : null;
+  const el = document.getElementById('aimMsg');
+  el.className = 'phase ' + (err <= 3 ? 'good' : 'bad');
+  el.innerHTML = (err <= 3 ? '정답입니다! ' : '조금 벗어났어요. ') +
+    `내 겨냥 <b class="c-aim">${fmt(state.aim)}</b>, 정답 <b style="color:var(--good)">${fmt(q.answer)}</b>.<br>정답일 때 수구 수 ${fmt(q.answer + q.target)} − 3쿠션 ${q.target} = ${fmt(q.answer)}.` +
+    (got != null && got >= 0 ? `<br>내 겨냥대로면 3쿠션 ${fmt(got)}에 떨어집니다 (점선).` : '');
+  toast(err <= 3 ? '정답!' : '오차 ' + fmt(err), err > 3);
+  document.getElementById('sAimN').textContent = S.n;
+  document.getElementById('sAimOk').textContent = S.ok;
+  document.getElementById('sAimErr').textContent = fmt(S.errSum / S.n);
+  refresh();
+}
+
+// ---------- 계산 퀴즈 ----------
+function newCalc() {
+  const kinds = ['aim', 'aim', 'arr', 'cue'];
+  const kind = kinds[Math.floor(Math.random() * kinds.length)];
+  const cueN = [30, 35, 40, 45, 50, 60, 70, 80][Math.floor(Math.random() * 8)];
+  const arr = [10, 15, 20, 25, 30, 35, 40][Math.floor(Math.random() * 7)];
+  if (cueN - arr < 0) return newCalc();
+  const aim = cueN - arr;
+  // 그림용 수구 위치: 수구 레일 점과 겨냥점 사이 1/3 지점
+  const P = cueN <= 50 ? { x: (cueN - 10) / 5, y: 0 } : { x: W, y: (cueN - 50) / 10 };
+  const A = { x: aimToX(aim), y: H };
+  const cueBall = { x: P.x + (A.x - P.x) * 0.3, y: P.y + (A.y - P.y) * 0.3 };
+  state.calc = { kind, cue: cueN, arr, aim, cueBall, checked: false };
+  const q = document.getElementById('calcQ');
+  if (kind === 'aim') q.innerHTML = `수구 수 <b class="c-cue">${cueN}</b>, 3쿠션 목표 <b class="c-arr">${arr}</b><br>1쿠션 어디를 겨냥할까요?`;
+  if (kind === 'arr') q.innerHTML = `수구 수 <b class="c-cue">${cueN}</b>, 1쿠션 <b class="c-aim">${aim}</b> 겨냥<br>3쿠션은 어디에 떨어질까요?`;
+  if (kind === 'cue') q.innerHTML = `1쿠션 <b class="c-aim">${aim}</b>를 겨냥해 3쿠션 <b class="c-arr">${arr}</b>에 보내려면<br>수구 수가 얼마여야 할까요?`;
+  document.getElementById('calcIn').value = '';
+  document.getElementById('calcMsg').className = 'phase';
+  document.getElementById('calcMsg').textContent = '숫자를 넣고 Enter.';
+  refresh();
+  setTimeout(() => document.getElementById('calcIn').focus(), 0);
+}
+function checkCalc() {
+  const c = state.calc; if (!c || c.checked) return;
+  const v = parseFloat(document.getElementById('calcIn').value);
+  if (isNaN(v)) return;
+  const ans = c.kind === 'aim' ? c.aim : c.kind === 'arr' ? c.arr : c.cue;
+  const ok = Math.abs(v - ans) < 0.01;
+  c.checked = true;
+  const S = state.calcStats; S.n++; if (ok) { S.ok++; S.streak++; } else S.streak = 0;
+  const el = document.getElementById('calcMsg');
+  el.className = 'phase ' + (ok ? 'good' : 'bad');
+  el.innerHTML = (ok ? '정답! ' : `아쉬워요. 정답은 <b>${ans}</b>. `) + `${c.cue} − ${c.arr} = ${c.aim}`;
+  document.getElementById('sCalcN').textContent = S.n;
+  document.getElementById('sCalcOk').textContent = S.ok;
+  document.getElementById('sCalcStreak').textContent = S.streak;
+  refresh();
+}
+
+// ---------- 모드 ----------
+function setMode(m) {
+  state.mode = m; state.anim = null;
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  for (const [k, id] of [['learn', 'panelLearn'], ['aim', 'panelAim'], ['calc', 'panelCalc'], ['free', 'panelFree']])
+    document.getElementById(id).classList.toggle('hidden', k !== m);
+  if (m === 'aim' && !state.quiz) newAimQuiz();
+  if (m === 'calc' && !state.calc) newCalc();
+  refresh();
+}
+
+function toast(msg, bad) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.className = bad ? 'bad' : '', 1400);
+}
+
+// ---------- 입력 ----------
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function moveCue(dx, dy) {
+  if (state.mode === 'aim' || state.mode === 'calc') return;
+  state.cue.x = clamp(state.cue.x + dx, BALL_R, W - BALL_R);
+  state.cue.y = clamp(state.cue.y + dy, BALL_R, H - BALL_R);
+  refresh();
+}
+function setTarget(t) {
+  state.target = clamp(Math.round(t * 2) / 2, 0, 70);
+  document.getElementById('rngTarget').value = state.target;
+  document.getElementById('lblTarget').textContent = fmt(state.target);
+  refresh();
+}
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'number') {
+    if (e.key === 'Enter') { state.calc && state.calc.checked ? newCalc() : checkCalc(); e.preventDefault(); }
+    return;
+  }
+  const step = e.shiftKey ? 0.05 : 0.2, aStep = e.shiftKey ? 0.5 : 2;
+  const k = e.key.toLowerCase();
+  if (k === 'w') moveCue(0, step);
+  else if (k === 's') moveCue(0, -step);
+  else if (k === 'a') moveCue(-step, 0);
+  else if (k === 'd') moveCue(step, 0);
+  else if (k === 'q' || k === 'e') {
+    if (state.mode === 'learn') { state.mode = 'free'; setMode('free'); }
+    if (state.mode === 'aim' && state.quiz && state.quiz.checked) return;
+    state.aim = clamp(state.aim + (k === 'q' ? -aStep : aStep), 0, 80); refresh();
+  }
+  else if (k === 'z' || k === 'c') { if (state.mode === 'learn') setTarget(state.target + (k === 'z' ? -(e.shiftKey ? 0.5 : 5) : (e.shiftKey ? 0.5 : 5))); }
+  else if (k === ' ') { shoot(); }
+  else if (k === 'enter') { if (state.mode === 'aim') checkAim(); if (state.mode === 'calc') checkCalc(); }
+  else if (k === 'n') { if (state.mode === 'aim') newAimQuiz(); if (state.mode === 'calc') newCalc(); }
+  else return;
+  e.preventDefault();
+});
+
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect();
+  const p = toTable(e.clientX - r.left, e.clientY - r.top);
+  const cue = state.mode === 'aim' && state.quiz ? state.quiz.cue : state.cue;
+  const nearBall = Math.hypot(p.x - cue.x, p.y - cue.y) < Math.max(0.25, 14 / view.s);
+  if (nearBall && (state.mode === 'learn' || state.mode === 'free')) { state.drag = 'cue'; cv.setPointerCapture(e.pointerId); return; }
+  if (p.y > H - 0.6 && p.x >= -0.3 && p.x <= W + 0.3) { // 위 장축 근처 클릭 = 1쿠션 겨냥
+    if (state.mode === 'aim' && state.quiz && state.quiz.checked) return;
+    if (state.mode === 'learn') setMode('free');
+    if (state.mode === 'calc') return;
+    state.drag = 'aim'; cv.setPointerCapture(e.pointerId);
+    state.aim = clamp(Math.round(xToAim(p.x) * 2) / 2, 0, 80); refresh(); return;
+  }
+  if (p.y < 0.6 && state.mode === 'learn') { state.drag = 'target'; cv.setPointerCapture(e.pointerId); setTarget(xToArr(p.x)); return; }
+  if (state.mode === 'learn' || state.mode === 'free') { state.drag = 'cue'; cv.setPointerCapture(e.pointerId); state.cue = { x: clamp(p.x, BALL_R, W - BALL_R), y: clamp(p.y, BALL_R, H - BALL_R) }; refresh(); }
+});
+cv.addEventListener('pointermove', e => {
+  if (!state.drag) return;
+  const r = cv.getBoundingClientRect();
+  const p = toTable(e.clientX - r.left, e.clientY - r.top);
+  if (state.drag === 'cue') { state.cue = { x: clamp(p.x, BALL_R, W - BALL_R), y: clamp(p.y, BALL_R, H - BALL_R) }; refresh(); }
+  if (state.drag === 'aim') { state.aim = clamp(Math.round(xToAim(p.x) * 2) / 2, 0, 80); refresh(); }
+  if (state.drag === 'target') setTarget(xToArr(p.x));
+});
+cv.addEventListener('pointerup', () => state.drag = null);
+
+document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.getElementById('rngTarget').addEventListener('input', e => setTarget(+e.target.value));
+document.getElementById('chkNums').addEventListener('change', e => { state.showNums = e.target.checked; refresh(); });
+document.getElementById('chkGuide').addEventListener('change', e => { state.showGuide = e.target.checked; refresh(); });
+document.getElementById('btnHelp').addEventListener('click', () => document.getElementById('helpCard').classList.toggle('hidden'));
+document.getElementById('btnAimCheck').addEventListener('click', checkAim);
+document.getElementById('btnAimNext').addEventListener('click', newAimQuiz);
+document.getElementById('btnCalcCheck').addEventListener('click', checkCalc);
+document.getElementById('btnCalcNext').addEventListener('click', newCalc);
+window.addEventListener('resize', resize);
+
+loadCols();
+setTarget(30);
+resize();
+if (['learn','aim','calc','free'].includes(location.hash.slice(1))) setMode(location.hash.slice(1));
+if (document.fonts) document.fonts.ready.then(resize);
+</script>
+</body>
+</html>

@@ -1,0 +1,1027 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>굴삭기 레버 연습장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 화면 전체 3D 작업장 위에 운전석 계기판처럼 패널을 띄움. 단일 다크 테마(의도적). */
+:root {
+  color-scheme: dark;
+  --bg: #14181d;
+  --panel: rgba(20, 25, 31, 0.86);
+  --line: #343d47;
+  --fg: #e8ecef;
+  --muted: #9aa6b2;
+  --amber: #f2b705;      /* 굴삭기 노랑 = 강조색 */
+  --dig: #f2b705;
+  --dump: #4cc38a;
+  --warn: #ff7a59;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; overflow: hidden; }
+#app { position: relative; height: 100%; overflow: hidden; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+.panel { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; backdrop-filter: blur(4px); }
+#topbar { top: 10px; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 12px; }
+#topbar h1 { font-size: 16px; margin: 0; font-weight: 700; letter-spacing: 0.02em; }
+#topbar h1 span { color: var(--amber); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { background: transparent; color: var(--muted); border: 0; padding: 6px 11px; font: inherit; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--amber); color: #1a1a1a; font-weight: 700; }
+.seg button:focus-visible, select:focus-visible, .btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+label.inline { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+select { background: #1d232a; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; font: inherit; }
+.btn { background: #1d232a; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px; font: inherit; cursor: pointer; }
+.btn:hover { border-color: var(--amber); }
+.spacer { flex: 1; }
+
+#task { top: 66px; left: max(10px, env(safe-area-inset-left, 0px)); width: 300px; padding: 12px 14px; max-height: calc(100% - 330px); overflow: auto; }
+#task h2 { font-size: 15px; margin: 0 0 8px; }
+#task .hint { font-size: 15px; line-height: 1.55; }
+#task .key { display: inline-block; font-family: var(--font-mono); background: #2a323b; border: 1px solid #46515d; border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; margin: 0 1px; font-size: 13px; }
+#task ol { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+#task li.done { color: var(--dump); }
+#task li.cur { color: var(--fg); font-weight: 700; }
+.bar { height: 6px; background: #2a323b; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.bar > i { display: block; height: 100%; background: var(--amber); width: 0; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.stats div { background: #1d232a; border-radius: 6px; padding: 6px 8px; }
+.stats b { display: block; font-family: var(--font-mono); font-size: 18px; font-variant-numeric: tabular-nums; }
+.stats small { color: var(--muted); font-size: 12px; }
+.phase { border-left: 3px solid var(--amber); padding: 6px 10px; background: #1d232a; border-radius: 0 6px 6px 0; line-height: 1.55; }
+.note { color: var(--muted); font-size: 12px; margin-top: 10px; line-height: 1.5; }
+.est { color: var(--amber); font-size: 12px; }
+
+#gauges { top: 66px; right: max(10px, env(safe-area-inset-right, 0px)); width: 250px; padding: 10px 12px; font-size: 13px; }
+#gauges .row { display: flex; justify-content: space-between; padding: 3px 0; }
+#gauges .row span:last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+#gauges .warnline { color: var(--warn); min-height: 1.4em; margin-top: 4px; font-size: 12px; }
+
+#levers { bottom: 10px; left: 50%; transform: translateX(-50%); padding: 6px 8px 8px; width: min(740px, calc(100% - 20px)); }
+#leverCanvas { width: 100%; height: auto; display: block; aspect-ratio: 720 / 215; }
+#actionLine { text-align: center; font-size: 15px; min-height: 1.5em; color: var(--amber); font-weight: 700; }
+
+#help { bottom: 10px; left: max(10px, env(safe-area-inset-left, 0px)); width: 300px; padding: 8px 12px; font-size: 13px; line-height: 1.6; max-height: 45%; overflow: auto; }
+#help summary { cursor: pointer; font-weight: 700; }
+#help table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+#help td { padding: 2px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#help td:first-child { font-family: var(--font-mono); white-space: nowrap; color: var(--amber); }
+
+#toast { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); background: var(--warn); color: #1a1a1a; font-weight: 700; padding: 7px 14px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 80%; text-align: center; }
+#toast.show { opacity: 1; }
+#toast.good { background: var(--dump); }
+#loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+
+@media (max-width: 1100px) { #help { display: none; } }
+@media (max-width: 760px) {
+  #task { width: auto; right: max(10px, env(safe-area-inset-right, 0px)); top: auto; bottom: calc(10px + 34vw); max-height: 30%; }
+  #gauges { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+
+<div id="app">
+  <canvas id="scene" tabindex="0" aria-label="3D 굴삭기 작업장"></canvas>
+  <div id="loading">3D 화면을 불러오는 중…</div>
+
+  <div class="panel" id="topbar">
+    <h1><span>■</span> 굴삭기 레버 연습장</h1>
+    <div class="seg" role="tablist" aria-label="모드">
+      <button id="m-learn" class="on">① 레버 익히기</button>
+      <button id="m-dig">② 굴착 연습</button>
+      <button id="m-course">③ 코스운전</button>
+      <button id="m-free">④ 자유 조작</button>
+    </div>
+    <label class="inline">장비
+      <select id="equip">
+        <option value="wheel">타이어식 (시험장)</option>
+        <option value="track">궤도식</option>
+      </select>
+    </label>
+    <label class="inline">조작 패턴
+      <select id="pattern">
+        <option value="iso">ISO (국내 일반, 추정)</option>
+        <option value="sae">SAE (붐·암 위치 반대)</option>
+      </select>
+    </label>
+    <label class="inline">시점
+      <select id="cam">
+        <option value="chase">뒤에서 (1)</option>
+        <option value="cab">운전석 (2)</option>
+        <option value="side">옆에서 (3)</option>
+        <option value="top">위에서 (4)</option>
+        <option value="free">자유 (5, 마우스)</option>
+      </select>
+    </label>
+    <span class="spacer"></span>
+    <button class="btn" id="reset">처음 자세로 (Backspace)</button>
+  </div>
+
+  <div class="panel" id="task"></div>
+
+  <div class="panel" id="gauges">
+    <div class="row"><span>선회 (상부 방향)</span><span id="g-swing">0°</span></div>
+    <div class="row"><span>붐 각도</span><span id="g-boom">0°</span></div>
+    <div class="row"><span>암 접힘</span><span id="g-arm">0°</span></div>
+    <div class="row"><span>버킷 접힘</span><span id="g-bucket">0°</span></div>
+    <div class="row"><span>버킷 끝 높이</span><span id="g-tip">0.0 m</span></div>
+    <div class="row"><span>버킷 속 흙</span><span id="g-load">0%</span></div>
+    <div class="bar"><i id="g-loadbar"></i></div>
+    <div class="row"><span>주행</span><span id="g-drive">-</span></div>
+    <div class="row"><span>주차브레이크 (P)</span><span id="g-pb">해제</span></div>
+    <div class="row"><span>선회 고정 (Z)</span><span id="g-lock">풀림</span></div>
+    <div class="row" style="margin-top:6px"><span>미세조작 (Shift)</span><span id="g-fine">꺼짐</span></div>
+    <div class="warnline" id="g-warn"></div>
+  </div>
+
+  <div class="panel" id="levers">
+    <canvas id="leverCanvas" width="720" height="215"></canvas>
+    <div id="actionLine"></div>
+  </div>
+
+  <details class="panel" id="help">
+    <summary>키 안내 · 시험 대비 팁</summary>
+    <table id="keytable"></table>
+    <p><b>타이어식 주행</b>: <span class="key">Q</span>/<span class="key">E</span> 핸들 왼쪽/오른쪽 (손을 떼도 핸들은 돌아간 채로 있어요), <span class="key">R</span> 기어 바꾸기 (전진 → 중립 → 후진 → 중립 → 전진, 멈춘 상태에서만), <span class="key">Space</span> 가속 페달, <span class="key">B</span> 브레이크, <span class="key">P</span> 주차브레이크 걸기/풀기.</p>
+    <p><b>상부 선회 고정</b>: <span class="key">Z</span>로 켜고 끕니다. 주행할 때는 꼭 켜세요 (시험 요구사항). 굴착 연습 끝내기: <span class="key">Enter</span>.</p>
+    <p><b>궤도식 주행 레버</b>: <span class="key">T</span>/<span class="key">G</span> 왼쪽 궤도 전진/후진, <span class="key">Y</span>/<span class="key">H</span> 오른쪽 궤도 전진/후진. 둘 다 밀면 직진, 하나만 밀면 완만한 회전(피벗), 서로 반대로 밀면 제자리 회전(스핀).</p>
+    <p><b>Shift</b>를 누른 채 조작하면 천천히 움직입니다. 게임패드가 있으면 두 스틱도 쓸 수 있어요.</p>
+    <p><b>팁 (일반적인 요령)</b><br>
+    · 레버는 툭 치지 말고 천천히 밀었다가 천천히 놓기<br>
+    · 흙을 담으면 버킷을 오므린 채로 붐을 올리고 선회<br>
+    · 선회 전에 붐을 충분히 올려 주변에 부딪히지 않게<br>
+    · 상부가 뒤로 돌아 있으면 주행 레버 방향이 반대로 느껴짐<br>
+    <span class="est">실제 시험 규정(시간, 횟수, 감점 기준)은 큐넷 공지로 꼭 확인하세요. 이 화면의 수치는 연습용 추정치입니다.</span></p>
+  </details>
+
+  <div id="toast"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+if (!window.THREE) { $('loading').textContent = '3D 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; }
+$('loading').remove();
+
+const D = Math.PI / 180;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- 치수 (20톤급을 대략 흉내낸 추정값, 단위 m) ---------- */
+const L1 = 5.7, L2 = 2.9, L3 = 1.35;
+const LIM = { boom: [-25 * D, 62 * D], arm: [25 * D, 155 * D], bucket: [-40 * D, 140 * D] };
+const SPD = { swing: 32 * D, boom: 18 * D, arm: 26 * D, bucket: 45 * D, track: 1.4 };
+const TRACK_W = 2.6;
+/* 굴착작업장: 시험장 안내 도면(나. 굴착작업) 배치.
+   장비 앞쪽 A지점에서 파고, 왼쪽(운전석 쪽) B지점의 폴 2개 사이·줄 위로 버킷을 통과시켜
+   뒤쪽 C지점 구덩이를 메운 뒤 평탄작업. A·C 크기 = 버킷 폭 × 버킷 길이의 2.5배.
+   붐이 장비 중심에서 오른쪽으로 0.35 m 떨어져 있어서 A·C 중심도 그만큼 옮김. 거리·높이는 추정. */
+const BUCKET_W = 1.0, BUCKET_L = 1.0;
+const ZA = { x: 6.5, z: 0.35, hx: BUCKET_L * 2.5 / 2, hz: BUCKET_W / 2 };
+const ZC = { x: -6.5, z: -0.35, hx: ZA.hx, hz: ZA.hz };
+const OUTER = { near: 0.8, far: 0.5, side: 1.25 };            // 굴착구역선이 A·C 칸보다 넓은 정도
+const outerBox = Z => { const sg = Math.sign(Z.x); const xs = [Z.x - sg * (Z.hx + OUTER.near), Z.x + sg * (Z.hx + OUTER.far)];
+  return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Z.z - OUTER.side, z1: Z.z + OUTER.side, nearX: xs[0] }; };
+const OA = outerBox(ZA), OC = outerBox(ZC);
+const POLE = { x: 0.35, z1: -3.5, z2: -8.5, h: 2.6, rope: 2.0 };   // B지점
+const C_DEPTH = 0.8;
+const DIG = { x: ZA.x, z: ZA.z, bottom: -1.6 };
+const inZone = (p, Z, m = 0) => Math.abs(p.x - Z.x) <= Z.hx + m && Math.abs(p.z - Z.z) <= Z.hz + m;
+const inBox = (p, B, m = 0) => p.x >= B.x0 - m && p.x <= B.x1 + m && p.z >= B.z0 - m && p.z <= B.z1 + m;
+let cFill = 0;
+const GOAL = 4;
+
+const INIT = { x: 0, z: 0, heading: 0, swing: 0, boom: 22 * D, arm: 95 * D, bucket: 70 * D, load: 0 };
+const S = { ...INIT };
+let soilTop = 0;
+
+/* ---------- 조작 패턴 ----------
+   각 동작이 어느 레버(L/R), 어느 축(x 좌우 / y 앞뒤), 어느 방향인지.
+   y +1 = 앞으로 밀기, x +1 = 오른쪽. */
+const KEYS = { 'L,y,1': 'W', 'L,y,-1': 'S', 'L,x,-1': 'A', 'L,x,1': 'D',
+               'R,y,1': 'I / ↑', 'R,y,-1': 'K / ↓', 'R,x,-1': 'J / ←', 'R,x,1': 'L / →' };
+const DIRWORD = { 'y,1': '앞으로 밀기', 'y,-1': '몸쪽으로 당기기', 'x,-1': '왼쪽으로 젖히기', 'x,1': '오른쪽으로 젖히기' };
+const NAMES = { boomUp: '붐 올리기', boomDown: '붐 내리기', armIn: '암 오므리기', armOut: '암 펴기',
+                bucketIn: '버킷 오므리기 (굴착)', bucketOut: '버킷 펴기 (덤프)', swingL: '좌선회', swingR: '우선회' };
+const SHORT = { boomUp: '붐 올림', boomDown: '붐 내림', armIn: '암 오므림', armOut: '암 폄',
+                bucketIn: '버킷 오므림', bucketOut: '버킷 폄', swingL: '좌선회', swingR: '우선회' };
+const PATTERNS = {
+  iso: { boomUp: ['R','y',-1], boomDown: ['R','y',1], armIn: ['L','y',-1], armOut: ['L','y',1],
+         bucketIn: ['R','x',-1], bucketOut: ['R','x',1], swingL: ['L','x',-1], swingR: ['L','x',1] },
+  sae: { boomUp: ['L','y',-1], boomDown: ['L','y',1], armIn: ['R','y',-1], armOut: ['R','y',1],
+         bucketIn: ['R','x',-1], bucketOut: ['R','x',1], swingL: ['L','x',-1], swingR: ['L','x',1] }
+};
+let pattern = 'iso';
+const P = () => PATTERNS[pattern];
+const keyOf = fn => { const [s, a, g] = P()[fn]; return KEYS[`${s},${a},${g}`]; };
+const describe = fn => { const [s, a, g] = P()[fn]; return `${s === 'L' ? '왼쪽' : '오른쪽'} 레버를 ${DIRWORD[`${a},${g}`]}`; };
+const fnAt = (s, a, g) => Object.keys(P()).find(k => { const e = P()[k]; return e[0] === s && e[1] === a && e[2] === g; });
+
+/* ---------- 입력 ---------- */
+const keys = new Set();
+const ax = { Lx: 0, Ly: 0, Rx: 0, Ry: 0, TL: 0, TR: 0 };
+/* 타이어식 주행 상태. 기어 R키 순서: 전진 → 중립 → 후진 → 중립 */
+let equip = 'wheel';
+const GEAR_SEQ = ['N', 'F', 'N', 'R'];
+const GEAR_NAME = { F: '전진', N: '중립', R: '후진' };
+const WHEELBASE = 2.5, STEER_MAX = 35 * Math.PI / 180;
+const drive = { gear: 'N', gi: 0, speed: 0, steer: 0, pbrake: false, swingLock: false };
+function driveReset() { drive.gear = 'N'; drive.gi = 0; drive.speed = 0; drive.steer = 0; drive.pbrake = mode === 'course'; drive.swingLock = false; }
+let anyInputYet = false;
+const handled = ['KeyW','KeyA','KeyS','KeyD','KeyI','KeyJ','KeyK','KeyL','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyT','KeyG','KeyY','KeyH','ShiftLeft','ShiftRight','Space','Backspace','Digit1','Digit2','Digit3','Digit4','Digit5','KeyV','KeyQ','KeyE','KeyR','KeyB','KeyP','KeyZ','Enter'];
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT' && e.code.startsWith('Arrow')) return;
+  if (!handled.includes(e.code)) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  keys.add(e.code);
+  if (e.code === 'Backspace') resetAll(false);
+  if (e.code === 'KeyP' && equip === 'wheel') { drive.pbrake = !drive.pbrake; toast(drive.pbrake ? '주차브레이크 걸림' : '주차브레이크 해제', !drive.pbrake); }
+  if (e.code === 'KeyZ') { drive.swingLock = !drive.swingLock; toast(drive.swingLock ? '상부 선회 고정 켬' : '상부 선회 고정 풂', drive.swingLock); }
+  if (e.code === 'Enter' && mode === 'dig') finishDig();
+  if (e.code === 'KeyR' && equip === 'wheel') {
+    if (Math.abs(drive.speed) > 0.05) toast('완전히 멈춘 뒤에 기어를 바꾸세요 (B 브레이크)');
+    else { drive.gi = (drive.gi + 1) % GEAR_SEQ.length; drive.gear = GEAR_SEQ[drive.gi]; }
+  }
+  const camKeys = { Digit1: 'chase', Digit2: 'cab', Digit3: 'side', Digit4: 'top', Digit5: 'free' };
+  if (camKeys[e.code]) setCam(camKeys[e.code]);
+  if (e.code === 'KeyV') { const o = ['chase','cab','side','top','free']; setCam(o[(o.indexOf(camMode) + 1) % o.length]); }
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const k = c => keys.has(c) ? 1 : 0;
+
+function readInput(dt) {
+  const tgt = {
+    Lx: k('KeyD') - k('KeyA'), Ly: k('KeyW') - k('KeyS'),
+    Rx: Math.max(k('KeyL'), k('ArrowRight')) - Math.max(k('KeyJ'), k('ArrowLeft')),
+    Ry: Math.max(k('KeyI'), k('ArrowUp')) - Math.max(k('KeyK'), k('ArrowDown')),
+    TL: equip === 'track' ? k('KeyT') - k('KeyG') : 0, TR: equip === 'track' ? k('KeyY') - k('KeyH') : 0
+  };
+  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g) : null;
+  if (gp) {
+    const dz = v => Math.abs(v) < 0.15 ? 0 : v;
+    if (dz(gp.axes[0])) tgt.Lx = gp.axes[0];
+    if (dz(gp.axes[1])) tgt.Ly = -gp.axes[1];
+    if (dz(gp.axes[2])) tgt.Rx = gp.axes[2];
+    if (dz(gp.axes[3])) tgt.Ry = -gp.axes[3];
+  }
+  // 레버는 순간적으로 끝까지 가지 않고 서서히 기울어짐 (비례 조작 흉내)
+  for (const n in ax) {
+    const r = 3.2 * dt;
+    ax[n] += clamp(tgt[n] - ax[n], -r, r);
+    if (Math.abs(ax[n]) < 0.01 && tgt[n] === 0) ax[n] = 0;
+  }
+  if (Object.values(tgt).some(v => v !== 0)) anyInputYet = true;
+}
+const stick = (s, a) => ax[(s === 'L' ? 'L' : 'R') + a];
+function commands() {
+  const v = fn => { const [s, a, g] = P()[fn]; return stick(s, a) * g; };
+  return { boom: v('boomUp'), arm: v('armOut'), bucket: v('bucketIn'), swing: v('swingL') };
+}
+
+/* ---------- 3D 장면 ---------- */
+const canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xa9bccb);
+scene.fog = new THREE.Fog(0xa9bccb, 45, 130);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 300);
+scene.add(new THREE.HemisphereLight(0xe3ecf3, 0x5e4c3a, 0.8));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+sun.position.set(14, 26, 10); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, far: 80 });
+scene.add(sun);
+
+const mat = c => new THREE.MeshLambertMaterial({ color: c });
+const M = { yellow: mat(0xf2b705), dark: mat(0x2a2a2a), steel: mat(0x6b7077), weight: mat(0xd99c00),
+            glass: new THREE.MeshLambertMaterial({ color: 0x8cc4e6, transparent: true, opacity: 0.55 }),
+            ground: mat(0x8a7a5c), soil: mat(0x6b4a2e), soilTop: mat(0x7d5835), pile: mat(0x6b4a2e) };
+
+// 바닥 (A·C 구덩이 자리에 구멍)
+const gShape = new THREE.Shape();
+gShape.moveTo(-100, -100); gShape.lineTo(100, -100); gShape.lineTo(100, 100); gShape.lineTo(-100, 100); gShape.lineTo(-100, -100);
+for (const Z of [ZA, ZC]) {
+  const h = new THREE.Path(); const x0 = Z.x - Z.hx, x1 = Z.x + Z.hx, y0 = -(Z.z + Z.hz), y1 = -(Z.z - Z.hz);
+  h.moveTo(x0, y0); h.lineTo(x0, y1); h.lineTo(x1, y1); h.lineTo(x1, y0); h.lineTo(x0, y0); gShape.holes.push(h);
+}
+const ground = new THREE.Mesh(new THREE.ShapeGeometry(gShape), M.ground);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const grid = new THREE.GridHelper(80, 40, 0x6f6450, 0x7c6f57); grid.position.y = 0.005; scene.add(grid);
+
+// 구덩이 (위가 뚫린 상자: 안쪽 면만 그림)
+function pit(Z, depth) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(Z.hx * 2, depth, Z.hz * 2), new THREE.MeshLambertMaterial({ color: 0x5a3e27, side: THREE.BackSide }));
+  m.position.set(Z.x, -depth / 2, Z.z); scene.add(m);
+}
+pit(ZA, -DIG.bottom); pit(ZC, C_DEPTH);
+const soilDisc = new THREE.Mesh(new THREE.PlaneGeometry(ZA.hx * 2 - 0.02, ZA.hz * 2 - 0.02), M.soilTop);
+soilDisc.rotation.x = -Math.PI / 2; soilDisc.receiveShadow = true; scene.add(soilDisc);
+const cFillMesh = new THREE.Mesh(new THREE.BoxGeometry(ZC.hx * 2 - 0.02, 1, ZC.hz * 2 - 0.02), M.soilTop);
+cFillMesh.visible = false; scene.add(cFillMesh);
+const cFillTop = () => -C_DEPTH + cFill;
+function updateCFill() {
+  cFillMesh.visible = cFill > 0.01;
+  cFillMesh.scale.y = Math.max(0.01, cFill); cFillMesh.position.set(ZC.x, -C_DEPTH + cFill / 2, ZC.z);
+}
+
+// 바닥 선: 굴착구역선(흰색), A·C 칸(노랑), 가상굴착제한선(빨강 점선), 오버스윙제한선(빨강)
+const lineMat = c => new THREE.MeshBasicMaterial({ color: c });
+function seg(x0, z0, x1, z1, c, w = 0.12) {
+  const len = Math.hypot(x1 - x0, z1 - z0); const b = new THREE.Mesh(new THREE.BoxGeometry(len, 0.02, w), lineMat(c));
+  b.position.set((x0 + x1) / 2, 0.035, (z0 + z1) / 2); b.rotation.y = -Math.atan2(z1 - z0, x1 - x0); scene.add(b);
+}
+function dashed(x0, z0, x1, z1, c) { const n = 8; for (let i = 0; i < n; i++) { const a = i / n, b2 = (i + 0.55) / n; seg(x0 + (x1 - x0) * a, z0 + (z1 - z0) * a, x0 + (x1 - x0) * b2, z0 + (z1 - z0) * b2, c); } }
+for (const [Z, B, name] of [[ZA, OA, 'A 지점 (굴착)'], [ZC, OC, 'C 지점 (메우기)']]) {
+  const x0 = Z.x - Z.hx, x1 = Z.x + Z.hx, z0 = Z.z - Z.hz, z1 = Z.z + Z.hz;
+  seg(x0, z0, x1, z0, 0xf2b705); seg(x0, z1, x1, z1, 0xf2b705); seg(x0, z0, x0, z1, 0xf2b705); seg(x1, z0, x1, z1, 0xf2b705);
+  const farX = B.nearX === B.x0 ? B.x1 : B.x0;
+  seg(farX, B.z0, farX, B.z1, 0xffffff); seg(B.x0, B.z0, B.x1, B.z0, 0xffffff);
+  dashed(B.nearX, B.z0, B.nearX, B.z1, 0xff5a3c);                 // 가상굴착제한선 (장비 쪽)
+  seg(B.x0, B.z1, B.x1, B.z1, 0xff5a3c, 0.16);                    // 오버스윙제한선 (B지점 반대쪽)
+  setTimeout(() => {
+    textPlane(name, '#f2b705', Z.x, B.z0 - 0.9, 0, 2.2);
+    textPlane('오버스윙제한선', '#ff5a3c', Z.x, B.z1 + 0.8, 0, 2.0);
+    textPlane('가상굴착제한선', '#ff5a3c', B.nearX, B.z1 + 1.8, 0, 1.8);
+  }, 0);
+}
+// B지점: 폴 2개 + 줄. 버킷은 두 폴 사이, 줄 위(버킷 통과구역)로 지나가야 함
+const poleMat = mat(0xe8e8e8);
+for (const pz of [POLE.z1, POLE.z2]) {
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, POLE.h, 10), poleMat);
+  pole.position.set(POLE.x, POLE.h / 2, pz); pole.castShadow = true; scene.add(pole);
+  const vline = new THREE.Mesh(new THREE.BoxGeometry(0.03, 3, 0.03), new THREE.MeshBasicMaterial({ color: 0xff5a3c, transparent: true, opacity: 0.45 }));
+  vline.position.set(POLE.x, POLE.h + 1.5, pz); scene.add(vline);         // 가상통과제한선
+}
+{ const rope = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, POLE.z1 - POLE.z2), mat(0xff3b30));
+  rope.position.set(POLE.x, POLE.rope, (POLE.z1 + POLE.z2) / 2); scene.add(rope);
+  const pass = new THREE.Mesh(new THREE.PlaneGeometry(POLE.z1 - POLE.z2 - 0.1, 2.4), new THREE.MeshBasicMaterial({ color: 0x4cc38a, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+  pass.rotation.y = Math.PI / 2; pass.position.set(POLE.x, POLE.rope + 1.25, (POLE.z1 + POLE.z2) / 2); scene.add(pass);
+  setTimeout(() => textPlane('B 지점 (버킷 통과구역)', '#4cc38a', POLE.x - 1.6, (POLE.z1 + POLE.z2) / 2, 0, 2.4), 0); }
+const spills = [];
+
+/* ---------- 코스운전 코스: 수풍직업전문교육원 안내 도면 모양 ----------
+   주차구역 → 출발선(종료선) → 왼쪽으로 135° 커브 → 정지선 2개 → 오른쪽으로 135° 커브 → 도착선.
+   치수(폭 4.5 m, 반지름 5 m 등)는 도면 비율로 잡은 추정값. 장비는 +x 방향을 보고 출발. */
+const C = { x0: -24, z0: 34, halfW: 2.25, R: 5.0, ang: 135 * D, pre: 1.5, post: 2.0, stopGap: 0.8, parkLen: 5.3, parkZone: 2.0, startLimit: 60, timeLimit: 120 };
+const CL = [];
+(() => {
+  let x = C.x0, z = C.z0, h = 0, sd = 0; const ds = 0.1;
+  CL.push({ x, z, h, s: 0 });
+  for (const [len, kk] of [[C.pre, 0], [C.R * C.ang, 1 / C.R], [C.R * C.ang, -1 / C.R], [C.post, 0]]) {
+    const n = Math.round(len / ds);
+    for (let i = 0; i < n; i++) { h += kk * ds / 2; x += Math.cos(h) * ds; z -= Math.sin(h) * ds; h += kk * ds / 2; sd += ds; CL.push({ x, z, h, s: sd }); }
+  }
+})();
+C.sArr = CL[CL.length - 1].s; C.sMid = C.pre + C.R * C.ang;
+C.stop1 = C.sMid - C.stopGap / 2; C.stop2 = C.sMid + C.stopGap / 2;
+const clAt = sv => CL[clamp(Math.round(sv / 0.1), 0, CL.length - 1)];
+function courseProj(x, z) {
+  let best = CL[0], bd = Infinity;
+  for (const q of CL) { const d = (x - q.x) ** 2 + (z - q.z) ** 2; if (d < bd) { bd = d; best = q; } }
+  const tx = Math.cos(best.h), tz = -Math.sin(best.h), dx = x - best.x, dz = z - best.z;
+  return { s: best.s + dx * tx + dz * tz, lat: -dx * tz + dz * tx };
+}
+function flatRibbon(pts, w, color, y = 0.025) {
+  const pos = [], idx = [];
+  pts.forEach((p, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz); tx /= l; tz /= l;
+    pos.push(p[0] - tz * w / 2, y, p[1] + tx * w / 2, p[0] + tz * w / 2, y, p[1] - tx * w / 2);
+    if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })); scene.add(m); return m;
+}
+function textPlane(txt, color, x, z, rotY, wdt = 2.4) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
+  const c2 = cv.getContext('2d'); c2.fillStyle = color; c2.font = '700 56px "IBM Plex Sans KR", sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText(txt, 256, 50);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(wdt * 2, wdt * 0.375), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+  m.rotation.x = -Math.PI / 2; m.rotation.z = rotY; m.position.set(x, 0.035, z); scene.add(m);
+}
+const LINE_Y = 0xf0c030, LINE_W = 0xffffff;
+(() => {
+  const road = CL.map(q => [q.x, q.z]);
+  const off = (q, d) => [q.x + Math.sin(q.h) * d, q.z + Math.cos(q.h) * d];   // d>0 = 진행 방향 오른쪽
+  flatRibbon(road, C.halfW * 2, 0x5d6166, 0.012);   // 아스팔트
+  flatRibbon(CL.map(q => off(q, -C.halfW)), 0.15, LINE_Y);
+  flatRibbon(CL.map(q => off(q, C.halfW)), 0.15, LINE_Y);
+  const across = (sv, color, label, side = 1) => {
+    const q = clAt(sv);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.02, C.halfW * 2 + 0.15), new THREE.MeshBasicMaterial({ color }));
+    b.position.set(q.x, 0.035, q.z); b.rotation.y = q.h; scene.add(b);
+    if (label) { const [lx, lz] = off(q, side * (C.halfW + 1.2)); textPlane(label, '#ffffff', lx, lz, 0, 2.6); }
+  };
+  across(0, LINE_W, '(가) 출발선·종료선'); across(C.stop1, LINE_W, null); across(C.stop2, LINE_W, '정지선 2개', -1); across(C.sArr, LINE_W, '(나) 도착선', -1);
+  // 주차구역: 출발선 뒤 직사각형 (주차선) + 주차구역선
+  const pk = new THREE.Mesh(new THREE.PlaneGeometry(C.parkLen, C.halfW * 2), new THREE.MeshBasicMaterial({ color: 0x5d6166 }));
+  pk.rotation.x = -Math.PI / 2; pk.position.set(C.x0 - C.parkLen / 2, 0.012, C.z0); scene.add(pk);
+  const pline = (x, z, w, d) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), new THREE.MeshBasicMaterial({ color: LINE_W })); b.position.set(x, 0.035, z); scene.add(b); };
+  pline(C.x0 - C.parkLen, C.z0, 0.15, C.halfW * 2 + 0.15);
+  for (const sd of [-1, 1]) pline(C.x0 - C.parkLen / 2, C.z0 + sd * C.halfW, C.parkLen, 0.15);
+  pline(C.x0 - C.parkZone, C.z0, 0.12, C.halfW * 2);
+  textPlane('주차구역선', '#ffffff', C.x0 - C.parkZone - 1.5, C.z0 - C.halfW - 1.0, 0, 2.2);
+})();
+const COURSE_START = { x: C.x0 - 2.3, z: C.z0, heading: 0 };
+let crs = null;
+function courseReset() { crs = { phase: 'ready', signal: performance.now(), cross: null, end: null, dq: null, stopT: 0, parkT: 0, lockWarn: 0, lockWarned: false, tooFar: false }; }
+courseReset();
+// 바퀴 위치(장비 기준 a=앞뒤, b=좌우, 왼쪽이 운전석)
+const WHEEL_A = 1.25, WHEEL_B = 1.05;
+function localToWorld2(a, b) { const c = Math.cos(S.heading), sn = Math.sin(S.heading); return { x: S.x + a * c + b * sn, z: S.z - a * sn + b * c }; }
+function wheelInfo() {
+  const P2 = (a, b) => { const w2 = localToWorld2(a, b); return courseProj(w2.x, w2.z); };
+  return { fl: P2(WHEEL_A, -WHEEL_B), fr: P2(WHEEL_A, WHEEL_B), rl: P2(-WHEEL_A, -WHEEL_B), rr: P2(-WHEEL_A, WHEEL_B) };
+}
+function wheelEdgePts() {
+  const out = [];
+  for (const a of [WHEEL_A, -WHEEL_A]) for (const b of [-1.3, 1.3]) for (const da of [-0.5, 0, 0.5]) { const w2 = localToWorld2(a + da, b); out.push(courseProj(w2.x, w2.z)); }
+  return out;
+}
+function trackCorners() {
+  const c = Math.cos(S.heading), sn = Math.sin(S.heading), out = [];
+  const L = equip === 'wheel' ? 1.95 : 2.2, W = equip === 'wheel' ? 1.32 : 1.65;
+  for (const a of [-L, 0, L]) for (const b of [-W, W]) out.push({ x: S.x + a * c + b * sn, z: S.z - a * sn + b * c });
+  return out;
+}
+
+// 굴삭기
+function box(w, h, d, m, x, y, z, parent) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; parent.add(b); return b;
+}
+function pin(r, len, m, x, y, z, parent) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), m);
+  c.rotation.x = Math.PI / 2; c.position.set(x, y, z); parent.add(c); return c;
+}
+const base = new THREE.Group(); scene.add(base);
+const trackGroup = new THREE.Group(); base.add(trackGroup);
+const wheelGroup = new THREE.Group(); base.add(wheelGroup);
+for (const s of [-1, 1]) {
+  box(4.4, 0.85, 0.7, M.dark, 0, 0.43, s * 1.3, trackGroup);
+  pin(0.38, 0.72, M.steel, 1.9, 0.43, s * 1.3, trackGroup);           // 앞 아이들러
+  pin(0.4, 0.74, M.weight, -1.9, 0.45, s * 1.3, trackGroup);          // 뒤 구동륜(주행모터) - 노란색
+}
+// 타이어식: 앞바퀴가 조향
+const frontWheels = [];
+for (const fx of [1.25, -1.25]) for (const s of [-1, 1]) {
+  const holder = new THREE.Group(); holder.position.set(fx, 0.55, s * 1.05); wheelGroup.add(holder);
+  const tire = pin(0.55, 0.5, M.dark, 0, 0, 0, holder); tire.castShadow = true;
+  pin(0.3, 0.52, M.steel, 0, 0, 0, holder);
+  if (fx > 0) frontWheels.push(holder);
+}
+box(3.4, 0.45, 1.5, M.steel, 0, 0.75, 0, wheelGroup);
+box(0.25, 0.55, 2.5, M.dark, -2.05, 0.4, 0, wheelGroup);   // 뒤쪽 도저 블레이드 (HW145처럼)
+box(2.6, 0.5, 2.0, M.steel, 0, 0.85, 0, base);
+// 하부 전진 방향 표시 화살표
+const arrowShape = new THREE.Shape(); arrowShape.moveTo(0.6, 0); arrowShape.lineTo(0, 0.35); arrowShape.lineTo(0, 0.14); arrowShape.lineTo(-0.6, 0.14); arrowShape.lineTo(-0.6, -0.14); arrowShape.lineTo(0, -0.14); arrowShape.lineTo(0, -0.35); arrowShape.lineTo(0.6, 0);
+for (const s of [-1, 1]) {
+  const a = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xf2b705, side: THREE.DoubleSide }));
+  a.rotation.x = -Math.PI / 2; a.position.set(0.6, 0.87, s * 1.3); trackGroup.add(a);
+}
+{ const a = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xf2b705, side: THREE.DoubleSide }));
+  a.rotation.x = -Math.PI / 2; a.position.set(1.45, 0.985, 0); wheelGroup.add(a); }
+function applyEquip() { trackGroup.visible = equip === 'track'; wheelGroup.visible = equip === 'wheel'; }
+applyEquip();
+
+const upper = new THREE.Group(); upper.position.y = 1.15; base.add(upper);
+box(3.0, 1.0, 2.6, M.yellow, -0.5, 0.5, 0, upper);
+box(0.8, 1.15, 2.6, M.weight, -2.2, 0.58, 0, upper);
+box(1.3, 1.6, 0.95, M.yellow, 0.3, 1.8, -0.8, upper);           // 운전실 (붐 왼쪽)
+box(0.05, 1.05, 0.8, M.glass, 0.97, 1.95, -0.8, upper);
+box(1.0, 0.95, 0.05, M.glass, 0.3, 1.95, -1.29, upper);
+
+const boomPivot = new THREE.Group(); boomPivot.position.set(0.6, 0.95, 0.35); upper.add(boomPivot);
+box(L1, 0.55, 0.5, M.yellow, L1 / 2, 0, 0, boomPivot);
+pin(0.22, 0.7, M.steel, 0, 0, 0, boomPivot);
+const armPivot = new THREE.Group(); armPivot.position.set(L1, 0, 0); boomPivot.add(armPivot);
+box(L2, 0.42, 0.4, M.yellow, L2 / 2, 0, 0, armPivot);
+pin(0.2, 0.62, M.steel, 0, 0, 0, armPivot);
+const bucketPivot = new THREE.Group(); bucketPivot.position.set(L2, 0, 0); armPivot.add(bucketPivot);
+pin(0.16, 1.15, M.steel, 0, 0, 0, bucketPivot);
+// 버킷: 측면 판 2장 + 곡면 벽(+y쪽) + 이빨. 입구는 -y쪽.
+const prof = new THREE.Shape();
+prof.moveTo(0, 0); prof.lineTo(0.05, 0.45); prof.quadraticCurveTo(0.75, 0.82, L3, 0); prof.lineTo(0, 0);
+for (const s of [-1, 1]) {
+  const side = new THREE.Mesh(new THREE.ExtrudeGeometry(prof, { depth: 0.05, bevelEnabled: false }), M.dark);
+  side.position.z = s * 0.5 - 0.025; side.castShadow = true; bucketPivot.add(side);
+}
+const wallPts = [[0, 0], [0.05, 0.45], [0.55, 0.6], [1.0, 0.38], [L3, 0]];
+for (let i = 0; i < wallPts.length - 1; i++) {
+  const [x1, y1] = wallPts[i], [x2, y2] = wallPts[i + 1];
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const seg = box(len, 0.06, 1.0, M.dark, (x1 + x2) / 2, (y1 + y2) / 2, 0, bucketPivot);
+  seg.rotation.z = Math.atan2(y2 - y1, x2 - x1);
+}
+for (let i = -2; i <= 2; i++) box(0.22, 0.06, 0.1, M.steel, L3 + 0.06, -0.02, i * 0.2, bucketPivot);
+const soilIn = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), M.soil);
+soilIn.position.set(0.6, 0.28, 0); soilIn.scale.set(1.2, 0.8, 1.1); soilIn.visible = false; bucketPivot.add(soilIn);
+const tipMarker = new THREE.Object3D(); tipMarker.position.set(L3 + 0.1, 0, 0); bucketPivot.add(tipMarker);
+const backMarker = new THREE.Object3D(); backMarker.position.set(0.55, 0.63, 0); bucketPivot.add(backMarker);
+const boomMid = new THREE.Object3D(); boomMid.position.set(L1 * 0.5, 0, 0); boomPivot.add(boomMid);
+const armMid = new THREE.Object3D(); armMid.position.set(L2 * 0.5, 0, 0); armPivot.add(armMid);
+const BUCKET_PTS = [tipMarker, backMarker, bucketPivot];
+const FRONT_PTS = [boomMid, armPivot, armMid, bucketPivot, tipMarker, backMarker];
+
+function applyPose() {
+  base.position.set(S.x, 0, S.z); base.rotation.y = S.heading;
+  upper.rotation.y = S.swing;
+  frontWheels.forEach(h => h.rotation.y = -drive.steer * STEER_MAX);
+  boomPivot.rotation.z = S.boom; armPivot.rotation.z = -S.arm; bucketPivot.rotation.z = -S.bucket;
+  soilIn.visible = S.load > 0.03;
+  const s = Math.cbrt(Math.max(S.load, 0.05));
+  soilIn.scale.set(1.2 * s, 0.8 * s, 1.1 * s);
+  base.updateMatrixWorld(true);
+}
+const _v = new THREE.Vector3();
+const wp = o => o.getWorldPosition(new THREE.Vector3());
+const d2 = (p, z) => Math.hypot(p.x - z.x, p.z - z.z);
+const floorAt = p => inZone(p, ZA, -0.03) ? DIG.bottom : inZone(p, ZC, -0.03) ? cFillTop() : 0;
+function collides() {
+  for (const o of [tipMarker, backMarker, bucketPivot]) {
+    const p = wp(o);
+    if (p.y < floorAt(p) - 0.02) return 'ground';
+    const l = upper.worldToLocal(p.clone());
+    if (l.x < 1.7 && l.y < 3.0 && Math.abs(l.z) < 2.0) return 'self';
+  }
+  return null;
+}
+
+/* ---------- 카메라 ---------- */
+let camMode = 'chase';
+const orbit = { yaw: 0.9, pitch: 0.45, dist: 20 };
+const PRESET = { chase: { pos: [-9, 8.5, 5], at: [5, -2.2, -1.5] }, cab: { pos: [0.35, 2.2, -0.8], at: [7, -1.6, -0.4] }, side: { pos: [4, 4, 16], at: [4, -0.6, 0] } };
+function setCam(m) { camMode = m; $('cam').value = m; }
+function updateCamera() {
+  if (camMode === 'top') {
+    if (mode === 'course') { const xs = CL.map(q => q.x), zs = CL.map(q => q.z); const cx = (Math.min(...xs) + Math.max(...xs)) / 2 - 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2 + 4.5; camera.position.set(cx, 46, cz + 7); camera.lookAt(cx, 0, cz); return; }
+    camera.position.set(S.x + 0.01, 28, S.z + 7); camera.lookAt(S.x, 0, S.z); return;
+  }
+  if (camMode === 'free') {
+    const c = Math.cos(orbit.pitch);
+    camera.position.set(S.x + orbit.dist * c * Math.cos(orbit.yaw), orbit.dist * Math.sin(orbit.pitch), S.z + orbit.dist * c * Math.sin(orbit.yaw));
+    camera.lookAt(S.x, 1.5, S.z); return;
+  }
+  const p = PRESET[camMode];
+  camera.position.copy(upper.localToWorld(_v.set(...p.pos)));
+  camera.lookAt(upper.localToWorld(new THREE.Vector3(...p.at)));
+}
+let drag = null;
+canvas.addEventListener('pointerdown', e => { canvas.focus(); if (camMode === 'free') { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
+canvas.addEventListener('pointermove', e => { if (!drag) return; orbit.yaw += (e.clientX - drag.x) * 0.006; orbit.pitch = clamp(orbit.pitch + (e.clientY - drag.y) * 0.005, 0.08, 1.45); drag = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerup', () => drag = null);
+canvas.addEventListener('wheel', e => { if (camMode !== 'free') return; e.preventDefault(); orbit.dist = clamp(orbit.dist * (1 + Math.sign(e.deltaY) * 0.1), 6, 60); }, { passive: false });
+
+/* ---------- 흙 ---------- */
+const clumps = [];
+let success = 0, misses = 0, shortLoads = 0;
+function dropLoad() {
+  const p = wp(soilIn);
+  const r = 0.4 * Math.cbrt(S.load);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), M.soil);
+  m.position.copy(p); m.castShadow = true; scene.add(m);
+  clumps.push({ m, vy: 0, r, amount: S.load });
+  S.load = 0;
+}
+function landClump(c) {
+  const p = c.m.position;
+  scene.remove(c.m);
+  if (inBox(p, OC, 0.1)) {
+    cFill = Math.min(C_DEPTH + 0.35, cFill + c.amount * 0.2); updateCFill();
+    if (mode === 'dig') {
+      if (c.amount >= 0.5) { success++; toast(success >= GOAL ? `${GOAL}회 완료! 이제 C지점 평탄작업` : `C지점에 덤프 성공 (${success}/${GOAL})`, true); }
+      else { shortLoads++; toast('흙이 너무 적어요. 버킷을 절반 이상 채워야 1회로 셉니다.'); }
+    }
+  } else if (inBox(p, OA, 0.1)) {
+    soilTop = Math.min(0, soilTop + c.amount * 0.3);
+    if (mode === 'dig') toast('A지점에 다시 떨어졌어요. 버킷을 오므린 채로 들어 올리세요.');
+  } else {
+    const s2 = new THREE.Mesh(new THREE.SphereGeometry(c.r * 1.3, 12, 8), M.pile);
+    s2.scale.y = 0.35; s2.position.set(p.x, 0, p.z); scene.add(s2); spills.push(s2);
+    misses++;
+    if (mode === 'dig') digDQ('C지점 굴착구역선 밖에 흙을 쏟았어요 (실격 12번)');
+  }
+}
+
+/* ---------- 토스트 ---------- */
+let toastT = 0, lastToast = {};
+function toast(msg, good) {
+  const now = performance.now();
+  if (lastToast[msg] && now - lastToast[msg] < 3000) return;
+  lastToast[msg] = now;
+  const t = $('toast'); t.textContent = msg; t.className = 'show' + (good ? ' good' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2600);
+}
+
+/* ---------- 모드 ---------- */
+let mode = 'learn';
+const TRAVEL_STEPS = {
+  track: [
+    { travel: '전진 주행', how: '왼쪽·오른쪽 주행 레버를 같이 앞으로', keysTxt: ['T', 'Y'], amt: 3, get: s => s.odo, sign: 1 },
+    { travel: '후진 주행', how: '두 주행 레버를 같이 뒤로', keysTxt: ['G', 'H'], amt: 3, get: s => s.odo, sign: -1 },
+    { travel: '제자리 회전 (스핀 턴)', how: '한쪽은 앞으로, 다른 쪽은 뒤로', keysTxt: ['G', 'Y'], amt: 45 * D, get: s => s.heading, sign: 1, abs: true }],
+  wheel: [
+    { travel: '전진 주행', how: 'R을 눌러 기어를 <b>전진</b>에 두고 가속 페달 밟기. 멈출 땐 B 브레이크', keysTxt: ['R', 'Space'], amt: 3, get: s => s.odo, sign: 1 },
+    { travel: '후진 주행', how: '멈춘 상태에서 R을 눌러 <b>후진</b>으로 바꾸고 가속 페달', keysTxt: ['R', 'Space'], amt: 3, get: s => s.odo, sign: -1 },
+    { travel: '핸들로 방향 바꾸기', how: '핸들을 돌린 채 움직여 방향을 45° 바꾸기. 끝나면 핸들을 다시 가운데로', keysTxt: ['Q 또는 E', 'Space'], amt: 45 * D, get: s => s.heading, sign: 1, abs: true }]
+};
+let LEARN = [];
+const LEARN_BASE = [
+  { fn: 'boomUp', amt: 12 * D, get: s => s.boom, sign: 1 },
+  { fn: 'boomDown', amt: 12 * D, get: s => s.boom, sign: -1 },
+  { fn: 'armIn', amt: 18 * D, get: s => s.arm, sign: 1 },
+  { fn: 'armOut', amt: 18 * D, get: s => s.arm, sign: -1 },
+  { fn: 'bucketIn', amt: 30 * D, get: s => s.bucket, sign: 1 },
+  { fn: 'bucketOut', amt: 30 * D, get: s => s.bucket, sign: -1 },
+  { fn: 'swingL', amt: 45 * D, get: s => s.swing, sign: 1 },
+  { fn: 'swingR', amt: 45 * D, get: s => s.swing, sign: -1 },
+  { combo: true, title: '복합 동작: 붐 올리면서 좌선회', how: '두 레버를 동시에 쓰는 연습입니다. 실제 작업은 대부분 이렇게 두 동작을 섞습니다.', check: (s, o) => Math.min((s.boom - o.boom) / (8 * D), (s.swing - o.swing) / (30 * D)) }
+];
+function buildLearn() { LEARN = [...LEARN_BASE.slice(0, 8), ...TRAVEL_STEPS[equip], ...LEARN_BASE.slice(8)]; }
+buildLearn();
+let learnIdx = 0, learnSnap = null, odo = 0;
+const snap = () => ({ ...S, odo });
+function stepTitle(st) { return st.fn ? NAMES[st.fn] : st.travel || st.title; }
+let digStart = null, digEnd = null;
+const DIG_RULE = { timeLimit: 240, flatNeed: 3 };   // 4분, 평탄 판정 거리는 추정
+let dg = { dq: null, done: false, flat: 0, flatDone: false, lastTip: null, phi: null, passed: 0 };
+function digDQ(r) { if (dg.dq || dg.done) return; dg.dq = r; digEnd = performance.now(); toast('실격: ' + r); lastTaskHTML = ''; }
+function finishDig() {
+  if (dg.dq || dg.done) return;
+  if (success < GOAL) digDQ(`굴착 횟수가 ${GOAL}회 미만이에요 (실격 14번)`);
+  else if (!dg.flatDone) digDQ('평탄작업을 하지 않고 끝냈어요 (실격 15번)');
+  else if (!(S.bucket < LIM.bucket[0] + 15 * D && wp(tipMarker).y < 0.35)) toast('버킷을 완전히 펴서(버킷 펴기) 땅에 내려놓은 뒤 Enter를 누르세요');
+  else { dg.done = true; digEnd = performance.now(); toast('굴착작업 완료!', true); }
+  lastTaskHTML = '';
+}
+$('task').addEventListener('click', e => { if (e.target.closest('[data-act="finish"]')) { finishDig(); canvas.focus(); } });
+
+function setMode(m) {
+  mode = m;
+  for (const id of ['learn', 'dig', 'course', 'free']) $('m-' + id).classList.toggle('on', id === m);
+  resetAll(true);
+}
+function resetAll(full) {
+  Object.assign(S, INIT);
+  for (const n in ax) ax[n] = 0;
+  if (full || mode === 'dig') {
+    soilTop = 0; cFill = 0; updateCFill();
+    spills.forEach(s => scene.remove(s)); spills.length = 0;
+    clumps.forEach(c => scene.remove(c.m)); clumps.length = 0;
+    success = misses = shortLoads = 0; digStart = digEnd = null; anyInputYet = false;
+    dg = { dq: null, done: false, flat: 0, flatDone: false, lastTip: null, phi: null, passed: 0 };
+  }
+  if (full) { learnIdx = 0; }
+  if (mode === 'course') {
+    if (equip !== 'wheel') { equip = 'wheel'; $('equip').value = 'wheel'; applyEquip(); buildLearn(); }
+    Object.assign(S, COURSE_START); courseReset(); anyInputYet = false; setCam('chase');
+  }
+  driveReset(); odo = 0; applyPose(); learnSnap = snap();
+  lastTaskHTML = '';
+}
+$('m-learn').onclick = () => setMode('learn');
+$('m-dig').onclick = () => setMode('dig');
+$('m-course').onclick = () => setMode('course');
+$('m-free').onclick = () => setMode('free');
+$('reset').onclick = () => { resetAll(false); canvas.focus(); };
+$('equip').onchange = e => { equip = e.target.value; e.target.blur(); applyEquip(); buildLearn(); resetAll(true); canvas.focus(); };
+$('pattern').onchange = e => { pattern = e.target.value; e.target.blur(); buildKeyTable(); lastTaskHTML = ''; canvas.focus(); };
+$('cam').onchange = e => { setCam(e.target.value); e.target.blur(); canvas.focus(); };
+
+function buildKeyTable() {
+  const rows = Object.keys(NAMES).map(fn => `<tr><td>${keyOf(fn)}</td><td>${NAMES[fn]}<br><small style="color:var(--muted)">${describe(fn)}</small></td></tr>`);
+  $('keytable').innerHTML = rows.join('');
+}
+buildKeyTable();
+
+const kbd = t => t.split(' / ').map(x => `<span class="key">${x}</span>`).join(' 또는 ');
+let lastTaskHTML = '';
+function renderTask(tip, inSoil) {
+  let h = '';
+  if (mode === 'learn') {
+    if (learnIdx >= LEARN.length) {
+      h = `<h2>레버 익히기 완료 🎉</h2><div class="hint">기본 동작을 모두 해 봤어요. 이제 <b>② 굴착 연습</b>으로 흙을 퍼서 옮겨 보세요.</div>
+           <div class="note">다시 하려면 ① 레버 익히기 버튼을 누르세요.</div>`;
+    } else {
+      const st = LEARN[learnIdx];
+      let hint;
+      if (st.fn) hint = `<b>${describe(st.fn)}</b><br>키: ${kbd(keyOf(st.fn))}`;
+      else if (st.combo) hint = `${st.how}<br>키: ${kbd(keyOf('boomUp'))} + ${kbd(keyOf('swingL'))}`;
+      else hint = `<b>${st.how}</b><br>키: ${st.keysTxt.map(x => `<span class="key">${x}</span>`).join(' + ')}`;
+      const list = LEARN.map((s, i) => `<li class="${i < learnIdx ? 'done' : i === learnIdx ? 'cur' : ''}">${stepTitle(s)}</li>`).join('');
+      h = `<h2>${learnIdx + 1}/${LEARN.length} · ${stepTitle(st)}</h2><div class="hint">${hint}</div>
+           <div class="bar"><i id="learnbar"></i></div><ol>${list}</ol>
+           <div class="note">아래 레버 그림에서 손이 어느 방향으로 가는지 같이 보세요.${pattern === 'iso' ? ' <span class="est">ISO 패턴이 국내 시험장 장비의 일반적인 배치로 알려져 있지만, 시험장 장비에서 꼭 확인하세요.</span>' : ''}</div>`;
+    }
+  } else if (mode === 'dig') {
+    const t = digStart ? ((digEnd || performance.now()) - digStart) / 1000 : 0;
+    const mm = String(Math.floor(t / 60)), ss = String(Math.floor(t % 60)).padStart(2, '0');
+    let phase;
+    if (dg.dq) phase = `<b style="color:var(--warn)">실격</b>: ${dg.dq}<br>처음 자세로(Backspace)를 누르면 다시 시작합니다.`;
+    else if (dg.done) phase = `<b>완료!</b> 굴착 ${success}회와 평탄작업을 ${mm}분 ${ss}초에 끝냈어요.`;
+    else if (success >= GOAL && !dg.flatDone) phase = `⑦ <b>평탄작업 (C지점)</b>: 빈 버킷을 C지점 흙 표면에 대고 <b>암 펴기/오므리기</b>(${kbd(keyOf('armOut'))} / ${kbd(keyOf('armIn'))})로 앞뒤로 긁어 고르게 합니다. 버킷이 굴착구역선 밖으로 나가지 않게! 진행: ${Math.min(100, Math.round(dg.flat / DIG_RULE.flatNeed * 100))}%`;
+    else if (success >= GOAL) phase = `⑧ 마무리: <b>버킷을 완전히 펴서</b>(${kbd(keyOf('bucketOut'))}) A나 C지점 안 땅에 내려놓고 <b>Enter</b>`;
+    else if (S.load < 0.05) {
+      if (inSoil) phase = `③ 흙 담기: <b>암 오므리기</b>(${kbd(keyOf('armIn'))})와 <b>버킷 오므리기</b>(${kbd(keyOf('bucketIn'))})를 함께`;
+      else if (inZone(tip, ZA, 0.2)) phase = `② 버킷을 흙에 넣기: <b>붐 내리기</b>(${kbd(keyOf('boomDown'))}). 버킷 이빨이 아래를 향하게 버킷을 조금 펴 두면 좋아요.`;
+      else if (tip.x < 0 || -tip.z > 2) phase = `빈 버킷으로 돌아가기: <b>우선회</b>(${kbd(keyOf('swingR'))}). 돌아갈 때도 <b>B지점 두 폴 사이, 줄 위</b>로 지나야 해요.`;
+      else phase = `① 버킷을 <b style="color:var(--dig)">A지점(앞쪽 노란 칸)</b> 위로 맞추기`;
+    } else {
+      if (inZone(tip, ZC, 0.3) && tip.y > 0) phase = `⑥ <b>버킷 펴기</b>(${kbd(keyOf('bucketOut'))})로 C지점 구덩이에 쏟기`;
+      else if (tip.x > 0 && tip.y < POLE.rope + 0.4 && -tip.z < 2) phase = `④ 버킷을 오므린 채로 <b>붐 올리기</b>(${kbd(keyOf('boomUp'))}). B지점 줄(${POLE.rope} m)보다 확실히 높게`;
+      else phase = `⑤ <b>좌선회</b>(${kbd(keyOf('swingL'))})로 <b style="color:var(--dump)">B지점 두 폴 사이, 줄 위</b>를 지나 뒤쪽 <b>C지점</b>까지. 오른쪽으로 돌면 오버스윙제한선이에요.`;
+    }
+    const tl = Math.max(0, DIG_RULE.timeLimit - t);
+    h = `<h2>굴착작업 · 수풍 시험장 배치</h2>
+      <div class="stats"><div><b>${success}/${GOAL}</b><small>굴착 성공</small></div><div><b>${Math.floor(tl / 60)}:${String(Math.floor(tl % 60)).padStart(2, '0')}</b><small>남은 시간 (추정)</small></div><div><b>${dg.flatDone ? '완료' : '전'}</b><small>평탄작업 (C지점)</small></div></div>
+      <div class="phase">${phase}</div>
+      ${!dg.dq && !dg.done ? '<button class="btn" data-act="finish" style="margin-top:8px">작업 종료 (Enter)</button>' : ''}
+      <div class="note">A지점에서 파서 B지점 폴 사이로 선회해 C지점 구덩이를 메우고, 평탄작업 뒤 버킷을 펴서 내려놓으면 끝이에요.<br>실격: 굴착 ${GOAL}회 미만, 평탄작업 생략, 폴·줄 접촉, 오버스윙제한선 넘음, B지점 통과구역 벗어남, 작업 중 버킷이 굴착구역선·가상굴착제한선 넘음, 시간 초과.<br><span class="est">배치는 시험장 도면을 따랐고, 거리(A·C 6.5 m), 폴 위치·높이, 줄 높이 2 m, 제한시간 4분은 추정이에요.</span></div>`;
+  } else if (mode === 'course') {
+    const t = ((crs.end || performance.now()) - crs.signal) / 1000;
+    const fmt = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+    const startLeft = crs.cross ? '통과' : fmt(Math.max(0, C.startLimit - t));
+    const ok = b => b ? '<b style="color:var(--dump)">✓</b>' : '<b style="color:var(--warn)">✗</b>';
+    let phase;
+    if (crs.phase === 'ready') phase = `<b>① 출발 신호!</b> 1분 안에 앞바퀴가 출발선을 지나야 해요.<br>
+      ${ok(!drive.pbrake)} 주차브레이크 풀기 <span class="key">P</span><br>
+      ${ok(drive.swingLock)} 상부 선회 고정 <span class="key">Z</span><br>
+      ${ok(drive.gear === 'F')} 기어 전진 <span class="key">R</span><br>
+      그다음 <span class="key">Space</span> 가속으로 출발. 핸들은 <span class="key">Q</span> 왼쪽, <span class="key">E</span> 오른쪽.`;
+    else if (crs.phase === 'toStop') phase = `<b>② 정지선에서 일시정지</b><br>첫 커브는 <b>왼쪽</b>(Q). 커브 끝에서 핸들을 가운데로 돌려놓고, <b>운전석 쪽(왼쪽) 앞바퀴</b>가 흰 정지선 2개 사이에 들어오거나 선에 걸치면 <span class="key">B</span>로 완전히 멈추세요.<br>위에서 보기(4)로 보면 바퀴 위치가 잘 보여요.`;
+    else if (crs.phase === 'toArr') phase = `<b>③ 도착선까지 전진</b><br>두 번째 커브는 <b>오른쪽</b>(E). <b>뒷바퀴</b>가 (나) 도착선을 완전히 지날 때까지 갑니다. 그 전에 후진하면 실격이에요.`;
+    else if (crs.phase === 'back') phase = `<b>④ 후진해서 주차</b><br><span class="key">B</span>로 멈추고 <span class="key">R</span>을 눌러 중립 → 후진. 앞바퀴가 종료선을 지나 <b>주차구역 안</b>(출발선과 주차구역선 사이)에 들어오면 멈추세요.<br>후진할 때 핸들을 왼쪽(Q)으로 돌리면 기계 뒤쪽이 왼쪽으로 가요. 커브 순서는 오른쪽 커브 → 왼쪽 커브를 거꾸로 갑니다.${crs.tooFar ? '<br><b style="color:var(--warn)">앞바퀴가 주차구역선보다 더 뒤로 갔어요. 조금 앞으로 맞추세요.</b>' : ''}`;
+    else if (crs.phase === 'dq') phase = `<b style="color:var(--warn)">실격</b>: ${crs.dq}<br>처음 자세로(Backspace)를 누르면 다시 시작합니다.`;
+    else phase = `<b>완료!</b> ${fmt(t)}에 코스운전을 마쳤어요.${crs.lockWarn ? ` 다만 선회 고정 없이 주행한 적이 ${crs.lockWarn}번 있어요.` : ' 깔끔해요!'}<br>처음 자세로(Backspace)를 누르면 다시 시작합니다.`;
+    h = `<h2>코스운전 · 수풍 시험장 코스</h2>
+      <div class="stats"><div><b>${fmt(t)}</b><small>시간 (${fmt(C.timeLimit)} 제한, 추정)</small></div><div><b>${startLeft}</b><small>출발 제한 1분</small></div><div><b>${crs.lockWarn}</b><small>선회고정 안 함</small></div></div>
+      <div class="phase">${phase}</div>
+      <div class="note">실격이 되는 경우: 주차브레이크 걸린 채 출발, 신호 후 1분 안에 출발선 못 지남, 정지선에서 안 멈춤, 노란 코스 라인 밟음, 도착선 전에 후진.<br><span class="est">코스 모양은 시험장 안내 도면을 따랐고, 폭 4.5 m·커브 반지름 5 m·정지선 간격 0.8 m·제한시간 2분은 추정이에요.</span></div>`;
+  } else {
+    h = `<h2>자유 조작</h2><div class="hint">제한 없이 움직여 보세요. 주행하면서 상부를 돌려 보고, 상부가 뒤를 볼 때 주행 레버가 어떻게 느껴지는지도 확인해 보세요.</div>
+      <div class="note">하부의 노란 화살표가 궤도의 앞쪽입니다. 뒤쪽 노란 바퀴가 주행 모터(구동륜) 자리예요.</div>`;
+  }
+  if (h !== lastTaskHTML) { $('task').innerHTML = h; lastTaskHTML = h; }
+}
+
+/* ---------- 레버 그림 ---------- */
+const lc = $('leverCanvas'), g = lc.getContext('2d');
+function sizeLever() { const r = Math.min(2, devicePixelRatio); lc.width = 720 * r; lc.height = 215 * r; g.setTransform(r, 0, 0, r, 0, 0); }
+sizeLever();
+const COL = { fg: '#e8ecef', muted: '#9aa6b2', line: '#46515d', amber: '#f2b705', well: '#1d232a' };
+function label(x, y, key, txt, active, align) {
+  g.textAlign = align; g.fillStyle = active ? COL.amber : COL.fg;
+  g.font = '600 13px "IBM Plex Mono", monospace'; g.fillText(key, x, y);
+  g.font = (active ? '700 ' : '500 ') + '13px "IBM Plex Sans KR", sans-serif';
+  g.fillStyle = active ? COL.amber : COL.muted; g.fillText(txt, x, y + 16);
+}
+function drawStick(cx, cy, s, title) {
+  const R = 54, vx = stick(s, 'x'), vy = stick(s, 'y');
+  g.fillStyle = COL.well; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = COL.line; g.lineWidth = 1.5; g.stroke();
+  g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
+  const kx = cx + vx * 38, ky = cy - vy * 38;
+  g.strokeStyle = '#8a96a3'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(kx, ky); g.stroke();
+  g.fillStyle = (vx || vy) ? COL.amber : '#c9d1d9'; g.beginPath(); g.arc(kx, ky, 15, 0, Math.PI * 2); g.fill();
+  const short = (a, sg) => { const f = fnAt(s, a, sg); return f ? SHORT[f] : '-'; };
+  label(cx, cy - R - 24, KEYS[`${s},y,1`], '앞: ' + short('y', 1), vy > 0.2, 'center');
+  label(cx, cy + R + 16, KEYS[`${s},y,-1`], '뒤: ' + short('y', -1), vy < -0.2, 'center');
+  label(cx - R - 10, cy - 6, KEYS[`${s},x,-1`], short('x', -1), vx < -0.2, 'right');
+  label(cx + R + 10, cy - 6, KEYS[`${s},x,1`], short('x', 1), vx > 0.2, 'left');
+  g.textAlign = 'center'; g.fillStyle = COL.muted; g.font = '500 12px "IBM Plex Sans KR", sans-serif';
+  g.fillText(title, cx, 210);
+}
+function drawTravel(x, v, keysTxt, title) {
+  const top = 40, bot = 150, mid = (top + bot) / 2;
+  g.fillStyle = COL.well; g.fillRect(x - 7, top, 14, bot - top);
+  g.strokeStyle = COL.line; g.lineWidth = 1; g.strokeRect(x - 7, top, 14, bot - top);
+  const hy = mid - v * 42;
+  g.fillStyle = v ? COL.amber : '#c9d1d9'; g.fillRect(x - 16, hy - 8, 32, 16);
+  g.textAlign = 'center'; g.font = '600 12px "IBM Plex Mono", monospace';
+  g.fillStyle = v > 0.2 ? COL.amber : COL.fg; g.fillText(keysTxt[0] + ' 전진', x, top - 8);
+  g.fillStyle = v < -0.2 ? COL.amber : COL.fg; g.fillText(keysTxt[1] + ' 후진', x, bot + 18);
+  g.fillStyle = COL.muted; g.font = '500 12px "IBM Plex Sans KR", sans-serif'; g.fillText(title, x, 192);
+}
+function drawWheelCtl() {
+  const cx = 360, cy = 64, r = 33, a = drive.steer * Math.PI * 0.75;
+  g.strokeStyle = (k('KeyQ') || k('KeyE')) ? COL.amber : '#c9d1d9'; g.lineWidth = 7;
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 5; g.beginPath();
+  for (const t of [Math.PI / 2, Math.PI * 7 / 6, -Math.PI / 6]) { g.moveTo(cx, cy); g.lineTo(cx + Math.cos(t + a) * r, cy + Math.sin(t + a) * r); }
+  g.stroke();
+  g.fillStyle = COL.amber; g.beginPath(); g.arc(cx + Math.cos(-Math.PI / 2 + a) * r, cy + Math.sin(-Math.PI / 2 + a) * r, 5, 0, Math.PI * 2); g.fill();
+  g.textAlign = 'center'; g.font = '600 12px "IBM Plex Mono", monospace';
+  g.fillStyle = k('KeyQ') ? COL.amber : COL.fg; g.fillText('Q', cx - r - 16, cy + 4);
+  g.fillStyle = k('KeyE') ? COL.amber : COL.fg; g.fillText('E', cx + r + 16, cy + 4);
+  g.fillStyle = COL.muted; g.font = '500 12px "IBM Plex Sans KR", sans-serif'; g.fillText('핸들', cx, 20);
+  // 기어
+  ['F', 'N', 'R'].forEach((gr, i) => {
+    const x = 318 + i * 42, on = drive.gear === gr;
+    g.fillStyle = on ? COL.amber : COL.well; g.fillRect(x - 17, 124, 34, 24);
+    g.strokeStyle = COL.line; g.lineWidth = 1; g.strokeRect(x - 17, 124, 34, 24);
+    g.fillStyle = on ? '#1a1a1a' : COL.muted; g.font = '700 12px "IBM Plex Sans KR", sans-serif'; g.fillText(GEAR_NAME[gr], x, 141);
+  });
+  g.fillStyle = COL.muted; g.font = '500 12px "IBM Plex Sans KR", sans-serif'; g.fillText('기어 (R키로 바꾸기)', cx, 118);
+  // 페달
+  const pedal = (x, on, t) => { g.fillStyle = on ? COL.amber : COL.well; g.fillRect(x - 34, 160, 68, 22); g.strokeStyle = COL.line; g.strokeRect(x - 34, 160, 68, 22);
+    g.fillStyle = on ? '#1a1a1a' : COL.fg; g.font = '600 12px "IBM Plex Sans KR", sans-serif'; g.fillText(t, x, 175); };
+  pedal(322, k('KeyB'), 'B 브레이크'); pedal(398, k('Space'), 'Space 가속');
+  g.fillStyle = COL.muted; g.fillText('페달', cx, 200);
+}
+function drawLevers() {
+  g.clearRect(0, 0, 720, 215);
+  drawStick(150, 92, 'L', '왼쪽 조이스틱 (왼손)');
+  drawStick(570, 92, 'R', '오른쪽 조이스틱 (오른손)');
+  if (equip === 'track') {
+    drawTravel(325, ax.TL, ['T', 'G'], '왼쪽 주행');
+    drawTravel(395, ax.TR, ['Y', 'H'], '오른쪽 주행');
+  } else drawWheelCtl();
+}
+
+/* ---------- 메인 루프 ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  readInput(dt);
+  const fine = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 0.35 : 1;
+  const cmd = commands();
+  let limitHit = false, warn = '', moved = 0;
+  let v, w;
+  if (equip === 'track') {
+    const vL = ax.TL * SPD.track * fine, vR = ax.TR * SPD.track * fine;
+    v = (vL + vR) / 2; w = (vR - vL) / TRACK_W;
+  } else {
+    drive.steer = clamp(drive.steer + (k('KeyE') - k('KeyQ')) * 0.9 * dt, -1, 1);
+    const dir = drive.gear === 'F' ? 1 : drive.gear === 'R' ? -1 : 0, vmax = 2.2 * fine;
+    let sp = drive.speed;
+    const slow = (rate) => { sp -= Math.sign(sp) * Math.min(Math.abs(sp), rate * dt); };
+    if (k('Space') && dir) sp += dir * 1.1 * dt; else slow(0.5);
+    if (k('KeyB')) slow(3.5);
+    if (Math.abs(sp) > vmax) slow(2);
+    if (drive.pbrake && Math.abs(sp) > 0.3) { slow(4); toast('주차브레이크가 걸려 있어요 (P로 풀기)'); }
+    drive.speed = sp;
+    v = sp; w = -v / WHEELBASE * Math.tan(drive.steer * STEER_MAX);
+  }
+  // 동작마다 따로 적용하고, 땅이나 차체에 부딪히는 동작만 취소
+  const tryMove = fn => {
+    const prev = { ...S }; fn(); applyPose();
+    const hit = collides();
+    if (hit) { Object.assign(S, prev); applyPose(); warn = hit === 'ground' ? '버킷이 땅에 닿아 그 방향으로는 안 움직여요' : '버킷이 차체에 닿아요'; return false; }
+    return true;
+  };
+  const step = (name, delta) => () => { const v2 = S[name] + delta, c = clamp(v2, LIM[name][0], LIM[name][1]); if (c !== v2) limitHit = true; S[name] = c; };
+  if (cmd.swing && drive.swingLock) toast('상부 선회 고정 중이에요 (Z로 풀기)');
+  else if (cmd.swing) tryMove(() => { S.swing += cmd.swing * SPD.swing * dt * fine; });
+  if (cmd.boom) tryMove(step('boom', cmd.boom * SPD.boom * dt * fine));
+  if (cmd.arm) tryMove(step('arm', -cmd.arm * SPD.arm * dt * fine));
+  if (cmd.bucket) tryMove(step('bucket', cmd.bucket * SPD.bucket * dt * fine));
+  if (v || w) { if (tryMove(() => { S.heading += w * dt; S.x += Math.cos(S.heading) * v * dt; S.z -= Math.sin(S.heading) * v * dt; })) odo += v * dt; else drive.speed = 0; }
+  applyPose();
+  if (limitHit && !warn) warn = '실린더가 끝까지 움직였어요 (더 안 움직임)';
+
+  // 굴착 판정
+  const tip = wp(tipMarker);
+  const inSoil = inZone(tip, ZA, -0.05) && tip.y < soilTop - 0.05;
+  if (inSoil && S.bucket > 20 * D && S.load < 1) {
+    const dig = Math.max(0, cmd.bucket) + Math.max(0, -cmd.arm) * 0.7;
+    if (dig > 0.1) {
+      const dl = Math.min(1 - S.load, dig * 0.45 * dt * fine);
+      S.load += dl; soilTop = Math.max(DIG.bottom + 0.3, soilTop - dl * 0.22);
+    }
+  }
+  if (S.load > 0.03 && S.bucket < 30 * D && !inSoil) dropLoad();
+  soilDisc.position.set(ZA.x, soilTop + 0.01, ZA.z);
+
+  for (let i = clumps.length - 1; i >= 0; i--) {
+    const c = clumps[i]; c.vy -= 9.8 * dt; c.m.position.y += c.vy * dt;
+    const p = c.m.position;
+    const gy = inZone(p, ZA) ? soilTop : inZone(p, ZC) ? cFillTop() : 0;
+    if (p.y - c.r <= gy) { landClump(c); clumps.splice(i, 1); }
+  }
+
+  if (Math.abs(ax.TL) + Math.abs(ax.TR) > 0.3 || Math.abs(drive.speed) > 0.2) {
+    const sw = Math.abs(Math.atan2(Math.sin(S.swing), Math.cos(S.swing)));
+    if (sw > 100 * D) toast('상부가 뒤를 보고 있어요: 전진하면 화면(운전석) 기준으로 뒤로 갑니다');
+  }
+
+  // 모드별 진행
+  if (mode === 'learn' && learnIdx < LEARN.length) {
+    const st = LEARN[learnIdx], cur = snap();
+    let prog;
+    if (st.combo) prog = st.check(cur, learnSnap);
+    else { const d = st.get(cur) - st.get(learnSnap); prog = (st.abs ? Math.abs(d) : d * st.sign) / st.amt; }
+    const bar = $('learnbar'); if (bar) bar.style.width = clamp(prog, 0, 1) * 100 + '%';
+    if (prog >= 1) { toast(`잘했어요: ${stepTitle(st)}`, true); learnIdx++; learnSnap = snap(); lastTaskHTML = ''; }
+  }
+  if (mode === 'course' && crs.phase !== 'done' && crs.phase !== 'dq') {
+    const W4 = wheelInfo(), el = (now - crs.signal) / 1000, sp = drive.speed;
+    const dq = r => { crs.phase = 'dq'; crs.dq = r; crs.end = now; toast('실격: ' + r); };
+    if (wheelEdgePts().some(q => q.s > 0.1 && q.s < C.sArr - 0.1 && Math.abs(q.lat) > C.halfW - 0.075)) dq('바퀴가 노란 코스 라인을 밟았어요 (실격 9번)');
+    else if (el > C.timeLimit) dq('시험시간을 넘겼어요 (실격 1번, 2분은 추정)');
+    else if ((crs.phase === 'toStop' || crs.phase === 'toArr') && sp < -0.05) dq('뒷바퀴가 도착선을 지나기 전에 후진했어요 (실격 8번)');
+    else if (crs.phase === 'ready') {
+      if (Math.max(W4.fl.s, W4.fr.s) > 0.55) {
+        if (drive.pbrake) dq('주차브레이크를 풀지 않고 출발선을 지났어요 (실격 6번)');
+        else { crs.phase = 'toStop'; crs.cross = now; toast('출발선 통과! 정지선까지 가서 멈추세요', true); }
+      } else if (el > C.startLimit) dq('출발 신호 후 1분 안에 앞바퀴가 출발선을 못 지났어요 (실격 5번)');
+    } else if (crs.phase === 'toStop') {
+      const lf = W4.fl.s;
+      const inZone = lf + 0.3 > C.stop1 - 0.075 && lf - 0.3 < C.stop2 + 0.075;
+      if (inZone && Math.abs(sp) < 0.02) { crs.stopT += dt; if (crs.stopT > 0.5) { crs.phase = 'toArr'; toast('정지선 일시정지 성공! 이제 도착선까지', true); } } else crs.stopT = 0;
+      if (lf - 0.3 > C.stop2 + 0.075) dq('운전석 쪽 앞바퀴가 정지선 안에서 멈추지 않았어요 (실격 7번)');
+    } else if (crs.phase === 'toArr') {
+      if (Math.min(W4.rl.s, W4.rr.s) - 0.55 > C.sArr) { crs.phase = 'back'; toast('뒷바퀴가 도착선 통과! 멈추고 후진하세요', true); }
+    } else if (crs.phase === 'back') {
+      const fs = [W4.fl.s, W4.fr.s];
+      crs.tooFar = fs.some(x => x < -C.parkZone - 0.3);
+      const parked = fs.every(x => x < -0.3 && x > -C.parkZone - 0.3);
+      if (parked && Math.abs(sp) < 0.02) { crs.parkT += dt; if (crs.parkT > 0.5) { crs.phase = 'done'; crs.end = now; toast('코스운전 완료!', true); } } else crs.parkT = 0;
+    }
+    const moving = Math.abs(sp) > 0.1;
+    if (moving && !drive.swingLock && crs.phase !== 'dq') { if (!crs.lockWarned) { crs.lockWarn++; toast('주행할 때는 상부 회전체를 고정하세요 (Z)'); } crs.lockWarned = true; }
+    if (!moving) crs.lockWarned = false;
+  }
+  if (mode === 'dig') {
+    if (anyInputYet && !digStart) digStart = now;
+    if (!dg.dq && !dg.done && digStart) {
+      const bp = BUCKET_PTS.map(wp), fp = FRONT_PTS.map(wp);
+      const phi = Math.atan2(-tip.z, tip.x);   // 왼쪽이 +, B지점은 +90°
+      let crossB = false;
+      if (dg.phi !== null && Math.abs(phi - dg.phi) < 0.5 && (dg.phi - Math.PI / 2) * (phi - Math.PI / 2) <= 0 && phi !== dg.phi) crossB = true;
+      dg.phi = phi;
+      const passOK = bp.every(q => q.y > POLE.rope + 0.05 && -q.z > -POLE.z1 + 0.15 && -q.z < -POLE.z2 - 0.15);
+      const hitPole = fp.some(q => q.y < POLE.h && [POLE.z1, POLE.z2].some(pz => Math.hypot(q.x - POLE.x, q.z - pz) < 0.3))
+        || fp.some(q => Math.abs(q.x - POLE.x) < 0.25 && q.z < POLE.z1 && q.z > POLE.z2 && Math.abs(q.y - POLE.rope) < 0.2);
+      const overSwing = bp.some(q => (q.x > 2 && q.z > OA.z1) || (q.x < -2 && q.z > OC.z1));
+      const working = tip.y < 0.3;
+      if ((now - digStart) / 1000 > DIG_RULE.timeLimit) digDQ('작업 시간을 넘겼어요 (실격 1번, 4분은 추정)');
+      else if (hitPole) digDQ('붐·암·버킷이 B지점 폴이나 줄에 닿았어요 (실격 11번)');
+      else if (overSwing) digDQ('버킷이 오버스윙제한선을 넘었어요 (실격 11번)');
+      else if (crossB && !passOK) digDQ('B지점을 지날 때 버킷이 두 폴 사이, 줄 위의 통과구역을 벗어났어요 (실격 13번)');
+      else if (working && !bp.every(q => inBox(q, OA) || inBox(q, OC))) digDQ('작업 중 버킷 일부가 굴착구역선이나 가상굴착제한선을 넘었어요 (실격 12번)');
+      if (crossB && passOK && !dg.dq) { dg.passed++; toast('B지점 통과 OK', true); }
+      if (success >= GOAL && !dg.flatDone) {
+        const nearSurface = inZone(tip, ZC, 0.2) && Math.abs(tip.y - cFillTop()) < 0.3;
+        if (nearSurface && dg.lastTip) dg.flat += Math.hypot(tip.x - dg.lastTip.x, tip.z - dg.lastTip.z);
+        dg.lastTip = nearSurface ? { x: tip.x, z: tip.z } : null;
+        if (dg.flat >= DIG_RULE.flatNeed) { dg.flatDone = true; toast('평탄작업 완료! 버킷을 펴서 내려놓고 Enter', true); }
+      }
+    }
+  }
+  renderTask(tip, inSoil);
+
+  // 계기판
+  const deg = r => Math.round(r / D) + '°';
+  const sw = Math.atan2(Math.sin(S.swing), Math.cos(S.swing));
+  $('g-swing').textContent = sw > 0.01 ? `좌 ${deg(sw)}` : sw < -0.01 ? `우 ${deg(-sw)}` : '정면';
+  $('g-boom').textContent = deg(S.boom);
+  $('g-arm').textContent = deg(S.arm);
+  $('g-bucket').textContent = deg(S.bucket);
+  $('g-tip').textContent = tip.y.toFixed(1) + ' m';
+  $('g-load').textContent = Math.round(S.load * 100) + '%';
+  $('g-loadbar').style.width = S.load * 100 + '%';
+  $('g-drive').textContent = equip === 'wheel'
+    ? `${GEAR_NAME[drive.gear]} ${Math.abs(drive.speed).toFixed(1)}m/s · 핸들 ${Math.abs(drive.steer) < 0.05 ? '가운데' : (drive.steer < 0 ? '왼 ' : '오 ') + Math.round(Math.abs(drive.steer) * 100) + '%'}`
+    : `${Math.abs(v).toFixed(1)} m/s`;
+  $('g-pb').textContent = drive.pbrake ? '걸림' : '해제';
+  $('g-pb').style.color = drive.pbrake ? 'var(--warn)' : '';
+  $('g-lock').textContent = drive.swingLock ? '고정' : '풀림';
+  $('g-lock').style.color = drive.swingLock ? 'var(--dump)' : '';
+  $('g-fine').textContent = fine < 1 ? '켜짐' : '꺼짐';
+  $('g-warn').textContent = warn;
+
+  const acts = [];
+  for (const fn of Object.keys(NAMES)) { const [s, a, sg] = P()[fn]; if (stick(s, a) * sg > 0.2) acts.push(SHORT[fn]); }
+  if (ax.TL > 0.2 && ax.TR > 0.2) acts.push('직진'); else if (ax.TL < -0.2 && ax.TR < -0.2) acts.push('후진');
+  else if (Math.abs(ax.TL) > 0.2 || Math.abs(ax.TR) > 0.2) acts.push(ax.TL * ax.TR < -0.04 ? '제자리 회전' : '주행 회전');
+  if (equip === 'wheel') { if (k('Space')) acts.push(drive.gear === 'N' ? '가속 (기어 중립이라 안 움직임)' : '가속'); if (k('KeyB')) acts.push('브레이크'); if (k('KeyQ')) acts.push('핸들 왼쪽'); if (k('KeyE')) acts.push('핸들 오른쪽'); }
+  $('actionLine').textContent = acts.length ? acts.join(' + ') : '레버 중립';
+
+  drawLevers();
+  updateCamera();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+function resize() {
+  const r = $('app').getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('app'));
+resize();
+resetAll(true);
+canvas.focus();
+if (document.fonts) document.fonts.ready.then(() => lastTaskHTML = '');
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

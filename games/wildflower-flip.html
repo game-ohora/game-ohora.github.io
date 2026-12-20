@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>들꽃 피우기 대작전</title>
+<meta name="claude:search" content="꽃봉오리를 눌러 모든 들꽃을 피우는 뒤집기 퍼즐 게임입니다. 한 칸을 누르면 그 칸과 이웃 칸이 함께 뒤집혀서, 순서를 생각해 모두 피워야 합니다. 들판 그림 위에 꽃밭 판이 놓인 모습이고, 바람꽃·돌멩이·세 빛깔 꽃 같은 변형 단계와 끝없는 도전, 힌트, 별과 점수에 따른 새싹부터 마스터까지 6단계 등급이 있습니다. 라이츠 아웃, 플립 게임과 비슷한 퍼즐입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:light-dark(#9fd8f2,#1b2547);--sky2:light-dark(#dff3fb,#33325e);
+--hill:light-dark(#8fcf6a,#2f5a3c);--hill2:light-dark(#6db552,#244a31);
+--ink:light-dark(#21331f,#f3f1e6);--soft:light-dark(#4b5e47,#c9cdb9);
+--card:light-dark(#fffdf4,#1f2b22);--line:light-dark(#d9cfae,#3e5442);
+--tile:light-dark(#7cbf5c,#3d6e45);--tileOn:light-dark(#fff2b8,#6e6640);
+--accent:#ff5d8f;--sun:#ffc93c;--wind:#5aa9e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;
+background:linear-gradient(var(--sky2),var(--sky) 45%,var(--hill) 46%,var(--hill2));min-height:100vh}
+h1,h2,h3,button,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+button{font-size:17px;border:0;border-radius:14px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible,.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.main{background:var(--accent);color:#fff;box-shadow:0 3px 0 #c23a66}
+button[disabled]{opacity:.45;cursor:default}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+#scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#scene svg{position:absolute;bottom:0;width:100%;height:60%}
+.hidden{display:none!important}
+
+/* 메뉴 */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;padding:10px 0 18px}
+.hero h1{font-size:clamp(38px,7vw,60px);line-height:1.05;margin:0 0 8px;color:light-dark(#1f4a26,#fff6d0);text-shadow:0 3px 0 light-dark(#fff,#0006)}
+.hero p{margin:0 0 6px;font-size:17px}
+.demo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(250px,70vw);justify-self:center;background:light-dark(#b07a45,#5a3d24);padding:10px;border-radius:20px;box-shadow:0 8px 0 light-dark(#875a2f,#3b2716)}
+.chap{background:var(--card);border-radius:22px;padding:14px 16px;margin:0 0 14px;box-shadow:0 5px 0 var(--line)}
+.chap h2{margin:0;font-size:24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chap h2 small{font-family:"Gowun Dodum";font-size:15px;color:var(--soft)}
+.chap p{margin:2px 0 10px;color:var(--soft)}
+.lvls{display:flex;flex-wrap:wrap;gap:8px}
+.lvls button{width:64px;padding:6px 0;display:grid;line-height:1.1;font-size:20px}
+.lvls button span{font-size:13px;color:#e3a400;letter-spacing:1px}
+.lvls button.done{background:light-dark(#fff2b8,#4d4a2c)}
+.badge{font-size:13px;background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font-family:"Gowun Dodum"}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.total{font-size:20px}
+.tier{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:10px 16px;box-shadow:0 5px 0 var(--line);flex:1 1 320px}
+.tier .ic{font-size:40px;line-height:1}
+.tier b{font-family:Jua;font-weight:400;font-size:22px;display:block;line-height:1.2}
+.tier small{color:var(--soft);font-size:14px}
+.tier .bar{margin-top:4px}
+.steps{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:1px 7px;border-radius:99px;background:light-dark(#efe8cf,#2a382c);color:var(--soft)}
+.steps span.y{background:var(--sun);color:#3b2a00}
+.gt{background:light-dark(#fff2b8,#4d4a2c);border-radius:14px;padding:6px 10px;font-size:15px}
+.gt b{font-family:Jua;font-weight:400;font-size:19px}
+.up{font-family:Jua;color:var(--accent);font-size:20px;margin:4px 0}
+
+/* 게임 */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.frame{background:light-dark(#b07a45,#5a3d24);border-radius:26px;padding:12px;box-shadow:0 10px 0 light-dark(#875a2f,#3b2716);justify-self:center;width:fit-content;max-width:100%}
+.board{display:grid;gap:6px;grid-template-columns:repeat(var(--c),1fr);width:min(560px,calc(100vw - 58px),calc(66vh * var(--c) / var(--r)));touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tile{aspect-ratio:1;border-radius:16%;background:var(--tile);position:relative;cursor:pointer;display:grid;place-items:center;box-shadow:inset 0 -5px 0 #0002;transition:background .25s}
+.tile svg{width:86%;height:86%;pointer-events:none}
+.tile.on{background:var(--tileOn)}
+.tile.mid{background:light-dark(#b8dc8a,#566e3e)}
+.tile.rock{background:transparent;box-shadow:none;cursor:default}
+.tile.wind{box-shadow:inset 0 0 0 4px var(--wind),inset 0 -5px 0 #0002}
+.tile .wi{position:absolute;right:4%;top:2%;width:30%;height:30%}
+.tile.flip{animation:flip .32s ease}
+@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(0) scaleY(1.08)}100%{transform:scaleX(1)}}
+.tile.aff::after{content:"";position:absolute;inset:-3px;border-radius:18%;border:3px dashed #fff;opacity:.9;pointer-events:none}
+.tile.hint{animation:hint 1s infinite;outline:4px solid #ff5d8f;outline-offset:2px;z-index:2}
+.tile.hint::before{content:"여기!";position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#ff5d8f;color:#fff;font-family:Jua;font-size:15px;padding:1px 9px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 0 #c23a66;z-index:3;animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateX(-50%) translateY(-4px)}}
+@keyframes hint{0%,100%{box-shadow:0 0 0 0 #ff5d8f}50%{box-shadow:0 0 0 9px #ff5d8faa}}
+.tile.cur{outline:3px solid #fff;outline-offset:1px}
+.side{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 5px 0 var(--line);display:grid;gap:10px}
+.side h2{margin:0;font-size:24px;line-height:1.15}
+.side .sub{color:var(--soft);font-size:15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:light-dark(#f3edd6,#2a382c);border-radius:14px;padding:6px 10px}
+.stats b{display:block;font-family:Jua;font-size:26px;font-weight:400;line-height:1.1}
+.stats small{color:var(--soft);font-size:13px}
+.bar{height:12px;background:light-dark(#e8e0c4,#2a382c);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc93c,#ff5d8f);width:0;transition:width .3s}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tip{background:light-dark(#e6f4ff,#22344a);border-radius:14px;padding:8px 12px;font-size:15px}
+.pat{display:inline-grid;grid-template-columns:repeat(3,12px);gap:2px;vertical-align:middle;margin:0 4px}
+.pat i{width:12px;height:12px;border-radius:3px;background:light-dark(#ddd3b4,#3e5442)}
+.pat i.y{background:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#21331f;color:#fff;padding:10px 18px;border-radius:99px;font-family:Jua;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+
+/* 결과 */
+.ov{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:5;padding:16px}
+.win{background:var(--card);border-radius:26px;padding:22px 24px;text-align:center;width:min(380px,100%);box-shadow:0 8px 0 var(--line);animation:pop .4s}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.win h2{margin:0;font-size:34px}
+.stars{font-size:46px;letter-spacing:6px;color:#e8e0c4;margin:6px 0}
+.stars .y{color:#ffc93c;text-shadow:0 3px 0 #e3a400}
+.win .btns{margin-top:14px}
+#petals{position:fixed;inset:0;pointer-events:none;z-index:6}
+@media(max-width:800px){.play{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.demo{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="scene"><svg viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 220 Q300 120 600 210 T1200 180 V500 H0Z" fill="var(--hill)"/>
+<path d="M0 320 Q250 240 520 300 T1200 290 V500 H0Z" fill="var(--hill2)"/>
+</svg></div>
+
+<!-- 메뉴 화면 -->
+<section id="menu" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>들꽃 피우기 대작전</h1>
+      <p>꽃봉오리를 <b>톡</b> 누르면 그 칸과 이웃 칸이 함께 뒤집혀요. 들판의 꽃을 <b>모두</b> 피우면 성공!</p>
+      <p class="tip">이미 핀 꽃도 이웃이 눌리면 다시 오므라들어요. 어디를 먼저 누를지 생각해 보세요.</p>
+    </div>
+    <div class="demo" id="demo" aria-hidden="true"></div>
+  </div>
+  <div class="top"><div class="tier" id="tier"></div><button id="sound">소리 켜짐</button></div>
+  <div id="chaps" style="margin-top:12px"></div>
+</section>
+
+<!-- 게임 화면 -->
+<section id="game" class="wrap hidden">
+  <div class="play">
+    <div class="frame"><div class="board" id="board" role="grid" aria-label="꽃밭"></div></div>
+    <aside class="side">
+      <div><div class="sub" id="gChap"></div><h2 id="gName"></h2></div>
+      <div class="gt" id="gTier"></div>
+      <div class="tip" id="gTip"></div>
+      <div class="stats">
+        <div><small>누른 횟수</small><b id="gMoves">0</b></div>
+        <div><small>최소로 하면</small><b id="gOpt">0</b></div>
+      </div>
+      <div><small id="gCount"></small><div class="bar"><i id="gBar"></i></div></div>
+      <div class="btns">
+        <button id="bUndo">되돌리기</button>
+        <button id="bHint">힌트</button>
+        <button id="bReset">처음부터</button>
+        <button id="bNew">다른 문제</button>
+      </div>
+      <button id="bMenu">단계 고르기</button>
+      <div class="sub">키보드: 방향키로 고르고 스페이스로 누르기 · Z 되돌리기 · H 힌트</div>
+    </aside>
+  </div>
+</section>
+
+<div class="ov hidden" id="ov"><div class="win">
+  <h2 id="wTitle">꽃밭 완성!</h2>
+  <div class="stars" id="wStars"></div>
+  <p id="wText"></p><div class="up" id="wUp"></div>
+  <div class="btns"><button id="wAgain">다시 하기</button><button class="main" id="wNext">다음 단계</button></div>
+  <button id="wMenu" style="margin-top:8px;width:100%">단계 고르기</button>
+</div></div>
+<canvas id="petals"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLORS=['#ff6f9c','#ffffff','#b48cff','#ffd23f','#ff8c5a','#7fc8ff'];
+const PATS={
+  '+':[[0,0],[1,0],[-1,0],[0,1],[0,-1]],
+  'x':[[0,0],[1,1],[-1,-1],[1,-1],[-1,1]],
+  'o':[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]],
+};
+const PATNAME={'+':'십자','x':'대각선','o':'동그라미'};
+
+// 장과 단계. mask: '.' 꽃, '#' 돌멩이, 'w' 바람꽃(가로·세로 한 줄 전체)
+const blank=(c,r)=>Array(r).fill('.'.repeat(c));
+const CH=[
+ {name:'새싹 마당',desc:'원래 플립 게임처럼, 누르면 십자 모양으로 뒤집혀요.',pat:'+',p:2,lv:[
+   {m:blank(3,3),k:2,tip:'처음이니까 쉽게! 두 번만 누르면 다 피울 수 있어요.'},
+   {m:blank(3,3),k:3},{m:blank(4,4),k:3},{m:blank(4,4),k:5},
+   {m:blank(5,5),k:5,tip:'원래 게임과 같은 5×5 꽃밭이에요.'},{m:blank(5,5),k:8}]},
+ {name:'바람 언덕',desc:'바람이 비스듬히 불어요. 이번엔 대각선으로 뒤집혀요.',pat:'x',p:2,lv:[
+   {m:blank(3,3),k:2,tip:'누른 칸과 네 모서리 방향 이웃이 뒤집혀요.'},
+   {m:blank(4,4),k:3},{m:blank(5,5),k:4},{m:blank(5,5),k:6},
+   {m:blank(4,4),k:3,pat:'o',tip:'회오리바람! 주변 8칸이 모두 뒤집혀요.'},{m:blank(5,5),k:5,pat:'o'}]},
+ {name:'돌멩이 밭',desc:'돌멩이 자리는 꽃이 없고 눌리지도 않아요.',pat:'+',p:2,lv:[
+   {m:['...','.#.','...'],k:2,tip:'가운데 돌멩이는 그냥 비어 있는 칸이에요.'},
+   {m:['.....','.#.#.','.....','.#.#.','.....'],k:4},
+   {m:['#....#','......','..##..','..##..','......','#....#'],k:5},
+   {m:['#..#..#','.......','.......','#.....#','##...##','###.###'],k:6,tip:'하트 모양 꽃밭이에요.'},
+   {m:['..#..','.....','#...#','.....','..#..'],k:6}]},
+ {name:'바람꽃',desc:'파란 테두리 바람꽃을 누르면 가로줄과 세로줄이 통째로 뒤집혀요.',pat:'+',p:2,lv:[
+   {m:['...','.w.','...'],k:2,tip:'가운데 바람꽃을 눌러서 무엇이 바뀌는지 보세요.'},
+   {m:['....','.w..','..w.','....'],k:3},
+   {m:['.....','.....','..w..','.....','.....'],k:5},
+   {m:['w...w','.....','.....','.....','w...w'],k:5},
+   {m:['......','.w..w.','......','......','.w..w.','......'],k:6}]},
+ {name:'세 빛깔 꽃',desc:'새싹 → 봉오리 → 활짝 핀 꽃 → 다시 새싹. 세 번 눌러야 한 바퀴예요.',pat:'+',p:3,lv:[
+   {m:blank(2,2),k:2,tip:'꽃이 핀 다음에 또 눌리면 새싹으로 돌아가요.'},
+   {m:blank(3,3),k:3},{m:blank(3,3),k:5},{m:blank(4,4),k:5},{m:blank(4,4),k:7},{m:blank(5,5),k:7}]},
+];
+const LEVELS=[];
+CH.forEach((c,ci)=>c.lv.forEach((l,li)=>LEVELS.push({...l,ci,li,id:ci+'-'+li,pat:l.pat||c.pat,p:c.p})));
+
+// 저장
+const KEY='deulkkot-flip-v1';
+let save={stars:{},endless:0,sound:true};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+
+// 등급 6단계: 단계 놀이는 모은 별, 끝없는 꽃밭은 최고 점수
+const TIERS=[['🌱','새싹'],['🥉','브론즈'],['🥈','실버'],['🥇','골드'],['💎','플래티넘'],['🏆','마스터']];
+const STAR_T=[0,8,22,40,60,78],END_T=[0,300,800,1500,2500,4000];
+const totalStars=()=>LEVELS.reduce((a,l)=>a+(save.stars[l.id]||0),0);
+function tierInfo(v,T,unit){
+  let i=0;while(i<5&&v>=T[i+1])i++;
+  const next=i<5?T[i+1]:null,pct=next==null?100:(v-T[i])/(next-T[i])*100;
+  return{i,icon:TIERS[i][0],name:TIERS[i][1],pct,
+    left:next==null?'최고 등급이에요!':`다음 ${TIERS[i+1][0]} ${TIERS[i+1][1]}까지 ${unit==='별'?'별 '+(next-v)+'개':(next-v)+'점'}`};
+}
+const starTier=()=>tierInfo(totalStars(),STAR_T,'별');
+const endTier=v=>tierInfo(v,END_T,'점');
+
+// 난수
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// 판 만들기
+function buildBoard(def){
+  const r=def.m.length,c=def.m[0].length,cells=[];
+  for(let y=0;y<r;y++)for(let x=0;x<c;x++){const ch=def.m[y][x];cells.push({x,y,t:ch==='#'?'rock':ch==='w'?'wind':'flower'})}
+  const B={r,c,cells,p:def.p,pat:def.pat};
+  B.aff=cells.map((cl,i)=>{
+    if(cl.t==='rock')return[];
+    let list=[];
+    if(cl.t==='wind'){cells.forEach((o,j)=>{if(o.t!=='rock'&&(o.x===cl.x||o.y===cl.y))list.push(j)})}
+    else for(const[dx,dy]of PATS[def.pat]){const nx=cl.x+dx,ny=cl.y+dy;if(nx>=0&&ny>=0&&nx<c&&ny<r){const j=ny*c+nx;if(cells[j].t!=='rock')list.push(j)}}
+    return list});
+  return B;
+}
+// 풀이: 가장 적게 누르는 방법 (mod p 가우스 소거)
+function solve(B,s){
+  const p=B.p,F=B.cells.map((c,i)=>c.t!=='rock'?i:-1).filter(i=>i>=0),n=F.length,ix={};F.forEach((v,k)=>ix[v]=k);
+  const A=F.map(()=>new Array(n+1).fill(0));
+  F.forEach((j,k)=>B.aff[j].forEach(i=>{A[ix[i]][k]=(A[ix[i]][k]+1)%p}));
+  F.forEach((i,k)=>A[k][n]=((p-1-s[i])%p+p)%p);
+  const inv=v=>p===2?1:(v===1?1:2),piv=[];let row=0;
+  for(let col=0;col<n&&row<n;col++){
+    let sel=-1;for(let r2=row;r2<n;r2++)if(A[r2][col]){sel=r2;break}
+    if(sel<0)continue;[A[row],A[sel]]=[A[sel],A[row]];
+    const iv=inv(A[row][col]);for(let k=0;k<=n;k++)A[row][k]=A[row][k]*iv%p;
+    for(let r2=0;r2<n;r2++)if(r2!==row&&A[r2][col]){const f=A[r2][col];for(let k=0;k<=n;k++)A[r2][k]=((A[r2][k]-f*A[row][k])%p+p)%p}
+    piv.push(col);row++;
+  }
+  for(let r2=row;r2<n;r2++)if(A[r2][n])return null;
+  const isP=new Set(piv),free=[];for(let k=0;k<n;k++)if(!isP.has(k))free.push(k);
+  let best=null,bc=1e9;const total=Math.min(p**free.length,20000),xs=new Array(n);
+  for(let m=0;m<total;m++){
+    let t=m;xs.fill(0);free.forEach(f=>{xs[f]=t%p;t=Math.floor(t/p)});
+    piv.forEach((col,r2)=>{let v=A[r2][n];free.forEach(f=>{v-=A[r2][f]*xs[f]});xs[col]=((v%p)+p)%p});
+    const cost=xs.reduce((a,b)=>a+b,0);if(cost<bc){bc=cost;best=xs.slice()}
+  }
+  const out=new Array(B.cells.length).fill(0);F.forEach((i,k)=>out[i]=best[k]);
+  return{x:out,cost:bc};
+}
+function makePuzzle(B,k,seed){
+  const R=rng(seed),F=B.cells.map((c,i)=>c.t!=='rock'?i:-1).filter(i=>i>=0);
+  for(let tries=0;tries<80;tries++){
+    const s=B.cells.map(()=>B.p-1);
+    const pool=F.slice();
+    for(let t=0;t<k&&pool.length;t++){
+      const j=pool.splice(Math.floor(R()*pool.length),1)[0];
+      const times=B.p===3&&R()<.35?2:1;
+      for(let q=0;q<times;q++)B.aff[j].forEach(i=>s[i]=(s[i]+B.p-1)%B.p);
+    }
+    const sol=solve(B,s);
+    if(sol&&sol.cost>=Math.min(k,2)&&(sol.cost>=k-1||tries>40))return{s,opt:sol.cost};
+  }
+  const s=B.cells.map(()=>B.p-1);B.aff[F[0]].forEach(i=>s[i]=(s[i]+B.p-1)%B.p);return{s,opt:1};
+}
+
+// 그림
+function flowerSVG(st,p,color){
+  if(st===p-1)return`<svg viewBox="0 0 100 100"><g transform="translate(50,52)">${[0,72,144,216,288].map(a=>`<ellipse rx="15" ry="26" cy="-19" fill="${color}" stroke="#0002" stroke-width="2" transform="rotate(${a})"/>`).join('')}<circle r="12" fill="#ffd23f" stroke="#e3a400" stroke-width="3"/><circle cx="-4" cy="-3" r="2.5" fill="#e3a400"/><circle cx="4" cy="1" r="2.5" fill="#e3a400"/></g></svg>`;
+  if(p===3&&st===0)return`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="86" rx="24" ry="7" fill="#6b4a2a" opacity=".55"/><path d="M50 86V62" stroke="#3f8f3a" stroke-width="6" stroke-linecap="round"/><path d="M50 66C36 66 28 56 28 46C42 46 50 54 50 66Z" fill="#7fd35f"/><path d="M50 62C62 62 72 52 72 42C58 42 50 50 50 62Z" fill="#5fbf48"/></svg>`;
+  return`<svg viewBox="0 0 100 100"><path d="M50 92V54" stroke="#3f8f3a" stroke-width="6" stroke-linecap="round"/><path d="M50 78C38 78 30 70 28 62C40 62 48 68 50 78Z" fill="#5fbf48"/><path d="M50 58C32 58 30 32 50 14C70 32 68 58 50 58Z" fill="#4fa83f"/><path d="M50 16C42 26 43 38 50 46C57 38 58 26 50 16Z" fill="${color}"/></svg>`;
+}
+const ROCK=`<svg viewBox="0 0 100 100"><path d="M18 74C10 58 22 34 44 30C62 22 86 38 84 60C84 78 66 84 48 84C32 84 22 82 18 74Z" fill="#9aa1a6" stroke="#6d7478" stroke-width="4"/><path d="M34 46C40 40 50 38 56 40" stroke="#c6ccd0" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+const WINDI=`<svg class="wi" viewBox="0 0 40 40"><path d="M4 14H26A6 6 0 1 0 20 8M4 22H32A5 5 0 1 1 27 27M4 30H18" stroke="#2f7fc0" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const patHTML=pat=>{const set=new Set(PATS[pat].map(([a,b])=>(b+1)*3+a+1));return`<span class="pat">${[...Array(9)].map((_,i)=>`<i class="${set.has(i)?'y':''}"></i>`).join('')}</span>`};
+
+// 소리
+let AC=null;
+function tone(f,d=.12,type='triangle',v=.12,when=0){
+  if(!save.sound)return;try{AC=AC||new AudioContext();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+const NOTES=[523,587,659,784,880,1047];
+
+// 상태
+let G=null; // {mode:'level'|'endless', li, seed, B, s, start, opt, moves, hist:[], hint:false, round, score, cur}
+let tiles=[];
+
+function startLevel(li,seed){
+  const L=LEVELS[li];seed=seed??(li*7919+13);
+  const B=buildBoard(L),P=makePuzzle(B,L.k,seed);
+  G={mode:'level',li,seed,s:P.s.slice(),start:P.s.slice(),opt:P.opt,moves:0,hist:[],hint:false,cur:B.cells.findIndex(c=>c.t!=='rock')};
+  G.B=B;show('game');renderBoard();
+}
+function endlessDef(round,seed){
+  const R=rng(seed*31+round),size=Math.min(3+Math.floor(round/3),6);
+  const pats=round<2?['+']:round<5?['+','x']:['+','x','o'];
+  const pat=pats[Math.floor(R()*pats.length)],p=round>=7&&R()<.4?3:2;
+  const m=blank(size,size).map(r=>r.split(''));
+  if(round>=3&&R()<.5){const n=1+Math.floor(R()*2);for(let i=0;i<n;i++)m[Math.floor(R()*size)][Math.floor(R()*size)]='#'}
+  if(round>=4&&R()<.4)m[Math.floor(R()*size)][Math.floor(R()*size)]='w';
+  return{m:m.map(r=>r.join('')),pat,p:size<=3&&p===3?3:p,k:Math.min(2+round,size*size-2)};
+}
+function startEndless(round=0,score=0,seed=Date.now()%100000){
+  const D=endlessDef(round,seed),B=buildBoard(D),P=makePuzzle(B,D.k,seed+round*101);
+  G={mode:'endless',round,score,seed,s:P.s.slice(),start:P.s.slice(),opt:P.opt,moves:0,hist:[],hint:false,def:D,cur:B.cells.findIndex(c=>c.t!=='rock')};
+  G.B=B;show('game');renderBoard();
+}
+function rebuild(){ // 저장된 상태에서 판 다시 만들기
+  G.B=G.mode==='level'?buildBoard(LEVELS[G.li]):buildBoard(G.def);
+}
+
+function renderBoard(){
+  const B=G.B,bd=$('board');
+  bd.style.setProperty('--c',B.c);bd.style.setProperty('--r',B.r);
+  bd.innerHTML=B.cells.map((c,i)=>c.t==='rock'?`<div class="tile rock" aria-hidden="true">${ROCK}</div>`
+    :`<div class="tile${c.t==='wind'?' wind':''}" role="gridcell" tabindex="${i===G.cur?0:-1}" data-i="${i}"></div>`).join('');
+  tiles=[...bd.children];
+  B.cells.forEach((c,i)=>c.t!=='rock'&&drawTile(i));
+  let chapTxt,name,tip,pat=B.pat;
+  if(G.mode==='level'){const L=LEVELS[G.li],C=CH[L.ci];chapTxt=`${L.ci+1}장 ${C.name}`;name=`${L.li+1}단계 · ${B.c}×${B.r}`;tip=L.tip||C.desc}
+  else{chapTxt=`끝없는 꽃밭 · 점수 ${G.score}`;name=`${G.round+1}번째 꽃밭`;tip='계속 이어지는 꽃밭이에요. 한 번에 최소로 풀면 보너스!'}
+  const hasWind=B.cells.some(c=>c.t==='wind');
+  $('gChap').textContent=chapTxt;$('gName').textContent=name;
+  drawGameTier();
+  $('gTip').innerHTML=`${tip}<br><small>뒤집히는 모양 ${patHTML(pat)} ${PATNAME[pat]}${hasWind?' · 파란 테두리 = 바람꽃':''}${B.p===3?' · 세 빛깔':''}</small>`;
+  $('bNew').textContent=G.mode==='level'?'다른 문제':'건너뛰기';
+  updateStats();
+}
+function drawTile(i){
+  const B=G.B,st=G.s[i],t=tiles[i];
+  t.classList.toggle('on',st===B.p-1);t.classList.toggle('mid',B.p===3&&st===1);
+  t.innerHTML=flowerSVG(st,B.p,COLORS[(B.cells[i].x*2+B.cells[i].y*3)%COLORS.length])+(B.cells[i].t==='wind'?WINDI:'');
+  const label=st===B.p-1?'핀 꽃':(B.p===3&&st===0?'새싹':'봉오리');
+  t.setAttribute('aria-label',`${B.cells[i].y+1}줄 ${B.cells[i].x+1}칸 ${label}${B.cells[i].t==='wind'?' 바람꽃':''}`);
+}
+function drawGameTier(){
+  const t=G.mode==='level'?starTier():endTier(G.score);
+  $('gTier').innerHTML=`<b>${t.icon} ${t.name}</b> <small>(${TIERS.findIndex(x=>x[1]===t.name)+1}/6단계)</small><br><small>${G.mode==='level'?'모은 별 ★'+totalStars()+' · ':'점수 '+G.score+' · '}${t.left}</small>`;
+}
+function updateStats(){
+  const B=G.B,F=B.cells.filter(c=>c.t!=='rock').length,on=G.s.filter((v,i)=>B.cells[i].t!=='rock'&&v===B.p-1).length;
+  $('gMoves').textContent=G.moves;$('gOpt').textContent=G.opt;
+  $('gCount').textContent=`핀 꽃 ${on} / ${F}`;$('gBar').style.width=(on/F*100)+'%';
+  $('bUndo').disabled=!G.hist.length;
+}
+function clearMarks(){tiles.forEach(t=>t.classList.remove('hint','aff'))}
+
+let busy=false;
+function press(i,undo=false){
+  const B=G.B;if(B.cells[i].t==='rock'||busy)return;
+  clearMarks();
+  const cl=B.cells[i];
+  B.aff[i].forEach(j=>{
+    G.s[j]=undo?(G.s[j]+B.p-1)%B.p:(G.s[j]+1)%B.p;
+    const d=Math.abs(B.cells[j].x-cl.x)+Math.abs(B.cells[j].y-cl.y),t=tiles[j];
+    setTimeout(()=>{t.classList.remove('flip');void t.offsetWidth;t.classList.add('flip');setTimeout(()=>drawTile(j),150)},d*55);
+  });
+  if(undo){G.hist.pop();G.moves--}else{G.hist.push(i);G.moves++}
+  tone(NOTES[(cl.x+cl.y)%NOTES.length]*(undo?.75:1));
+  updateStats();
+  if(!undo&&B.cells.every((c,k)=>c.t==='rock'||G.s[k]===B.p-1)){busy=true;setTimeout(win,520)}
+}
+function stars(){const o=G.opt,m=G.moves;let s=m<=o?3:m<=Math.ceil(o*1.5)+2?2:1;if(G.hint)s=Math.min(s,2);return s}
+function win(){
+  busy=false;const st=stars();
+  [0,1,2,3].forEach(k=>tone(NOTES[k*1+2],.25,'sine',.14,k*.1));
+  petals();
+  $('wStars').innerHTML=[0,1,2].map(k=>`<span class="${k<st?'y':''}">★</span>`).join('');
+  $('wUp').textContent='';
+  if(G.mode==='level'){
+    const before=starTier().i;
+    const L=LEVELS[G.li];save.stars[L.id]=Math.max(save.stars[L.id]||0,st);store();
+    $('wTitle').textContent=st===3?'완벽해요!':'꽃밭 완성!';
+    $('wText').textContent=`${G.moves}번 눌러서 모두 피웠어요. (최소 ${G.opt}번)`+(G.hint?' 힌트를 썼어요.':'');
+    $('wNext').textContent=G.li<LEVELS.length-1?'다음 단계':'끝없는 꽃밭';
+    $('wAgain').textContent='다시 하기';
+    drawGameTier();const t=starTier();$('wUp').textContent=t.i>before?`등급 올라감! ${t.icon} ${t.name} (${t.i+1}/6단계)`:`${t.icon} ${t.name} · ${t.left}`;
+  }else{
+    const before=endTier(G.score).i;
+    const gain=100+(G.moves<=G.opt&&!G.hint?G.opt*30:0);G.score+=gain;
+    if(G.score>save.endless){save.endless=G.score;store()}
+    drawGameTier();
+    $('wTitle').textContent=`${G.round+1}번째 꽃밭 완성!`;
+    $('wText').textContent=`+${gain}점 · 지금 ${G.score}점 (최고 ${save.endless}점)`;
+    {const t=endTier(G.score);$('wUp').textContent=t.i>before?`등급 올라감! ${t.icon} ${t.name} (${t.i+1}/6단계)`:`${t.icon} ${t.name} · ${t.left}`}
+    $('wNext').textContent='다음 꽃밭';$('wAgain').textContent='그만하기';
+  }
+  $('ov').classList.remove('hidden');$('wNext').focus();
+}
+function hint(){
+  const sol=solve(G.B,G.s);if(!sol)return;
+  // 마지막에 누른 칸과 다른 곳부터 알려주기
+  const cand=sol.x.map((v,i)=>v?i:-1).filter(i=>i>=0);if(!cand.length)return;
+  const i=cand.includes(G.cur)?G.cur:cand[0];
+  clearMarks();tiles[i].classList.add('hint');G.hint=true;
+  toast(G.B.p===3&&sol.x[i]===2?'"여기!" 표시가 붙은 칸을 두 번 눌러 보세요':'"여기!" 표시가 붙은 칸을 눌러 보세요');
+}
+function preview(i,on){
+  if(matchMedia('(hover:none)').matches)return;
+  tiles.forEach(t=>t.classList.remove('aff'));
+  if(on&&G.B.cells[i].t!=='rock')G.B.aff[i].forEach(j=>tiles[j].classList.add('aff'));
+}
+function setCur(i){if(G.B.cells[i].t==='rock')return;tiles[G.cur]?.setAttribute('tabindex',-1);G.cur=i;tiles[i].setAttribute('tabindex',0);tiles[i].focus()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+
+// 화면
+function show(s){
+  $('menu').classList.toggle('hidden',s!=='menu');$('game').classList.toggle('hidden',s!=='game');$('ov').classList.add('hidden');
+  if(s==='menu'){G=null;renderMenu()}
+  window.scrollTo(0,0);
+}
+function renderMenu(){
+  const tot=totalStars(),t=starTier();
+  $('tier').innerHTML=`<div class="ic">${t.icon}</div><div style="flex:1"><b>지금 등급: ${t.name} (${t.i+1}/6단계)</b><small>모은 별 ★ ${tot} / ${LEVELS.length*3} · ${t.left}</small><div class="bar"><i style="width:${t.pct}%"></i></div><div class="steps">${TIERS.map((x,k)=>`<span class="${k<=t.i?'y':''}">${x[0]} ${x[1]}</span>`).join('')}</div></div>`;
+  $('sound').textContent=save.sound?'소리 켜짐':'소리 꺼짐';
+  let gi=0;
+  $('chaps').innerHTML=CH.map((c,ci)=>{
+    const btns=c.lv.map((l,li)=>{const idx=gi++,L=LEVELS[idx],st=save.stars[L.id]||0,prev=li===0||save.stars[LEVELS[idx-1].id];
+      return`<button data-l="${idx}" class="${st?'done':''}" ${prev?'':'disabled'} aria-label="${ci+1}장 ${li+1}단계 별 ${st}개">${li+1}<span>${'★'.repeat(st)||(prev?'':'잠김')}</span></button>`}).join('');
+    return`<div class="chap"><h2>${ci+1}장 ${c.name} <small>${patHTML(c.lv.some(l=>l.pat==='o')?'+':c.pat)}${c.p===3?' 세 빛깔':''}</small></h2><p>${c.desc}</p><div class="lvls">${btns}</div></div>`}).join('')
+   +`<div class="chap"><h2>끝없는 꽃밭 <span class="badge">최고 ${save.endless}점 · ${endTier(save.endless).icon} ${endTier(save.endless).name}</span></h2><p>꽃밭이 점점 커지고 여러 바람이 섞여서 나와요. 최소 횟수로 풀면 보너스 점수!</p><div class="lvls"><button class="main" id="bEnd" style="width:auto;padding:8px 22px">도전하기</button></div></div>`;
+}
+
+// 메뉴의 움직이는 3×3 예시
+const demoS=[1,1,1,1,1,1,1,1,1];let demoStep=0;
+function drawDemo(hl=-1){$('demo').innerHTML=demoS.map((v,i)=>`<div class="tile ${v?'on':''} ${i===hl?'hint':''}" style="cursor:default">${flowerSVG(v,2,COLORS[(i%3*2+Math.floor(i/3)*3)%6])}</div>`).join('')}
+function demoTick(){
+  if($('menu').classList.contains('hidden'))return;
+  const seq=[4,0,0,4],i=seq[demoStep%4];demoStep++;
+  drawDemo(i);setTimeout(()=>{PATS['+'].forEach(([dx,dy])=>{const x=i%3+dx,y=Math.floor(i/3)+dy;if(x>=0&&y>=0&&x<3&&y<3)demoS[y*3+x]^=1});drawDemo()},600);
+}
+drawDemo();setInterval(demoTick,1800);
+
+// 꽃잎 날리기
+// 축하: 폭죽 + 반짝이 가루 + 꽃잎
+let fxRun=0;
+function petals(){
+  const cv=$('petals'),cx=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const run=++fxRun,FW=['#ff5d8f','#ffc93c','#7fc8ff','#b48cff','#ff8c5a','#7be37b','#ffffff'];
+  const parts=[];
+  // 꽃잎은 위에서 천천히
+  for(let k=0;k<50;k++)parts.push({k:'petal',x:Math.random()*W,y:-20-Math.random()*H*.6,vx:0,vy:1.5+Math.random()*2,a:Math.random()*6,w:(Math.random()-.5)*.1,c:COLORS[k%6],life:260});
+  // 아래 양쪽에서 반짝이 가루 뿜기
+  [[0,-1],[W,1]].forEach(([x0,dir])=>{for(let k=0;k<70;k++){const ang=-Math.PI/2+dir*(.25+Math.random()*.55),sp=9+Math.random()*9;
+    parts.push({k:'conf',x:x0,y:H,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,a:Math.random()*6,w:(Math.random()-.5)*.4,c:FW[k%FW.length],life:150+Math.random()*60,s:4+Math.random()*4})}});
+  parts.forEach(p=>{if(p.k==='conf')p.vx=Math.abs(p.vx)*(p.x===0?1:-1)});
+  // 폭죽 터뜨리기 (시간차)
+  const bursts=6;
+  for(let b=0;b<bursts;b++)setTimeout(()=>{
+    if(run!==fxRun)return;
+    const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.35),c=FW[b%FW.length],c2=FW[(b+3)%FW.length],n=80;
+    for(let k=0;k<n;k++){const ang=k/n*Math.PI*2,sp=3+Math.random()*6;parts.push({k:'spark',x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,c:k%3?c:c2,life:60+Math.random()*30,t:0})}
+    parts.push({k:'ring',x,y,r:4,c,life:22});
+    tone(180+Math.random()*80,.25,'square',.05);tone(1400+Math.random()*600,.12,'sine',.05,.05);
+  },b*330+Math.random()*120);
+  let f=0;(function step(){
+    if(run!==fxRun)return;
+    cx.clearRect(0,0,W,H);
+    for(let n=parts.length-1;n>=0;n--){const p=parts[n];p.life--;if(p.life<=0||p.y>H+40){parts.splice(n,1);continue}
+      cx.save();
+      if(p.k==='petal'){p.y+=p.vy;p.a+=p.w+.03;p.x+=Math.sin(p.a)*1.5;cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.strokeStyle='#0003';cx.beginPath();cx.ellipse(0,0,5,10,0,0,7);cx.fill();cx.stroke()}
+      else if(p.k==='conf'){p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.w;cx.translate(p.x,p.y);cx.rotate(p.a);cx.scale(1,Math.cos(p.a*2));cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s,p.s,p.s*2)}
+      else if(p.k==='spark'){p.t++;p.vy+=.06;p.vx*=.97;p.vy*=.97;p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=Math.min(1,p.life/40);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.t%6<3?4.5:3,0,7);cx.fill();cx.globalAlpha*=.35;cx.beginPath();cx.arc(p.x-p.vx*2,p.y-p.vy*2,2,0,7);cx.fill()}
+      else if(p.k==='ring'){p.r+=5;cx.globalAlpha=p.life/22;cx.strokeStyle=p.c;cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.stroke()}
+      cx.restore()}
+    if(++f<420&&(parts.length||f<bursts*25))requestAnimationFrame(step);else cx.clearRect(0,0,W,H);
+  })();
+}
+
+// 이벤트
+$('chaps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='bEnd')startEndless();else if(b.dataset.l)startLevel(+b.dataset.l)});
+$('sound').onclick=()=>{save.sound=!save.sound;store();renderMenu();tone(660)};
+const bd=$('board');
+bd.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t){const i=+t.dataset.i;G.cur=i;press(i)}});
+bd.addEventListener('pointerover',e=>{const t=e.target.closest('[data-i]');if(t)preview(+t.dataset.i,true)});
+bd.addEventListener('pointerleave',()=>preview(0,false));
+$('bUndo').onclick=()=>{if(G.hist.length)press(G.hist[G.hist.length-1],true)};
+$('bHint').onclick=hint;
+$('bReset').onclick=()=>{G.s=G.start.slice();G.moves=0;G.hist=[];renderBoard()};
+$('bNew').onclick=()=>{if(G.mode==='level')startLevel(G.li,Math.floor(Math.random()*1e6));else startEndless(G.round+1,G.score,G.seed)};
+$('bMenu').onclick=()=>show('menu');
+$('wMenu').onclick=()=>show('menu');
+$('wAgain').onclick=()=>{if(G.mode==='level'){$('ov').classList.add('hidden');$('bReset').onclick()}else show('menu')};
+$('wNext').onclick=()=>{if(G.mode==='level'){if(G.li<LEVELS.length-1)startLevel(G.li+1);else startEndless()}else startEndless(G.round+1,G.score,G.seed)};
+addEventListener('keydown',e=>{
+  if(!G||!$('ov').classList.contains('hidden'))return;
+  const B=G.B,c=B.cells[G.cur];let nx=c.x,ny=c.y;
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(mv){e.preventDefault();for(let s=0;s<Math.max(B.c,B.r);s++){nx+=mv[0];ny+=mv[1];if(nx<0||ny<0||nx>=B.c||ny>=B.r)break;const j=ny*B.c+nx;if(B.cells[j].t!=='rock'){setCur(j);preview(j,true);break}}}
+  else if(e.key===' '||e.key==='Enter'){if(e.target.tagName==='BUTTON'&&!e.target.closest('.board'))return;e.preventDefault();press(G.cur)}
+  else if(e.key==='z'||e.key==='Z'||e.key==='u')$('bUndo').onclick();
+  else if(e.key==='h'||e.key==='H')hint();
+  else if(e.key==='r'||e.key==='R')$('bReset').onclick();
+});
+
+// 새로 고침돼도 하던 판 이어가기
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>G?{...G,B:undefined}:{menu:1});
+function boot(d){
+  if(d&&d.s&&d.mode){G=d;rebuild();show('game');renderBoard()}else show('menu');
+}
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
