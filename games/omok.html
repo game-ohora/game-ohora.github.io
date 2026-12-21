@@ -95,12 +95,13 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <label><input type="checkbox" id="optLast" checked> 마지막 수 표시</label>
     <label><input type="checkbox" id="optNum"> 수 번호 보기</label>
     <label><input type="checkbox" id="optSound" checked> 소리</label>
+    <label><input type="checkbox" id="optConfirm"> 휴대폰에서 두 번 눌러 두기 (실수 방지)</label>
   </div>
 
   <button class="main" id="go">대국 시작 ▶</button>
 
   <div class="rule">
-    <b>두는 법</b> 판의 빈 곳을 누르면 돌이 놓여요. 휴대폰에서는 실수하지 않게 <b>한 번 누르면 자리 표시, 같은 곳을 한 번 더 누르면 놓기</b>예요.<br>
+    <b>두는 법</b> 판의 빈 곳을 누르면 돌이 놓여요. 휴대폰에서 손가락이 자꾸 엉뚱한 곳을 누르면 <b>'두 번 눌러 두기'</b>를 켜세요. 한 번 누르면 자리 표시, 같은 곳을 한 번 더 누르면 놓여요.<br>
     <b>규칙</b> 흑이 먼저 둬요. 다섯 개 이상 이으면 이겨요(금수 없는 자유 오목). 판이 가득 차면 무승부예요.<br>
     <b>도우미</b> [무르기]는 내 수와 컴퓨터 수를 한 번에 되돌려요. [힌트]는 추천 자리를 깜빡여 보여 줘요.
   </div>
@@ -272,7 +273,7 @@ const GRADES = [
   {ic: '🏆', name: '마스터', desc: '세 수 앞까지 읽는 최강'}
 ];
 const KEY = 'ohora-omok-v1';
-let save = {rec: {}, lv: 0, color: 'b', mode: 'cpu', last: true, num: false, sound: true};
+let save = {rec: {}, lv: 0, color: 'b', mode: 'cpu', last: true, num: false, sound: true, confirm: false};
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
@@ -285,12 +286,12 @@ function renderStart() {
   document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === save.mode));
   document.querySelectorAll('#colorSeg button').forEach(b => b.classList.toggle('on', b.dataset.c === save.color));
   $('cpuOpts').classList.toggle('hidden', save.mode !== 'cpu');
-  $('optLast').checked = save.last; $('optNum').checked = save.num; $('optSound').checked = save.sound;
+  $('optLast').checked = save.last; $('optNum').checked = save.num; $('optSound').checked = save.sound; $('optConfirm').checked = save.confirm;
 }
 $('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; save.lv = +b.dataset.l; store(); renderStart(); };
 $('modeSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; save.mode = b.dataset.m; store(); renderStart(); };
 $('colorSeg').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; save.color = b.dataset.c; store(); renderStart(); };
-['optLast', 'optNum', 'optSound'].forEach(id => $(id).onchange = e => { save[{optLast: 'last', optNum: 'num', optSound: 'sound'}[id]] = e.target.checked; store(); draw(); });
+['optLast', 'optNum', 'optSound', 'optConfirm'].forEach(id => $(id).onchange = e => { save[{optLast: 'last', optNum: 'num', optSound: 'sound', optConfirm: 'confirm'}[id]] = e.target.checked; store(); draw(); });
 $('go').onclick = startGame;
 
 /* ---------- 대국 ---------- */
@@ -304,7 +305,7 @@ function startGame() {
     $('nameB').textContent = G.human === 1 ? '나' : `${g.ic} ${g.name}`;
     $('nameW').textContent = G.human === 2 ? '나' : `${g.ic} ${g.name}`;
   } else { $('nameB').textContent = '흑'; $('nameW').textContent = '백'; }
-  $('tip').textContent = isTouch() ? '한 번 누르면 자리 표시, 같은 곳을 한 번 더 누르면 놓여요.' : '빈 곳을 누르면 돌이 놓여요.';
+  $('tip').textContent = isTouch() && save.confirm ? '한 번 누르면 자리 표시, 같은 곳을 한 번 더 누르면 놓여요.' : '빈 곳을 누르면 돌이 놓여요.';
   resize(); update();
   if (G.cpu === 1) cpuMove();
 }
@@ -399,6 +400,7 @@ function update() {
 const cv = $('board'), cx = cv.getContext('2d');
 let S = 600, cell = 40, pad = 20, dpr = 1;
 function resize() {
+  const box = $('boardBox'); box.style.height = box.getBoundingClientRect().width + 'px'; // aspect-ratio를 모르는 옛 브라우저 대비
   const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
   S = r.width || 600; cv.width = S * dpr; cv.height = S * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cell = S / (N + 1); pad = cell; draw();
@@ -447,13 +449,18 @@ function cellAt(e) {
   if (i < 0 || i >= N || j < 0 || j >= N) return -1;
   return j * N + i;
 }
-cv.addEventListener('pointerdown', e => {
+function onDown(e, kind) {
   ac();
   const c = cellAt(e); if (c < 0 || !G || G.over || busy || G.b[c]) return;
   if (save.mode === 'cpu' && G.turn !== G.human) return;
-  if (e.pointerType === 'mouse') { humanTap(c); return; }
+  if (kind === 'mouse' || !save.confirm) { humanTap(c); return; }
   if (ghost === c) humanTap(c); else { ghost = c; draw(); }
-});
+}
+if (window.PointerEvent) cv.addEventListener('pointerdown', e => { e.preventDefault(); onDown(e, e.pointerType); });
+else { // 포인터 이벤트가 없는 옛 휴대폰 브라우저
+  cv.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; onDown(t, 'touch'); }, {passive: false});
+  cv.addEventListener('mousedown', e => onDown(e, 'mouse'));
+}
 cv.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || !G || G.over || busy) return;
   if (save.mode === 'cpu' && G.turn !== G.human) { if (ghost >= 0) { ghost = -1; draw(); } return; }
