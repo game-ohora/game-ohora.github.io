@@ -80,6 +80,30 @@ select { background: #1d232a; color: var(--fg); border: 1px solid var(--line); b
   #gauges { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+/* 휴대폰·태블릿: 레버 그림을 손가락으로 직접 움직임 */
+#leverCanvas { touch-action: none; }
+#touchBtns { display: none; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
+body.touch #touchBtns { display: flex; }
+#touchBtns button { font: inherit; font-size: 13px; background: #1d232a; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; touch-action: manipulation; }
+#touchBtns button.on { background: var(--amber); color: #1a1a1a; font-weight: 700; }
+body.touch #levers { width: calc(100% - 12px); bottom: 6px; padding: 6px 4px 6px; }
+@media (max-width: 760px), (max-height: 520px) {
+  body.touch #topbar { top: 4px; left: 4px; right: 4px; padding: 4px 6px; gap: 4px 6px; font-size: 12px; }
+  body.touch #topbar h1, body.touch #reset { display: none; }
+  body.touch .seg button { padding: 4px 6px; font-size: 12px; }
+  body.touch select { padding: 2px 4px; font-size: 12px; }
+  body.touch #task { top: auto; left: 4px; right: 4px; width: auto; padding: 6px 10px; font-size: 12px; }
+  body.touch #task h2 { font-size: 13px; margin-bottom: 4px; }
+  body.touch #task .hint { font-size: 13px; }
+  body.touch #task ol, body.touch #task .note { display: none; }
+  body.touch #touchBtns { gap: 4px; margin-bottom: 4px; }
+  body.touch #touchBtns button { font-size: 12px; padding: 4px 7px; }
+  body.touch #actionLine { font-size: 13px; }
+  #rotateHint { display: none; }
+}
+@media (max-width: 760px) { body.touch #task { bottom: calc(62px + 30vw); max-height: 20%; } }
+@media (max-height: 520px) { body.touch #levers { width: min(560px, 62%); left: auto; right: 4px; transform: none; } body.touch #task { bottom: 6px; width: 34%; right: auto; max-height: 55%; } }
+@media (max-width: 760px) and (orientation: portrait) { body.touch #rotateHint { display: block; width: 100%; color: var(--amber); font-size: 12px; text-align: center; } }
 </style>
 
 <div id="app">
@@ -117,6 +141,7 @@ select { background: #1d232a; color: var(--fg); border: 1px solid var(--line); b
     </label>
     <span class="spacer"></span>
     <button class="btn" id="reset">처음 자세로 (Backspace)</button>
+    <div id="rotateHint">📱 휴대폰을 가로로 돌리면 더 넓게 보여요</div>
   </div>
 
   <div class="panel" id="task"></div>
@@ -137,6 +162,13 @@ select { background: #1d232a; color: var(--fg); border: 1px solid var(--line); b
   </div>
 
   <div class="panel" id="levers">
+    <div id="touchBtns">
+      <button data-k="KeyP" id="tbP">P 주차브레이크</button>
+      <button data-k="KeyZ" id="tbZ">Z 선회 고정</button>
+      <button data-k="Enter" id="tbEnter">⏎ 작업 종료</button>
+      <button data-k="Backspace">↺ 처음 자세</button>
+      <button data-k="KeyV">📷 시점</button>
+    </div>
     <canvas id="leverCanvas" width="720" height="215"></canvas>
     <div id="actionLine"></div>
   </div>
@@ -147,6 +179,7 @@ select { background: #1d232a; color: var(--fg); border: 1px solid var(--line); b
     <p><b>타이어식 주행</b>: <span class="key">Q</span>/<span class="key">E</span> 핸들 왼쪽/오른쪽 (손을 떼도 핸들은 돌아간 채로 있어요), <span class="key">R</span> 기어 바꾸기 (전진 → 중립 → 후진 → 중립 → 전진, 멈춘 상태에서만), <span class="key">Space</span> 가속 페달, <span class="key">B</span> 브레이크, <span class="key">P</span> 주차브레이크 걸기/풀기.</p>
     <p><b>상부 선회 고정</b>: <span class="key">Z</span>로 켜고 끕니다. 주행할 때는 꼭 켜세요 (시험 요구사항). 굴착 연습 끝내기: <span class="key">Enter</span>.</p>
     <p><b>궤도식 주행 레버</b>: <span class="key">T</span>/<span class="key">G</span> 왼쪽 궤도 전진/후진, <span class="key">Y</span>/<span class="key">H</span> 오른쪽 궤도 전진/후진. 둘 다 밀면 직진, 하나만 밀면 완만한 회전(피벗), 서로 반대로 밀면 제자리 회전(스핀).</p>
+    <p><b>휴대폰·태블릿</b>: 화면 아래 레버 그림의 동그라미를 손가락으로 누른 채 끌면 레버가 움직여요. 두 손가락으로 양쪽 레버를 함께 쓸 수 있어요.</p>
     <p><b>Shift</b>를 누른 채 조작하면 천천히 움직입니다. 게임패드가 있으면 두 스틱도 쓸 수 있어요.</p>
     <p><b>팁 (일반적인 요령)</b><br>
     · 레버는 툭 치지 말고 천천히 밀었다가 천천히 놓기<br>
@@ -223,6 +256,7 @@ const fnAt = (s, a, g) => Object.keys(P()).find(k => { const e = P()[k]; return 
 /* ---------- 입력 ---------- */
 const keys = new Set();
 const ax = { Lx: 0, Ly: 0, Rx: 0, Ry: 0, TL: 0, TR: 0 };
+const touchAx = { Lx: null, Ly: null, Rx: null, Ry: null, TL: null, TR: null };   // 손가락 레버 (null = 손 안 댐)
 /* 타이어식 주행 상태. 기어 R키 순서: 전진 → 중립 → 후진 → 중립 */
 let equip = 'wheel';
 const GEAR_SEQ = ['N', 'F', 'N', 'R'];
@@ -261,6 +295,7 @@ function readInput(dt) {
     Ry: Math.max(k('KeyI'), k('ArrowUp')) - Math.max(k('KeyK'), k('ArrowDown')),
     TL: equip === 'track' ? k('KeyT') - k('KeyG') : 0, TR: equip === 'track' ? k('KeyY') - k('KeyH') : 0
   };
+  for (const n in touchAx) if (touchAx[n] !== null) tgt[n] = touchAx[n];
   const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g) : null;
   if (gp) {
     const dz = v => Math.abs(v) < 0.15 ? 0 : v;
@@ -845,6 +880,64 @@ function drawLevers() {
   } else drawWheelCtl();
 }
 
+
+/* ---------- 손가락 조작 (휴대폰·태블릿) ----------
+   아래 레버 그림을 그대로 누르고 끌어서 움직입니다.
+   왼쪽·오른쪽 원 = 조이스틱, 가운데 = 핸들·기어·페달(타이어식) 또는 주행 레버(궤도식). */
+const isTouchDev = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+if (isTouchDev) document.body.classList.add('touch');
+const sendKey = (code, type) => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+const tapKey = code => { sendKey(code, 'keydown'); setTimeout(() => sendKey(code, 'keyup'), 60); };
+document.querySelectorAll('#touchBtns button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); tapKey(b.dataset.k); }));
+const grabs = new Map();   // pointerId → 잡은 것
+function leverPt(e) { const r = lc.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 720, y: (e.clientY - r.top) / r.height * 215 }; }
+function hitLever(p) {
+  if (Math.hypot(p.x - 150, p.y - 92) < 95) return { kind: 'stick', s: 'L', cx: 150, cy: 92 };
+  if (Math.hypot(p.x - 570, p.y - 92) < 95) return { kind: 'stick', s: 'R', cx: 570, cy: 92 };
+  if (equip === 'track') {
+    if (Math.abs(p.x - 325) < 32 && p.y > 20 && p.y < 175) return { kind: 'travel', n: 'TL' };
+    if (Math.abs(p.x - 395) < 32 && p.y > 20 && p.y < 175) return { kind: 'travel', n: 'TR' };
+    return null;
+  }
+  if (p.y > 152 && p.y < 195 && Math.abs(p.x - 322) < 38) return { kind: 'hold', code: 'KeyB' };
+  if (p.y > 152 && p.y < 195 && Math.abs(p.x - 398) < 38) return { kind: 'hold', code: 'Space' };
+  if (p.y > 112 && p.y < 152 && Math.abs(p.x - 360) < 70) return { kind: 'tap', code: 'KeyR' };
+  if (p.y < 108 && Math.abs(p.x - 360) < 75) return { kind: 'hold', code: p.x < 360 ? 'KeyQ' : 'KeyE' };
+  return null;
+}
+function moveGrab(g, p) {
+  if (g.kind === 'stick') {
+    const vx = clamp((p.x - g.cx) / 40, -1, 1), vy = clamp(-(p.y - g.cy) / 40, -1, 1);
+    touchAx[g.s + 'x'] = Math.abs(vx) < 0.15 ? 0 : vx; touchAx[g.s + 'y'] = Math.abs(vy) < 0.15 ? 0 : vy;
+  } else if (g.kind === 'travel') {
+    const v = clamp(-(p.y - 95) / 45, -1, 1); touchAx[g.n] = Math.abs(v) < 0.15 ? 0 : v;
+  } else if (g.kind === 'hold' && (g.code === 'KeyQ' || g.code === 'KeyE')) {
+    const want = p.x < 360 ? 'KeyQ' : 'KeyE';
+    if (want !== g.code) { keys.delete(g.code); g.code = want; keys.add(want); }
+  }
+}
+function releaseGrab(g) {
+  if (!g) return;
+  if (g.kind === 'stick') { touchAx[g.s + 'x'] = null; touchAx[g.s + 'y'] = null; }
+  else if (g.kind === 'travel') touchAx[g.n] = null;
+  else if (g.kind === 'hold') keys.delete(g.code);
+}
+lc.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const g = hitLever(leverPt(e)); if (!g) return;
+  lc.setPointerCapture(e.pointerId); grabs.set(e.pointerId, g); anyInputYet = true;
+  if (g.kind === 'tap') { tapKey(g.code); grabs.delete(e.pointerId); return; }
+  if (g.kind === 'hold') keys.add(g.code);
+  moveGrab(g, leverPt(e));
+});
+lc.addEventListener('pointermove', e => { const g = grabs.get(e.pointerId); if (g) moveGrab(g, leverPt(e)); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) lc.addEventListener(ev, e => { releaseGrab(grabs.get(e.pointerId)); grabs.delete(e.pointerId); });
+function updateTouchBtns() {
+  $('tbP').classList.toggle('on', drive.pbrake); $('tbP').style.display = equip === 'wheel' ? '' : 'none';
+  $('tbZ').classList.toggle('on', drive.swingLock);
+  $('tbEnter').style.display = mode === 'dig' ? '' : 'none';
+}
+
 /* ---------- 메인 루프 ---------- */
 let last = performance.now();
 function frame(now) {
@@ -1005,6 +1098,7 @@ function frame(now) {
   $('actionLine').textContent = acts.length ? acts.join(' + ') : '레버 중립';
 
   drawLevers();
+  if (isTouchDev) updateTouchBtns();
   updateCamera();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
