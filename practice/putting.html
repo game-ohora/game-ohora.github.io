@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>퍼팅 연습장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f3320;--soft:#5d705a;--card:#fbfdf6;--line:#d5e4c8;--accent:#ff5d8f;--grass:#3f9a4a;--gold:#e9b949}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#cfeccf,#a9d9a6);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,button,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+button{font-size:17px;border:0;border-radius:14px;padding:9px 16px;min-height:44px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button.main{background:var(--accent);color:#fff;box-shadow:0 3px 0 #c23a66}
+button.on{background:#1f3320;color:#fff;box-shadow:0 3px 0 #000}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+
+#start{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+#start h1{font-size:clamp(36px,8vw,56px);margin:4px 0 0;line-height:1.1}
+.sub{color:var(--soft);margin:6px 0 14px;font-size:17px}
+.sec{margin:16px 0 6px;font-family:Jua;font-size:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.mode{text-align:left;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.mode .ic{font-size:34px}
+.mode b{display:block;font-weight:400;font-size:19px}
+.mode small{display:block;color:var(--soft);font-family:"Gowun Dodum";font-size:13px;line-height:1.4}
+.mode.on{outline:3px solid var(--accent)}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;color:var(--soft)}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts input{width:18px;height:18px}
+#go{font-size:22px;padding:12px 34px;margin-top:20px}
+.rule{margin-top:20px;background:var(--card);border-radius:16px;padding:12px 16px;color:var(--soft);font-size:15px;box-shadow:0 4px 0 var(--line)}
+.rule b{color:var(--ink)}
+
+#game{height:100%;display:flex;flex-direction:column}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--card);border-bottom:3px solid var(--line)}
+.hud .t{font-family:Jua;font-size:20px}
+.hud .chip{background:#eef6e6;border-radius:999px;padding:2px 12px;font-size:15px}
+.hud .chip b{font-family:Jua;font-weight:400;font-size:18px}
+.hud .sp{flex:1}
+.hud button{min-height:36px;padding:5px 12px;font-size:15px}
+#info{padding:6px 12px;font-size:15px;color:#2f4a2c;background:#eef6e6;min-height:34px}
+#stage{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:Jua;font-size:clamp(30px,7vw,54px);color:#fff;text-shadow:0 4px 10px rgba(0,0,0,.45);pointer-events:none;text-align:center;white-space:nowrap;opacity:0;transition:opacity .25s}
+#msg.show{opacity:1}
+#msg small{display:block;font-size:.45em}
+
+.ov{position:fixed;inset:0;background:rgba(20,40,20,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.box{background:var(--card);border-radius:22px;padding:22px 24px;text-align:center;width:min(420px,100%);box-shadow:0 8px 0 var(--line);max-height:94vh;overflow:auto}
+.box .big{font-size:56px;line-height:1.1}
+.box h2{margin:4px 0;font-size:30px}
+.box p{color:var(--soft);margin:6px 0 12px}
+.box table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.box td,.box th{border-bottom:1px solid var(--line);padding:3px 4px}
+.box .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ladder{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.ladder div{font-size:12px;padding:5px 6px;border-radius:10px;background:#eef1e8;color:#8a9a85;min-width:58px}
+.ladder div b{display:block;font-size:20px}
+.ladder div.on{background:var(--gold);color:#1f3320;transform:scale(1.08)}
+</style>
+</head>
+<body>
+
+<section id="start">
+  <h1>⛳ 퍼팅 연습장</h1>
+  <p class="sub">경사를 읽고, 거리를 맞춰 공을 홀에 넣어요.<br>위에서 내려다본 그린에서 퍼팅의 두 가지 기본, <b>방향(경사 읽기)</b>과 <b>거리감</b>을 익혀요.</p>
+
+  <div class="sec">연습 고르기</div>
+  <div class="modes" id="modes">
+    <button class="mode on" data-m="course"><span class="ic">🏌️</span><span><b>9홀 코스</b><small>홀마다 경사가 달라요. 적은 타수로 9홀을 돌아요.</small></span></button>
+    <button class="mode" data-m="dist"><span class="ic">📏</span><span><b>거리감 연습</b><small>평평한 그린에서 3~12 m 목표에 공을 세워요. 10번 굴려 오차를 재요.</small></span></button>
+    <button class="mode" data-m="read"><span class="ic">🧭</span><span><b>경사 읽기 연습</b><small>공이 휘어 가는 길을 미리 보여 줘요. 겨냥점 잡는 감각을 길러요.</small></span></button>
+  </div>
+
+  <div class="sec">그린 빠르기</div>
+  <div class="row" id="speeds">
+    <button data-s="0">🐢 느림</button>
+    <button data-s="1" class="on">🙂 보통</button>
+    <button data-s="2">⚡ 빠름</button>
+  </div>
+
+  <div class="opts">
+    <label><input type="checkbox" id="optArrow" checked> 경사 화살표 보기</label>
+    <label><input type="checkbox" id="optRoll" checked> 굴러갈 거리 표시 (평지 기준)</label>
+    <label><input type="checkbox" id="optSound" checked> 소리</label>
+  </div>
+
+  <button class="main" id="go">시작 ▶</button>
+
+  <div class="rule">
+    <b>치는 법</b> 그린 위 아무 곳이나 누른 채 <b>치고 싶은 방향의 반대쪽으로 끌었다가</b> 놓으면 공이 굴러가요. 새총처럼 많이 끌수록 세게 굴러가요.<br>
+    <b>그린 읽기</b> 색이 진한 곳이 낮은 곳이고, 흰 화살표는 공이 흘러내리는 쪽이에요. 경사가 있으면 홀보다 <b>높은 쪽</b>을 겨냥해야 해요.<br>
+    <b>홀에 들어가려면</b> 공이 너무 빠르면 홀 위를 넘어가 버려요. 홀을 30~40 cm 지나칠 정도의 세기가 가장 잘 들어가요.
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="hud">
+    <span class="t" id="hTitle">1번 홀</span>
+    <span class="chip">파 <b id="hPar">2</b></span>
+    <span class="chip">이번 홀 <b id="hStroke">0</b>타</span>
+    <span class="chip" id="hTotalChip">합계 <b id="hTotal">0</b></span>
+    <span class="sp"></span>
+    <button id="bRetry">↺ 다시</button>
+    <button id="bHome">🏠 처음</button>
+  </div>
+  <div id="info"></div>
+  <div id="stage"><canvas id="cv" aria-label="퍼팅 그린"></canvas><div id="msg"></div></div>
+</section>
+
+<div class="ov hidden" id="ov"><div class="box" id="ovBox"></div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- 물리 (단위: m, m/s) ---------- */
+const G = 9.8, BALL_R = 0.0215, HOLE_R = 0.054;
+const SPEEDS = [{n: '느림', a: 0.69}, {n: '보통', a: 0.55}, {n: '빠름', a: 0.46}];   // 구름 감속도 (스팀프 8·10·12 ft 정도)
+const VMAX = 4.4;
+// 그린 모양: 높이 h(x,y) = 기울기 평면 + 둔덕·골짜기
+function makeGreen(def) {
+  const h = (x, y) => {
+    let v = def.sx * x + def.sy * y;
+    for (const m of def.mounds || []) v += m.a * Math.exp(-((x - m.x) ** 2 + (y - m.y) ** 2) / (2 * m.s * m.s));
+    return v;
+  };
+  const grad = (x, y) => { const e = 0.02; return [(h(x + e, y) - h(x - e, y)) / (2 * e), (h(x, y + e) - h(x, y - e)) / (2 * e)]; };
+  return {...def, h, grad};
+}
+// 9홀 (W·H 그린 크기, ball 시작, hole 위치, sx·sy 기울기 = 1 m당 높이 변화)
+const COURSE = [
+  {W: 8, H: 12, ball: [4, 9], hole: [4, 5.5], sx: 0, sy: 0, par: 2, note: '평평한 그린이에요. 똑바로, 거리만 맞추면 돼요.'},
+  {W: 8, H: 12, ball: [4, 10], hole: [4, 4], sx: 0, sy: -0.012, par: 2, note: '오르막 퍼트예요. 평지보다 세게 쳐야 해요.'},
+  {W: 8, H: 12, ball: [4, 3], hole: [4, 9], sx: 0, sy: -0.012, par: 2, note: '내리막 퍼트예요. 살짝만 쳐도 많이 굴러가요.'},
+  {W: 9, H: 12, ball: [4.5, 10], hole: [4.5, 4], sx: -0.015, sy: 0, par: 2, note: '왼쪽이 높고 오른쪽이 낮아요. 홀 왼쪽을 겨냥하세요.'},
+  {W: 9, H: 12, ball: [4.5, 10], hole: [4.5, 3.5], sx: 0.016, sy: -0.008, par: 2, note: '오른쪽이 높은 오르막이에요. 홀 오른쪽을 겨냥하세요.'},
+  {W: 10, H: 14, ball: [3, 12], hole: [7, 3], sx: 0.006, sy: 0, mounds: [{x: 5, y: 7.5, a: 0.09, s: 1.4}], par: 2, note: '가운데 둔덕이 있어요. 둔덕을 돌아가는 길을 찾아보세요.'},
+  {W: 10, H: 14, ball: [5, 12.5], hole: [5, 2.5], sx: 0, sy: 0, mounds: [{x: 5, y: 7.5, a: -0.08, s: 1.6}], par: 2, note: '가운데가 움푹 꺼졌어요. 골짜기에서 공이 빨라졌다 느려져요.'},
+  {W: 10, H: 15, ball: [2.5, 13], hole: [7.5, 2.5], sx: -0.01, sy: -0.006, mounds: [{x: 6.5, y: 9, a: 0.06, s: 1.5}], par: 3, note: '먼 거리 퍼트예요. 첫 퍼트는 홀 가까이 붙이는 게 목표예요.'},
+  {W: 10, H: 14, ball: [8, 12], hole: [2.5, 4], sx: 0.012, sy: -0.01, mounds: [{x: 4.5, y: 8, a: -0.06, s: 1.3}, {x: 7, y: 5, a: 0.05, s: 1.2}], par: 3, note: '마지막 홀! 둔덕과 골짜기가 함께 있어요.'}
+];
+const KEY = 'ohora-putting-v1';
+let save = {mode: 'course', speed: 1, arrow: true, roll: true, sound: true, best: {}};
+try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+/* ---------- 상태 ---------- */
+let S = null;   // {mode, holeIdx, green, ball:{x,y,vx,vy}, moving, strokes, total, cards:[], ...}
+function newHole() {
+  let def;
+  if (S.mode === 'dist') {
+    const d = S.targets[S.holeIdx];
+    def = {W: 6, H: 16, ball: [3, 14.5], hole: [3, 14.5 - d], sx: 0, sy: 0, par: 1, note: `목표까지 ${d.toFixed(1)} m. 깃발 옆 동그라미 안에 공을 세워 보세요.`};
+  } else if (S.mode === 'read') {
+    const p = S.readList[S.holeIdx % S.readList.length]; def = COURSE[p];
+  } else def = COURSE[S.holeIdx];
+  S.green = makeGreen(def);
+  S.ball = {x: def.ball[0], y: def.ball[1], vx: 0, vy: 0};
+  S.start = {x: def.ball[0], y: def.ball[1]};
+  S.moving = false; S.strokes = 0; S.trail = []; S.done = false;
+  buildBg(); fit(); hud();
+}
+function startGame() {
+  const mode = save.mode;
+  S = {mode, holeIdx: 0, total: 0, par: 0, cards: [], errs: []};
+  if (mode === 'dist') S.targets = Array.from({length: 10}, () => 3 + Math.round(Math.random() * 18) / 2);
+  if (mode === 'read') S.readList = [3, 4, 5, 6, 7, 8, 1, 2];
+  $('start').classList.add('hidden'); $('game').classList.remove('hidden'); $('ov').classList.add('hidden');
+  newHole();
+}
+
+/* ---------- 그리기 ---------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+let VW = 300, VH = 300, dpr = 1, sc = 30, ox = 0, oy = 0, bg = null;
+function fit() {
+  const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
+  VW = r.width || 300; VH = r.height || 300; cv.width = VW * dpr; cv.height = VH * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!S) return;
+  const g = S.green, pad = 14;
+  sc = Math.min((VW - pad * 2) / g.W, (VH - pad * 2) / g.H);
+  ox = (VW - g.W * sc) / 2; oy = (VH - g.H * sc) / 2;
+}
+addEventListener('resize', () => { fit(); });
+const X = x => ox + x * sc, Y = y => oy + y * sc;
+function buildBg() {
+  const g = S.green, N = 120, M = Math.round(N * g.H / g.W);
+  const c = document.createElement('canvas'); c.width = N; c.height = M; const k = c.getContext('2d'), img = k.createImageData(N, M);
+  let lo = Infinity, hi = -Infinity; const hs = [];
+  for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const v = g.h((i + .5) / N * g.W, (j + .5) / M * g.H); hs.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const span = Math.max(0.02, hi - lo);
+  hs.forEach((v, n) => {
+    const t = (v - lo) / span, stripe = ((Math.floor((v - lo) / 0.015)) % 2) ? 12 : 0;
+    const r = 40 + t * 90 + stripe, gg = 112 + t * 100 + stripe, b = 50 + t * 50 + stripe;
+    img.data.set([r, gg, b, 255], n * 4);
+  });
+  k.putImageData(img, 0, 0); bg = c;
+}
+function draw() {
+  cx.clearRect(0, 0, VW, VH);
+  if (!S) return;
+  const g = S.green;
+  // 그린 테두리(프린지)
+  cx.fillStyle = '#2f7a36'; roundRect(X(0) - 10, Y(0) - 10, g.W * sc + 20, g.H * sc + 20, 22); cx.fill();
+  cx.save(); roundRect(X(0), Y(0), g.W * sc, g.H * sc, 16); cx.clip();
+  cx.imageSmoothingEnabled = true; cx.drawImage(bg, X(0), Y(0), g.W * sc, g.H * sc);
+  // 잔디 깎은 줄무늬
+  cx.fillStyle = 'rgba(255,255,255,.03)';
+  for (let y = 0; y < g.H; y += 2) cx.fillRect(X(0), Y(y), g.W * sc, sc);
+  // 경사 화살표
+  if (save.arrow) {
+    cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.fillStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 1.5;
+    for (let y = 0.75; y < g.H; y += 1.5) for (let x = 0.75; x < g.W; x += 1.5) {
+      const [gx, gy] = g.grad(x, y), m = Math.hypot(gx, gy); if (m < 0.002) continue;
+      const L = Math.min(0.6, m * 30) * sc, ux = -gx / m, uy = -gy / m, x0 = X(x), y0 = Y(y), x1 = x0 + ux * L, y1 = y0 + uy * L;
+      cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
+      cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x1 - ux * 5 - uy * 3.5, y1 - uy * 5 + ux * 3.5); cx.lineTo(x1 - ux * 5 + uy * 3.5, y1 - uy * 5 - ux * 3.5); cx.fill();
+    }
+  }
+  cx.restore();
+  // 거리감 모드 목표 원
+  const hx = X(g.hole[0]), hy = Y(g.hole[1]);
+  if (S.mode === 'dist') {
+    for (const [rm, a] of [[1, .12], [0.5, .2]]) { cx.fillStyle = `rgba(255,255,255,${a})`; cx.beginPath(); cx.arc(hx, hy, rm * sc, 0, 7); cx.fill(); }
+    cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.setLineDash([4, 4]); cx.beginPath(); cx.arc(hx, hy, 1 * sc, 0, 7); cx.stroke(); cx.setLineDash([]);
+  }
+  // 홀과 깃발
+  const hr = Math.max(7, HOLE_R * sc);
+  cx.fillStyle = '#123'; cx.beginPath(); cx.arc(hx, hy, hr, 0, 7); cx.fill();
+  cx.strokeStyle = '#eee'; cx.lineWidth = 1.5; cx.stroke();
+  if (S.mode !== 'dist' || true) {
+    cx.strokeStyle = '#f4f4f4'; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx, hy - 46); cx.stroke();
+    cx.fillStyle = '#ff5d8f'; cx.beginPath(); cx.moveTo(hx, hy - 46); cx.lineTo(hx + 24, hy - 39); cx.lineTo(hx, hy - 32); cx.fill();
+  }
+  // 굴러간 자국
+  if (S.trail.length > 1) {
+    cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 2; cx.beginPath();
+    S.trail.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
+  }
+  // 조준
+  if (aim && !S.moving && !S.done) {
+    const v = aimVel();
+    if (v) {
+      const bx = X(S.ball.x), by = Y(S.ball.y), sp = Math.hypot(v[0], v[1]), ux = v[0] / sp, uy = v[1] / sp;
+      if (S.mode === 'read') { // 경사 읽기: 실제 굴러갈 길을 미리 보여 줌
+        const path = simulate(S.ball.x, S.ball.y, v[0], v[1]).path;
+        cx.strokeStyle = 'rgba(255,240,120,.9)'; cx.setLineDash([6, 5]); cx.lineWidth = 2.5; cx.beginPath();
+        path.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke(); cx.setLineDash([]);
+      }
+      const len = clamp(sp / VMAX, 0, 1);
+      // 방향 화살표
+      const L = 30 + len * 90;
+      cx.strokeStyle = `hsl(${120 - len * 120},85%,55%)`; cx.lineWidth = 5; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(bx + ux * L, by + uy * L); cx.stroke();
+      cx.fillStyle = cx.strokeStyle; cx.beginPath();
+      cx.moveTo(bx + ux * (L + 12), by + uy * (L + 12)); cx.lineTo(bx + ux * L - uy * 8, by + uy * L + ux * 8); cx.lineTo(bx + ux * L + uy * 8, by + uy * L - ux * 8); cx.fill();
+      // 똑바로 겨냥선
+      cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.lineWidth = 1; cx.setLineDash([2, 6]);
+      cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(bx + ux * 2000, by + uy * 2000); cx.stroke(); cx.setLineDash([]);
+      // 세기 표시
+      const a = SPEEDS[save.speed].a, roll = sp * sp / (2 * a);
+      const txt = `세기 ${Math.round(len * 100)}%` + (save.roll ? ` · 평지라면 약 ${roll.toFixed(1)} m` : '');
+      cx.font = '600 15px "Gowun Dodum",system-ui'; const tw = cx.measureText(txt).width + 18;
+      const tx = clamp(bx - tw / 2, 6, VW - tw - 6), ty = clamp(by + 28, 6, VH - 32);
+      cx.fillStyle = 'rgba(20,40,20,.75)'; roundRect(tx, ty, tw, 26, 13); cx.fill();
+      cx.fillStyle = '#fff'; cx.textBaseline = 'middle'; cx.fillText(txt, tx + 9, ty + 13);
+    }
+  }
+  // 공
+  if (!S.sunk) {
+    const br = Math.max(6, BALL_R * sc), bx = X(S.ball.x), by = Y(S.ball.y);
+    cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(bx + 2, by + 3, br, br * .8, 0, 0, 7); cx.fill();
+    const gr = cx.createRadialGradient(bx - br * .35, by - br * .35, br * .1, bx, by, br); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#cfd6cf');
+    cx.fillStyle = gr; cx.beginPath(); cx.arc(bx, by, br, 0, 7); cx.fill();
+  }
+  // 거리 표시 (공 → 홀)
+  if (!S.moving && !S.done && !aim) {
+    const d = Math.hypot(g.hole[0] - S.ball.x, g.hole[1] - S.ball.y);
+    $('info').textContent = `${g.note}  ·  홀까지 ${d.toFixed(1)} m`;
+  }
+}
+function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+
+/* ---------- 굴리기 ---------- */
+// 한 걸음: 구름 저항 + 경사(중력)
+function stepBall(b, g, dt) {
+  const a = SPEEDS[save.speed].a, [gx, gy] = g.grad(b.x, b.y), sp = Math.hypot(b.vx, b.vy);
+  let ax = -G * gx * 5 / 7, ay = -G * gy * 5 / 7;   // 구르는 공은 경사 힘의 5/7
+  if (sp > 1e-6) { ax -= a * b.vx / sp; ay -= a * b.vy / sp; }
+  b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+  const sp2 = Math.hypot(b.vx, b.vy);
+  if (sp > 1e-6 && (b.vx * (b.vx - ax * dt) + b.vy * (b.vy - ay * dt)) < 0 && sp2 < 0.05) { b.vx = b.vy = 0; } // 마찰로 방향이 뒤집히면 멈춤
+}
+// 홀 판정: 0=지나감, 1=들어감, 2=홀 위를 넘어감(립아웃)
+function holeCheck(b, g) {
+  const d = Math.hypot(b.x - g.hole[0], b.y - g.hole[1]), sp = Math.hypot(b.vx, b.vy);
+  if (d < HOLE_R - 0.005 && sp < 1.25) return 1;
+  if (d < HOLE_R && sp < 0.5) return 1;
+  if (d < HOLE_R * 0.55 && sp < 1.6) return 1;
+  return 0;
+}
+function simulate(x, y, vx, vy) {
+  const g = S.green, b = {x, y, vx, vy}, path = [[x, y]], dt = 1 / 120;
+  for (let i = 0; i < 120 * 20; i++) {
+    stepBall(b, g, dt);
+    if (i % 4 === 0) path.push([b.x, b.y]);
+    if (holeCheck(b, g)) { path.push([g.hole[0], g.hole[1]]); return {path, in: true}; }
+    if (Math.hypot(b.vx, b.vy) < 0.01) break;
+    if (b.x < -0.5 || b.y < -0.5 || b.x > g.W + 0.5 || b.y > g.H + 0.5) break;
+  }
+  return {path, in: false};
+}
+function putt(vx, vy) {
+  S.ball.vx = vx; S.ball.vy = vy; S.moving = true; S.strokes++; S.trail = [[S.ball.x, S.ball.y]];
+  tone(220, .08, 'triangle', .25); hud();
+}
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (S && S.moving) {
+    const g = S.green, n = Math.ceil(dt / (1 / 240));
+    for (let i = 0; i < n && S.moving; i++) {
+      stepBall(S.ball, g, dt / n);
+      const hc = holeCheck(S.ball, g);
+      if (hc === 1 && S.mode !== 'dist') { S.moving = false; S.sunk = true; holed(); break; }
+      if (Math.hypot(S.ball.vx, S.ball.vy) < 0.01) { S.ball.vx = S.ball.vy = 0; S.moving = false; stopped(); break; }
+      const out = S.ball.x < 0 || S.ball.y < 0 || S.ball.x > g.W || S.ball.y > g.H;
+      if (out) { S.moving = false; offGreen(); break; }
+    }
+    if (S.trail.length < 2000) S.trail.push([S.ball.x, S.ball.y]);
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 결과 처리 ---------- */
+function flash(t, sub, ms = 1300) { const m = $('msg'); m.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); m.classList.add('show'); clearTimeout(flash.t); flash.t = setTimeout(() => m.classList.remove('show'), ms); }
+const NAMES = {'-2': '이글', '-1': '버디', '0': '파', '1': '보기', '2': '더블 보기'};
+function holed() {
+  const g = S.green, diff = S.strokes - g.par;
+  [523, 659, 784].forEach((f, i) => tone(f, .18, 'triangle', .2, i * .09));
+  const name = S.strokes === 1 ? '홀인원!' : (NAMES[diff] || `${diff > 0 ? '+' : ''}${diff}`);
+  flash(`⛳ ${name}`, `${S.strokes}타`);
+  S.total += S.strokes; S.par += g.par; S.cards.push({par: g.par, s: S.strokes}); S.done = true; hud();
+  setTimeout(nextHole, 1600);
+}
+function stopped() {
+  const g = S.green, d = Math.hypot(g.hole[0] - S.ball.x, g.hole[1] - S.ball.y);
+  if (S.mode === 'dist') {
+    const err = d; S.errs.push(err); S.done = true;
+    const word = err < 0.3 ? '완벽해요!' : err < 0.6 ? '아주 좋아요' : err < 1 ? '좋아요' : '아깝네요';
+    const along = (S.start.y - S.ball.y) - (S.start.y - g.hole[1]);
+    flash(word, `목표에서 ${err.toFixed(2)} m · ${along >= 0 ? '길게' : '짧게'}`);
+    tone(err < 0.6 ? 660 : 330, .15, 'sine', .2);
+    setTimeout(nextHole, 1800); return;
+  }
+  $('info').textContent = `공이 멈췄어요. 홀까지 ${d.toFixed(1)} m 남았어요.`;
+  if (S.strokes >= g.par + 4) { flash('다음 홀로', '여기까지 연습!'); S.total += S.strokes + 1; S.par += g.par; S.cards.push({par: g.par, s: S.strokes + 1}); S.done = true; setTimeout(nextHole, 1400); }
+}
+function offGreen() {
+  const g = S.green; S.strokes++;   // 벌타 1
+  flash('그린 밖!', '1타를 더하고 원래 자리에서 다시', 1500);
+  tone(180, .25, 'sawtooth', .12);
+  S.ball = {x: S.trail[0][0], y: S.trail[0][1], vx: 0, vy: 0}; S.trail = []; hud();
+}
+function nextHole() {
+  S.sunk = false;
+  const total = S.mode === 'dist' ? 10 : S.mode === 'read' ? 8 : COURSE.length;
+  S.holeIdx++;
+  if (S.holeIdx >= total) return finish();
+  newHole();
+}
+const TIERS = [['🌱', '새싹'], ['🥉', '브론즈'], ['🥈', '실버'], ['🥇', '골드'], ['💎', '플래티넘'], ['🏆', '마스터']];
+function tierFor() {
+  if (S.mode === 'dist') { const avg = S.errs.reduce((a, b) => a + b, 0) / S.errs.length; return {avg, i: avg < 0.3 ? 5 : avg < 0.5 ? 4 : avg < 0.8 ? 3 : avg < 1.2 ? 2 : avg < 1.8 ? 1 : 0}; }
+  const d = S.total - S.par; return {d, i: d <= -3 ? 5 : d <= -1 ? 4 : d === 0 ? 3 : d <= 3 ? 2 : d <= 7 ? 1 : 0};
+}
+function finish() {
+  const t = tierFor(), [ic, nm] = TIERS[t.i], key = S.mode + save.speed;
+  let h, better;
+  if (S.mode === 'dist') {
+    better = !save.best[key] || t.avg < save.best[key];
+    if (better) save.best[key] = +t.avg.toFixed(2);
+    h = `<div class="big">${ic}</div><h2>거리감 ${nm}!</h2><p>10번 평균 오차 <b>${t.avg.toFixed(2)} m</b>${better ? ' 🎊 최고 기록!' : ` (최고 ${save.best[key]} m)`}<br>그린 빠르기: ${SPEEDS[save.speed].n}</p>`;
+  } else {
+    better = !save.best[key] || S.total - S.par < save.best[key];
+    if (better) save.best[key] = S.total - S.par;
+    const d = S.total - S.par;
+    h = `<div class="big">${ic}</div><h2>${nm} 등급!</h2><p>${S.cards.length}홀 합계 <b>${S.total}타</b> (파 ${S.par}, ${d > 0 ? '+' : ''}${d})${better ? ' 🎊 최고 기록!' : ''}<br>그린 빠르기: ${SPEEDS[save.speed].n}</p>
+      <table><tr><th>홀</th>${S.cards.map((c, i) => `<th>${i + 1}</th>`).join('')}</tr><tr><td>파</td>${S.cards.map(c => `<td>${c.par}</td>`).join('')}</tr><tr><td>타</td>${S.cards.map(c => `<td style="color:${c.s < c.par ? '#d6336c' : c.s > c.par ? '#555' : '#2f6a2a'}">${c.s}</td>`).join('')}</tr></table>`;
+  }
+  store();
+  h += `<div class="ladder">${TIERS.map((x, k) => `<div class="${k === t.i ? 'on' : ''}"><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>`;
+  h += `<div class="btns"><button class="main" id="oAgain">다시 하기</button><button id="oHome">처음 화면</button></div>`;
+  $('ovBox').innerHTML = h; $('ov').classList.remove('hidden');
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .18, i * .11));
+  $('oAgain').onclick = startGame; $('oHome').onclick = goHome;
+}
+function goHome() { S = null; $('ov').classList.add('hidden'); $('game').classList.add('hidden'); $('start').classList.remove('hidden'); renderStart(); }
+function hud() {
+  const g = S.green;
+  const total = S.mode === 'dist' ? 10 : S.mode === 'read' ? 8 : COURSE.length;
+  $('hTitle').textContent = S.mode === 'dist' ? `거리감 ${S.holeIdx + 1}/10` : S.mode === 'read' ? `경사 읽기 ${S.holeIdx + 1}/${total}` : `${S.holeIdx + 1}번 홀`;
+  $('hPar').textContent = g.par; $('hPar').parentElement.classList.toggle('hidden', S.mode === 'dist');
+  $('hStroke').textContent = S.strokes; $('hStroke').parentElement.classList.toggle('hidden', S.mode === 'dist');
+  const d = S.total - S.par;
+  $('hTotal').textContent = S.mode === 'dist' ? (S.errs.length ? (S.errs.reduce((a, b) => a + b, 0) / S.errs.length).toFixed(2) + ' m' : '-') : (S.cards.length ? `${d > 0 ? '+' : ''}${d}` : '0');
+  $('hTotalChip').firstChild.textContent = S.mode === 'dist' ? '평균 오차 ' : '합계 ';
+}
+$('bRetry').onclick = () => { if (!S) return; S.sunk = false; newHole(); };
+$('bHome').onclick = goHome;
+
+/* ---------- 입력: 끌었다 놓기 ---------- */
+let aim = null;
+function toM(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / sc, (e.clientY - r.top - oy) / sc, e.clientX - r.left, e.clientY - r.top]; }
+function aimVel() {
+  if (!aim) return null;
+  const dx = aim.x0 - aim.x1, dy = aim.y0 - aim.y1, len = Math.hypot(dx, dy);
+  const full = Math.min(VW, VH) * 0.42;
+  if (len < 8) return null;
+  const p = clamp(len / full, 0, 1), v = (p * p * 0.35 + p * 0.65) * VMAX;   // 작은 세기를 더 섬세하게
+  return [dx / len * v, dy / len * v];
+}
+cv.addEventListener('pointerdown', e => {
+  ac(); if (!S || S.moving || S.done) return;
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  const [, , px, py] = toM(e); aim = {x0: px, y0: py, x1: px, y1: py};
+});
+cv.addEventListener('pointermove', e => { if (!aim) return; const [, , px, py] = toM(e); aim.x1 = px; aim.y1 = py; });
+function release() {
+  if (!aim) return; const v = aimVel(); aim = null;
+  if (v && S && !S.moving && !S.done) putt(v[0], v[1]);
+}
+cv.addEventListener('pointerup', release);
+cv.addEventListener('pointercancel', () => aim = null);
+
+/* ---------- 시작 화면 ---------- */
+function renderStart() {
+  document.querySelectorAll('#modes .mode').forEach(b => b.classList.toggle('on', b.dataset.m === save.mode));
+  document.querySelectorAll('#speeds button').forEach(b => b.classList.toggle('on', +b.dataset.s === save.speed));
+  $('optArrow').checked = save.arrow; $('optRoll').checked = save.roll; $('optSound').checked = save.sound;
+}
+$('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; save.mode = b.dataset.m; store(); renderStart(); };
+$('speeds').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; save.speed = +b.dataset.s; store(); renderStart(); };
+[['optArrow', 'arrow'], ['optRoll', 'roll'], ['optSound', 'sound']].forEach(([id, k]) => $(id).onchange = e => { save[k] = e.target.checked; store(); });
+$('go').onclick = startGame;
+
+/* ---------- 소리 ---------- */
+let AC = null;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function tone(f, d, type, v, when = 0) {
+  if (!save.sound || !ac()) return;
+  const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+
+renderStart();
+requestAnimationFrame(loop);
+window.__putt = {get S() { return S; }, jump: i => { S.holeIdx = i; S.sunk = false; newHole(); }, startGame, putt, simulate, COURSE, makeGreen, stepBall, holeCheck, SPEEDS, save};
+</script>
+</body>
+</html>
