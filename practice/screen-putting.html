@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>스크린 퍼팅 연습장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f3320;--soft:#5d705a;--card:#fbfdf6;--line:#d5e4c8;--accent:#ff5d8f;--gold:#e9b949}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:#14261a;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,button,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+button{font-size:17px;border:0;border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button.main{background:var(--accent);color:#fff;box-shadow:0 3px 0 #c23a66}
+button.on{background:#1f3320;color:#fff;box-shadow:0 3px 0 #000}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+
+#start{max-width:880px;margin:0 auto;padding:18px 16px 40px;background:linear-gradient(#e4f5e1,#c7e8c2);min-height:100%}
+#start h1{font-size:clamp(32px,7vw,52px);margin:2px 0 0;line-height:1.1}
+.sub{color:var(--soft);margin:6px 0 10px;font-size:16px}
+.sec{margin:14px 0 6px;font-family:Jua;font-size:19px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row button{min-height:40px;padding:6px 12px;font-size:16px}
+.dist{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.dist input[type=range]{width:min(360px,70vw);accent-color:#ff5d8f}
+.dist b{font-family:Jua;font-size:24px;min-width:72px;display:inline-block}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;color:var(--soft)}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts input{width:18px;height:18px}
+.mult{margin-top:10px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:15px;box-shadow:0 3px 0 var(--line)}
+#go{font-size:22px;padding:12px 34px;margin-top:16px}
+.rule{margin-top:16px;background:var(--card);border-radius:16px;padding:12px 16px;color:var(--soft);font-size:15px;box-shadow:0 4px 0 var(--line)}
+.rule b{color:var(--ink)}
+.alt{display:inline-block;margin-top:12px;color:#2f6a2a;font-size:15px}
+
+#game{height:100%;display:flex;flex-direction:column;background:#0f1d13}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:#18301f;color:#e8f3e5}
+.hud .t{font-family:Jua;font-size:19px}
+.hud .chip{background:#24442d;border-radius:999px;padding:1px 11px;font-size:14px}
+.hud .chip b{font-family:Jua;font-weight:400;font-size:17px;color:#ffe27a}
+.hud .sp{flex:1}
+.hud button{min-height:34px;padding:4px 10px;font-size:14px;background:#2c4d35;color:#fff;box-shadow:0 2px 0 #0a140d}
+#stage{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:Jua;font-size:clamp(30px,7vw,56px);color:#fff;text-shadow:0 4px 12px rgba(0,0,0,.6);pointer-events:none;text-align:center;white-space:nowrap;opacity:0;transition:opacity .25s}
+#msg.show{opacity:1}
+#msg small{display:block;font-size:.42em}
+.ctl{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:8px 10px 10px;background:#18301f;color:#e8f3e5}
+.grp{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.grp .lbl{font-size:13px;opacity:.8;width:100%;text-align:center}
+.grp .val{font-family:Jua;font-size:20px;min-width:96px;text-align:center;color:#ffe27a}
+.grp button{min-height:42px;min-width:42px;padding:4px 8px;font-size:16px;background:#2c4d35;color:#fff;box-shadow:0 3px 0 #0a140d}
+#bPutt{font-size:22px;padding:10px 26px;min-height:56px}
+@media(max-width:640px){.ctl{grid-template-columns:1fr 1fr}#puttWrap{grid-column:1/-1;order:3}.grp .val{min-width:80px;font-size:18px}.grp button{min-width:38px;padding:4px 6px;font-size:15px}}
+
+.ov{position:fixed;inset:0;background:rgba(10,20,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.box{background:var(--card);border-radius:22px;padding:20px 22px;text-align:center;width:min(440px,100%);box-shadow:0 8px 0 var(--line);max-height:94vh;overflow:auto}
+.box .big{font-size:54px;line-height:1.1}
+.box h2{margin:4px 0;font-size:28px}
+.box p{color:var(--soft);margin:6px 0 10px}
+.box table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
+.box td,.box th{border-bottom:1px solid var(--line);padding:3px 2px}
+.box .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ladder{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.ladder div{font-size:12px;padding:5px 6px;border-radius:10px;background:#eef1e8;color:#8a9a85;min-width:58px}
+.ladder div b{display:block;font-size:20px}
+.ladder div.on{background:var(--gold);color:#1f3320;transform:scale(1.08)}
+</style>
+</head>
+<body>
+
+<section id="start">
+  <h1>📺 스크린 퍼팅 연습장</h1>
+  <p class="sub">실내 스크린 연습장처럼 <b>공 뒤에서 홀을 바라보며</b> 퍼팅해요.<br>홀 위에 나오는 경사를 보고 ◀▶로 방향을, 세기를 m로 정해 [퍼트]!</p>
+
+  <div class="sec">홀까지 거리</div>
+  <div class="dist"><input type="range" id="dist" min="1" max="20" step="0.5" value="5"><b id="distV">5.0 m</b>
+    <label class="opts" style="margin:0"><input type="checkbox" id="distRand"> 공마다 무작위 (3~20 m)</label></div>
+
+  <div class="sec">경사 난이도</div>
+  <div class="row" id="slopes">
+    <button data-v="0">평면</button><button data-v="1" class="on">완경사</button><button data-v="2">중경사</button><button data-v="3">고경사</button><button data-v="4">복합경사</button>
+  </div>
+  <div class="sec">경사 방향</div>
+  <div class="row" id="dirs">
+    <button data-v="rand" class="on">🎲 무작위</button><button data-v="up">⬆ 오르막</button><button data-v="down">⬇ 내리막</button><button data-v="l2r">↘ 좌→우</button><button data-v="r2l">↙ 우→좌</button>
+  </div>
+
+  <div class="sec">안내 수준</div>
+  <div class="row" id="guides">
+    <button data-v="0" class="on">🟢 초급 · 추천 방향과 세기</button>
+    <button data-v="1">🟡 중급 · 경사 정보만</button>
+    <button data-v="2">🔴 고급 · 거리만</button>
+  </div>
+
+  <div class="sec">그린 빠르기</div>
+  <div class="row" id="speeds"><button data-v="0">🐢 느림</button><button data-v="1" class="on">🙂 보통</button><button data-v="2">⚡ 빠름</button></div>
+
+  <div class="opts">
+    <label><input type="checkbox" id="optPath" checked> 굴러간 자국 보기</label>
+    <label><input type="checkbox" id="optSound" checked> 소리</label>
+  </div>
+  <div class="mult" id="mult"></div>
+
+  <button class="main" id="go">연습 시작 (공 10개) ▶</button>
+
+  <div class="rule">
+    <b>점수</b> 홀인 100점 · 0.5 m 안 90점 · 1 m 안 80점 · 1.5 m 안 70점. 그 밖에 멈추면 <b>그 자리에서 다시 퍼트</b>하고, 다시 칠 때마다 10점씩 빠져요.<br>
+    <b>배점</b> 거리가 멀수록, 경사가 클수록, 안내가 적을수록 점수가 커져요.<br>
+    <b>조작</b> ◀▶ 방향(컵 단위), 세기 −/+ (평지에서 굴러가는 거리, m). 컴퓨터는 ←→ 방향, ↑↓ 세기, Shift로 잘게, 스페이스로 퍼트.
+  </div>
+  <a class="alt" href="putting.html">🗺️ 위에서 내려다보는 9홀 코스 · 거리감 · 경사 읽기 연습은 여기 →</a>
+</section>
+
+<section id="game" class="hidden">
+  <div class="hud">
+    <span class="t" id="hTitle">1/10</span>
+    <span class="chip">이번 공 <b id="hPutt">1</b>번째 퍼트</span>
+    <span class="chip">합계 <b id="hScore">0</b>점</span>
+    <span class="chip">배점 <b id="hMult">×1.0</b></span>
+    <span class="sp"></span>
+    <button id="bHome">🏠 처음</button>
+  </div>
+  <div id="stage"><canvas id="cv" aria-label="스크린 퍼팅 화면"></canvas><div id="msg"></div></div>
+  <div class="ctl">
+    <div class="grp"><span class="lbl">방향 (홀 기준, 컵)</span>
+      <button data-a="-0.5">◀◀</button><button data-a="-0.1">◀</button><span class="val" id="aimV">가운데</span><button data-a="0.1">▶</button><button data-a="0.5">▶▶</button></div>
+    <div class="grp" id="puttWrap"><button class="main" id="bPutt">⛳ 퍼트</button></div>
+    <div class="grp"><span class="lbl">세기 (평지 기준 거리)</span>
+      <button data-p="-1">−1</button><button data-p="-0.1">−.1</button><span class="val" id="powV">5.0 m</span><button data-p="0.1">+.1</button><button data-p="1">+1</button></div>
+  </div>
+</section>
+
+<div class="ov hidden" id="ov"><div class="box" id="ovBox"></div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const G = 9.8, BALL_R = 0.0215, HOLE_R = 0.054, CUP = 0.108;
+const DECEL = [0.69, 0.55, 0.46];                 // 그린 빠르기별 구름 감속 (m/s²)
+const SLOPE = [0, 0.01, 0.02, 0.03, 0.022];       // 경사 크기 (1 m당 높이 변화)
+const SLOPE_NAME = ['평면', '완경사', '중경사', '고경사', '복합경사'];
+const GUIDE_NAME = ['초급', '중급', '고급'];
+const M_SLOPE = [1, 1.1, 1.2, 1.35, 1.45], M_GUIDE = [1, 1.2, 1.4];
+const KEY = 'ohora-screenputt-v1';
+let cfg = {dist: 5, rand: false, slope: 1, dir: 'rand', guide: 0, speed: 1, path: true, sound: true, best: {}};
+try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
+
+/* ---------- 그린 만들기 (홀이 원점, 공은 +y 쪽에서 -y 방향으로 침) ---------- */
+function makeGreen(d) {
+  let sx = 0, sy = 0; const mounds = [], s = SLOPE[cfg.slope];
+  const dir = cfg.dir === 'rand' ? ['up', 'down', 'l2r', 'r2l', 'diag'][(Math.random() * 5) | 0] : cfg.dir;
+  if (s) {
+    if (dir === 'up') { sy = s; sx = (Math.random() - .5) * s * .4; }
+    else if (dir === 'down') { sy = -s; sx = (Math.random() - .5) * s * .4; }
+    else if (dir === 'l2r') { sx = -s; sy = (Math.random() - .5) * s * .4; }
+    else if (dir === 'r2l') { sx = s; sy = (Math.random() - .5) * s * .4; }
+    else { const a = Math.random() * Math.PI * 2; sx = Math.cos(a) * s; sy = Math.sin(a) * s; }
+  }
+  sy = -sy;   // 높이 h = sx·x + sy·y. 오르막이면 홀(y=0) 쪽이 공(y=d) 쪽보다 높도록 부호를 바꿈
+  if (cfg.slope === 4) {
+    const n = 1 + ((Math.random() * 2) | 0);
+    for (let i = 0; i < n; i++) mounds.push({x: (Math.random() - .5) * 3, y: d * (0.25 + Math.random() * 0.5), a: (Math.random() < .5 ? -1 : 1) * (0.03 + Math.random() * 0.05) * Math.min(1, d / 6), s: 0.8 + Math.random() * Math.min(1.6, d / 5)});
+  }
+  const h = (x, y) => { let v = sx * x + sy * y; for (const m of mounds) v += m.a * Math.exp(-((x - m.x) ** 2 + (y - m.y) ** 2) / (2 * m.s * m.s)); return v; };
+  const grad = (x, y) => { const e = 0.02; return [(h(x + e, y) - h(x - e, y)) / (2 * e), (h(x, y + e) - h(x, y - e)) / (2 * e)]; };
+  return {h, grad, W: 7, top: -4, bottom: d + 4};
+}
+
+/* ---------- 굴리기 ---------- */
+function step(b, g, dt) {
+  const a = DECEL[cfg.speed], [gx, gy] = g.grad(b.x, b.y), sp = Math.hypot(b.vx, b.vy);
+  let ax = -G * gx * 5 / 7, ay = -G * gy * 5 / 7;
+  if (sp > 1e-6) { ax -= a * b.vx / sp; ay -= a * b.vy / sp; }
+  const ovx = b.vx, ovy = b.vy;
+  b.vx += ax * dt; b.vy += ay * dt;
+  if (ovx * b.vx + ovy * b.vy < 0 && Math.hypot(b.vx, b.vy) < 0.06) { b.vx = b.vy = 0; return; }
+  b.x += b.vx * dt; b.y += b.vy * dt;
+}
+function holed(b) {
+  const d = Math.hypot(b.x, b.y), sp = Math.hypot(b.vx, b.vy);
+  return (d < HOLE_R - 0.005 && sp < 1.25) || (d < HOLE_R && sp < 0.5) || (d < HOLE_R * 0.55 && sp < 1.6);
+}
+function launch(ball, aimCups, powM) {
+  // 겨냥점 = 홀에서 (공 쪽에서 볼 때) 오른쪽으로 aimCups 컵만큼 옮긴 곳
+  const d = Math.hypot(ball.x, ball.y), fx = -ball.x / d, fy = -ball.y / d, rx = -fy, ry = fx, off = aimCups * CUP;
+  const ax = rx * off - ball.x, ay = ry * off - ball.y, L = Math.hypot(ax, ay);
+  const v = Math.sqrt(2 * DECEL[cfg.speed] * Math.max(0.05, powM));
+  return {vx: ax / L * v, vy: ay / L * v};
+}
+function simulate(ball, aim, pow, g, dt = 1 / 120, capture = true) {
+  const b = {x: ball.x, y: ball.y, ...launch(ball, aim, pow)}, path = [[b.x, b.y]];
+  let minD = 1e9;
+  for (let i = 0; i < 60 / dt; i++) {
+    step(b, g, dt);
+    if ((i & 3) === 0) path.push([b.x, b.y]);
+    const sp = Math.hypot(b.vx, b.vy), d = Math.hypot(b.x, b.y);
+    if (sp < 1.1 && d < minD) minD = d;
+    if (capture && holed(b)) return {in: true, path, x: 0, y: 0, minD: 0};
+    if (sp === 0 || sp < 0.005) break;
+  }
+  return {in: false, path, x: b.x, y: b.y, minD};
+}
+// 추천 방향·세기 찾기 (초급 안내)
+function solve(ball, g) {
+  const d = Math.hypot(ball.x, ball.y);
+  let best = null;
+  const score = (aim, pow) => { const r = simulate(ball, aim, pow, g, 1 / 60, false), stop = Math.hypot(r.x, r.y); return r.minD + 0.25 * Math.abs(stop - 0.35); };
+  for (let aim = -25; aim <= 25; aim += 1) for (let pow = Math.max(0.3, d * 0.4); pow <= d * 2.2 + 2; pow += Math.max(0.2, d * 0.06)) {
+    const s = score(aim, pow); if (!best || s < best.s) best = {aim, pow, s};
+  }
+  for (let k = 0; k < 2; k++) {
+    const sa = k ? 0.1 : 0.3, sp = k ? 0.05 : 0.15, b0 = best;
+    for (let aim = b0.aim - sa * 5; aim <= b0.aim + sa * 5; aim += sa) for (let pow = b0.pow - sp * 5; pow <= b0.pow + sp * 5; pow += sp) {
+      if (pow < 0.2) continue; const s = score(aim, pow); if (s < best.s) best = {aim, pow, s};
+    }
+  }
+  return {aim: Math.round(best.aim * 10) / 10, pow: Math.round(best.pow * 10) / 10};
+}
+
+/* ---------- 상태 ---------- */
+let S = null;
+function multOf(d) { return M_SLOPE[cfg.slope] * M_GUIDE[cfg.guide] * (1 + d / 40); }
+function newBall() {
+  const d = cfg.rand ? 3 + Math.round(Math.random() * 34) / 2 : cfg.dist;
+  S.d0 = d; S.green = makeGreen(d); S.mult = multOf(d);
+  S.ball = {x: 0, y: d, vx: 0, vy: 0}; S.putts = 0; S.trail = []; S.moving = false; S.done = false; S.sunk = false;
+  newLie();
+}
+function newLie() {   // 공이 놓인 자리에서 칠 준비
+  S.cam = {x: S.ball.x, y: S.ball.y};
+  const d = Math.hypot(S.ball.x, S.ball.y);
+  S.aim = 0; S.pow = Math.round(d * 10) / 10;
+  S.guide = cfg.guide === 0 ? solve(S.ball, S.green) : null;
+  S.info = lieInfo(); hud();
+}
+function lieInfo() {
+  const g = S.green, b = S.ball, d = Math.hypot(b.x, b.y), fx = -b.x / d, fy = -b.y / d, rx = -fy, ry = fx;
+  const dh = (g.h(0, 0) - g.h(b.x, b.y)) * 100;   // cm, + 오르막
+  let lat = 0; for (let t = 0.1; t < 1; t += 0.2) { const [gx, gy] = g.grad(b.x + (0 - b.x) * t, b.y + (0 - b.y) * t); lat += (gx * rx + gy * ry) / 5; }
+  return {d, dh, lat: lat * 100};   // lat > 0 : 오른쪽이 높음 (우→좌로 흐름)
+}
+function startGame() {
+  S = {i: 0, total: 0, rows: []};
+  $('start').classList.add('hidden'); $('game').classList.remove('hidden'); $('ov').classList.add('hidden');
+  fit(); newBall();
+}
+function hud() {
+  $('hTitle').textContent = `공 ${S.i + 1}/10`;
+  $('hPutt').textContent = S.putts + 1; $('hScore').textContent = Math.round(S.total); $('hMult').textContent = '×' + S.mult.toFixed(2);
+  const a = S.aim; $('aimV').textContent = Math.abs(a) < 0.05 ? '가운데' : `${a < 0 ? '왼쪽' : '오른쪽'} ${Math.abs(a).toFixed(1)}컵`;
+  $('powV').textContent = S.pow.toFixed(1) + ' m';
+  $('bPutt').disabled = S.moving || S.done;
+}
+
+/* ---------- 스크린 그리기 (공 뒤 1.6 m, 눈높이 1.25 m) ---------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+let VW = 400, VH = 300, dpr = 1;
+function fit() { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); VW = r.width || 400; VH = r.height || 300; cv.width = VW * dpr; cv.height = VH * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+addEventListener('resize', fit);
+const EX = 6;   // 높낮이를 눈에 잘 보이게 키우는 배율
+let CAM = null;
+function setCam() {
+  const c = S.cam, d = Math.hypot(c.x, c.y), fx = -c.x / d, fy = -c.y / d;
+  const back = 1.6 + d * 0.08, eye = 1.1 + d * 0.06;
+  CAM = {x: c.x - fx * back, y: c.y - fy * back, z: S.green.h(c.x, c.y) * EX + eye, fx, fy, rx: -fy, ry: fx,
+    f: Math.min(VW * 0.95, VH * 1.5), hz: VH * 0.30, tilt: Math.atan2(eye, back + d) * 0.85};
+}
+function P(x, y, z) {
+  const dx = x - CAM.x, dy = y - CAM.y, dz = z - CAM.z;
+  let dep = dx * CAM.fx + dy * CAM.fy, lat = dx * CAM.rx + dy * CAM.ry;
+  const c = Math.cos(CAM.tilt), s = Math.sin(CAM.tilt), dep2 = dep * c - dz * s, up = dep * s + dz * c;
+  if (dep2 < 0.1) return null;
+  return [VW / 2 + lat * CAM.f / dep2, CAM.hz + VH * 0.12 - up * CAM.f / dep2, CAM.f / dep2];
+}
+const H = (x, y) => S.green.h(x, y) * EX;
+function draw() {
+  if (!S) return;
+  setCam();
+  // 하늘과 배경
+  let gr = cx.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, '#6fb7e8'); gr.addColorStop(0.32, '#cfe9f7'); gr.addColorStop(0.33, '#2e6b37'); gr.addColorStop(1, '#1d4a25');
+  cx.fillStyle = gr; cx.fillRect(0, 0, VW, VH);
+  // 먼 나무
+  cx.fillStyle = '#3e7d47';
+  for (let i = 0; i < 14; i++) { const x = (i / 13) * VW, w = VW / 9; cx.beginPath(); cx.ellipse(x, VH * 0.33, w * .6, VH * (0.05 + (i * 37 % 5) / 100), 0, Math.PI, 0); cx.fill(); }
+  // 그린 격자 (스크린 연습장의 물결 격자처럼)
+  const g = S.green, x0 = -g.W, x1 = g.W, y0 = g.top, y1 = g.bottom;
+  const cols = [];
+  for (let y = y0; y <= y1; y += 0.5) { const row = []; for (let x = x0; x <= x1; x += 0.5) row.push(P(x, y, H(x, y))); cols.push(row); }
+  // 면 칠하기 (높이에 따라 밝기)
+  for (let j = 0; j < cols.length - 1; j++) for (let i = 0; i < cols[j].length - 1; i++) {
+    const a = cols[j][i], b = cols[j][i + 1], c = cols[j + 1][i + 1], d = cols[j + 1][i];
+    if (!a || !b || !c || !d) continue;
+    const x = x0 + i * 0.5 + .25, y = y0 + j * 0.5 + .25, t = clamp(0.5 + g.h(x, y) * 4, 0, 1);
+    cx.fillStyle = `rgb(${50 + t * 45},${120 + t * 60},${55 + t * 30})`;
+    cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.lineTo(c[0], c[1]); cx.lineTo(d[0], d[1]); cx.closePath(); cx.fill();
+  }
+  cx.strokeStyle = 'rgba(255,255,255,.22)'; cx.lineWidth = 1;
+  for (let j = 0; j < cols.length; j += 2) { cx.beginPath(); let st = false; for (const p of cols[j]) { if (!p) { st = false; continue; } st ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); st = true; } cx.stroke(); }
+  for (let i = 0; i < cols[0].length; i += 2) { cx.beginPath(); let st = false; for (const row of cols) { const p = row[i]; if (!p) { st = false; continue; } st ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); st = true; } cx.stroke(); }
+  // 점수 원 (1.5·1·0.5 m)
+  for (const [r, c] of [[1.5, 'rgba(255,255,255,.35)'], [1, 'rgba(255,230,120,.55)'], [0.5, 'rgba(255,120,160,.7)']]) {
+    cx.strokeStyle = c; cx.lineWidth = 2; cx.beginPath(); let st = false;
+    for (let k = 0; k <= 64; k++) { const a = k / 64 * Math.PI * 2, x = Math.cos(a) * r, y = Math.sin(a) * r, p = P(x, y, H(x, y)); if (!p) { st = false; continue; } st ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); st = true; }
+    cx.stroke();
+  }
+  // 홀
+  { cx.fillStyle = '#0c140e'; cx.beginPath(); let st = false;
+    for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2, x = Math.cos(a) * HOLE_R * 1.4, y = Math.sin(a) * HOLE_R * 1.4, p = P(x, y, H(x, y)); if (!p) continue; st ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); st = true; }
+    cx.fill(); }
+  // 깃대
+  const hb = P(0, 0, H(0, 0)), ht = P(0, 0, H(0, 0) + 2.2);
+  if (hb && ht) { cx.strokeStyle = '#f4f4f4'; cx.lineWidth = Math.max(1.5, hb[2] * 0.015); cx.beginPath(); cx.moveTo(hb[0], hb[1]); cx.lineTo(ht[0], ht[1]); cx.stroke();
+    const fw = (hb[1] - ht[1]) * 0.35; cx.fillStyle = '#ff5d8f'; cx.beginPath(); cx.moveTo(ht[0], ht[1]); cx.lineTo(ht[0] + fw, ht[1] + fw * .3); cx.lineTo(ht[0], ht[1] + fw * .6); cx.fill(); }
+  // 겨냥: 공에서 겨냥점까지 화살표 + 겨냥점 표시
+  if (!S.moving && !S.done) {
+    const b = S.ball, d = Math.hypot(b.x, b.y), rx = CAM.rx, ry = CAM.ry, off = S.aim * CUP;
+    const tx = rx * off, ty = ry * off, pt = P(tx, ty, H(tx, ty) + 0.02), pb = P(b.x, b.y, H(b.x, b.y) + 0.02);
+    if (pt && pb) {
+      cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.setLineDash([6, 6]); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(pb[0], pb[1]); cx.lineTo(pt[0], pt[1]); cx.stroke(); cx.setLineDash([]);
+      cx.strokeStyle = '#ffe27a'; cx.lineWidth = 3; cx.beginPath(); cx.arc(pt[0], pt[1], Math.max(6, pt[2] * 0.06), 0, 7); cx.stroke();
+      // 공 앞 큰 화살표
+      const L = Math.min(2.2, d * 0.35), ux = (tx - b.x) / Math.hypot(tx - b.x, ty - b.y), uy = (ty - b.y) / Math.hypot(tx - b.x, ty - b.y);
+      const a1 = P(b.x + ux * 0.15, b.y + uy * 0.15, H(b.x, b.y) + 0.01), a2 = P(b.x + ux * L, b.y + uy * L, H(b.x + ux * L, b.y + uy * L) + 0.01);
+      if (a1 && a2) { cx.strokeStyle = '#ffd23f'; cx.lineWidth = Math.max(4, a1[2] * 0.05); cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(a1[0], a1[1]); cx.lineTo(a2[0], a2[1]); cx.stroke();
+        const an = Math.atan2(a2[1] - a1[1], a2[0] - a1[0]), hs = Math.max(10, a2[2] * 0.12); cx.fillStyle = '#ffd23f'; cx.beginPath();
+        cx.moveTo(a2[0] + Math.cos(an) * hs, a2[1] + Math.sin(an) * hs); cx.lineTo(a2[0] + Math.cos(an + 2.4) * hs, a2[1] + Math.sin(an + 2.4) * hs); cx.lineTo(a2[0] + Math.cos(an - 2.4) * hs, a2[1] + Math.sin(an - 2.4) * hs); cx.fill(); }
+    }
+  }
+  // 굴러간 자국
+  if (cfg.path && S.trail.length > 1) {
+    cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 2; cx.beginPath(); let st = false;
+    for (const q of S.trail) { const p = P(q[0], q[1], H(q[0], q[1]) + 0.01); if (!p) { st = false; continue; } st ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); st = true; }
+    cx.stroke();
+  }
+  // 공
+  if (!S.sunk) { const b = S.ball, p = P(b.x, b.y, H(b.x, b.y) + BALL_R); if (p) { const r = Math.max(3, BALL_R * p[2]);
+    cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(p[0] + r * .2, p[1] + r * .6, r, r * .45, 0, 0, 7); cx.fill();
+    const g2 = cx.createRadialGradient(p[0] - r * .35, p[1] - r * .35, r * .1, p[0], p[1], r); g2.addColorStop(0, '#fff'); g2.addColorStop(1, '#c9d0c9');
+    cx.fillStyle = g2; cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.fill(); } }
+  drawInfo(hb); drawMap();
+}
+function pill(txt, x, y, bg, fg, size = 15) {
+  cx.font = `700 ${size}px "Gowun Dodum",system-ui`; const w = cx.measureText(txt).width + 18, h = size + 12;
+  const X = clamp(x - w / 2, 4, VW - w - 4);
+  cx.fillStyle = bg; cx.beginPath(); cx.roundRect ? cx.roundRect(X, y, w, h, h / 2) : cx.rect(X, y, w, h); cx.fill();
+  cx.fillStyle = fg; cx.textBaseline = 'middle'; cx.textAlign = 'left'; cx.fillText(txt, X + 9, y + h / 2 + 1); return h;
+}
+function drawInfo(hb) {
+  if (!S.info || S.done) return;
+  const {d, dh, lat} = S.info, x = hb ? hb[0] : VW / 2; let y = 10;
+  y += pill(`홀까지 ${d.toFixed(1)} m`, x, y, 'rgba(10,25,15,.78)', '#fff', 16) + 4;
+  if (cfg.guide <= 1) {
+    const latTxt = Math.abs(lat) < 0.2 ? '좌우 평평' : (lat > 0 ? `우→좌 ${Math.abs(lat).toFixed(1)}%` : `좌→우 ${Math.abs(lat).toFixed(1)}%`);
+    const upTxt = Math.abs(dh) < 1 ? '높낮이 거의 없음' : (dh > 0 ? `오르막 ${dh.toFixed(0)} cm` : `내리막 ${Math.abs(dh).toFixed(0)} cm`);
+    y += pill(`${latTxt}  ·  ${upTxt}`, x, y, 'rgba(10,25,15,.78)', '#ffe27a') + 4;
+  }
+  if (S.guide) {
+    const a = S.guide.aim; const at = Math.abs(a) < 0.05 ? '가운데' : `${a < 0 ? '왼쪽' : '오른쪽'} ${Math.abs(a).toFixed(1)}컵`;
+    pill(`추천  ${at}  ·  ${S.guide.pow.toFixed(1)} m`, x, y, 'rgba(255,93,143,.9)', '#fff');
+  }
+}
+function drawMap() {
+  const w = Math.min(120, VW * 0.24), h = w * 1.5, X = VW - w - 8, Y = 8, g = S.green, sc = w / (g.W * 1.2), span = (g.bottom - g.top);
+  const s2 = Math.min(sc, h / span);
+  cx.fillStyle = 'rgba(10,25,15,.6)'; cx.fillRect(X - 4, Y - 4, w + 8, h + 8);
+  const mx = x => X + w / 2 + x * s2, my = y => Y + (y - g.top) * s2;
+  cx.fillStyle = '#3f8f48'; cx.fillRect(X, Y, w, Math.min(h, span * s2));
+  // 내리막 방향 작은 화살표
+  cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 1;
+  for (let y = g.top + 1; y < g.bottom; y += span / 6) for (let x = -2; x <= 2; x += 2) {
+    const [gx, gy] = g.grad(x, y), m = Math.hypot(gx, gy); if (m < .002) continue;
+    const ux = -gx / m * 6, uy = -gy / m * 6; cx.beginPath(); cx.moveTo(mx(x), my(y)); cx.lineTo(mx(x) + ux, my(y) + uy); cx.stroke();
+    cx.beginPath(); cx.arc(mx(x) + ux, my(y) + uy, 1.5, 0, 7); cx.fillStyle = '#fff'; cx.fill();
+  }
+  cx.strokeStyle = 'rgba(255,230,120,.8)'; cx.beginPath(); cx.arc(mx(0), my(0), 1.5 * s2, 0, 7); cx.stroke();
+  cx.fillStyle = '#000'; cx.beginPath(); cx.arc(mx(0), my(0), 3, 0, 7); cx.fill();
+  if (S.trail.length > 1) { cx.strokeStyle = '#fff'; cx.beginPath(); S.trail.forEach((q, i) => i ? cx.lineTo(mx(q[0]), my(q[1])) : cx.moveTo(mx(q[0]), my(q[1]))); cx.stroke(); }
+  if (!S.sunk) { cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(mx(S.ball.x), my(S.ball.y), 3, 0, 7); cx.fill(); }
+}
+
+/* ---------- 퍼트 ---------- */
+function putt() {
+  if (!S || S.moving || S.done) return; ac();
+  const v = launch(S.ball, S.aim, S.pow); S.ball.vx = v.vx; S.ball.vy = v.vy; S.moving = true; S.putts++; S.trail = [[S.ball.x, S.ball.y]];
+  tone(240, .08, 'triangle', .25); hud();
+}
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (S && S.moving) {
+    const n = Math.ceil(dt * 240);
+    for (let i = 0; i < n && S.moving; i++) {
+      step(S.ball, S.green, dt / n);
+      if (holed(S.ball)) { S.moving = false; S.sunk = true; finishBall(0); break; }
+      if (Math.hypot(S.ball.vx, S.ball.vy) < 0.005) { S.ball.vx = S.ball.vy = 0; S.moving = false; stopped(); break; }
+      if (Math.abs(S.ball.x) > S.green.W || S.ball.y < S.green.top || S.ball.y > S.green.bottom) { S.moving = false; stopped(true); break; }
+    }
+    if (S.trail.length < 3000) S.trail.push([S.ball.x, S.ball.y]);
+  }
+  draw(); requestAnimationFrame(loop);
+}
+function ringScore(dist) { return dist === 0 ? 100 : dist <= 0.5 ? 90 : dist <= 1 ? 80 : dist <= 1.5 ? 70 : 0; }
+function flash(t, sub, ms = 1500) { const m = $('msg'); m.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); m.classList.add('show'); clearTimeout(flash.t); flash.t = setTimeout(() => m.classList.remove('show'), ms); }
+function stopped(out) {
+  if (out) { // 그린 밖: 원래 자리로
+    const s = S.trail[0]; S.ball = {x: s[0], y: s[1], vx: 0, vy: 0}; flash('그린 밖!', '같은 자리에서 다시 쳐요'); tone(180, .25, 'sawtooth', .12);
+    setTimeout(() => { S.trail = []; newLie(); }, 1200); return;
+  }
+  const dist = Math.hypot(S.ball.x, S.ball.y);
+  if (dist <= 1.5) return finishBall(dist);
+  if (S.putts >= 6) return finishBall(dist, true);
+  flash(`${dist.toFixed(1)} m 남았어요`, '그 자리에서 다시 퍼트', 1300); tone(330, .12, 'sine', .15);
+  setTimeout(() => newLie(), 1300);
+}
+function finishBall(dist, giveUp) {
+  S.done = true;
+  const base = giveUp ? 0 : ringScore(dist), raw = Math.max(giveUp ? 0 : 10, base - 10 * (S.putts - 1)), pts = raw * S.mult;
+  S.total += pts; S.rows.push({d: S.d0, putts: S.putts, dist, raw, pts});
+  const label = dist === 0 ? (S.putts === 1 ? '⛳ 원 퍼트 홀인!' : '⛳ 홀인!') : giveUp ? '다음 공으로' : raw >= 80 ? '👍 좋아요!' : '괜찮아요';
+  flash(label, `${raw}점 × ${S.mult.toFixed(2)} = ${Math.round(pts)}점`, 1700);
+  if (dist === 0) [523, 659, 784].forEach((f, i) => tone(f, .18, 'triangle', .2, i * .09)); else tone(raw >= 80 ? 660 : 440, .15, 'sine', .18);
+  hud();
+  setTimeout(() => { S.i++; if (S.i >= 10) result(); else newBall(); }, 1900);
+}
+const TIERS = [['🌱', '새싹'], ['🥉', '브론즈'], ['🥈', '실버'], ['🥇', '골드'], ['💎', '플래티넘'], ['🏆', '마스터']];
+function result() {
+  const avg = S.rows.reduce((a, r) => a + r.raw, 0) / S.rows.length;
+  const ti = avg >= 92 ? 5 : avg >= 84 ? 4 : avg >= 75 ? 3 : avg >= 65 ? 2 : avg >= 50 ? 1 : 0, [ic, nm] = TIERS[ti];
+  const key = [cfg.rand ? 'r' : cfg.dist, cfg.slope, cfg.dir, cfg.guide, cfg.speed].join('-'), tot = Math.round(S.total);
+  const better = !cfg.best[key] || tot > cfg.best[key]; if (better) cfg.best[key] = tot; store();
+  let h = `<div class="big">${ic}</div><h2>${nm} 등급!</h2><p>공 10개 합계 <b>${tot}점</b>${better ? ' 🎊 최고 기록!' : ` (최고 ${cfg.best[key]}점)`}<br>기본 점수 평균 ${avg.toFixed(0)}점 · ${SLOPE_NAME[cfg.slope]} · ${GUIDE_NAME[cfg.guide]} · ${cfg.rand ? '무작위 거리' : cfg.dist + ' m'}</p>`;
+  h += `<table><tr><th>공</th><th>거리</th><th>퍼트</th><th>남은 거리</th><th>점수</th></tr>${S.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.d.toFixed(1)} m</td><td>${r.putts}</td><td>${r.dist === 0 ? '홀인' : r.dist.toFixed(2) + ' m'}</td><td>${Math.round(r.pts)}</td></tr>`).join('')}</table>`;
+  h += `<div class="ladder">${TIERS.map((x, k) => `<div class="${k === ti ? 'on' : ''}"><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>`;
+  h += `<div class="btns"><button class="main" id="oAgain">다시 하기</button><button id="oHome">설정 바꾸기</button></div>`;
+  $('ovBox').innerHTML = h; $('ov').classList.remove('hidden');
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .18, i * .11));
+  $('oAgain').onclick = startGame; $('oHome').onclick = goHome;
+}
+function goHome() { S = null; $('ov').classList.add('hidden'); $('game').classList.add('hidden'); $('start').classList.remove('hidden'); renderStart(); }
+
+/* ---------- 조작 ---------- */
+document.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { if (!S || S.moving || S.done) return; S.aim = clamp(Math.round((S.aim + +b.dataset.a) * 10) / 10, -40, 40); hud(); }));
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { if (!S || S.moving || S.done) return; S.pow = clamp(Math.round((S.pow + +b.dataset.p) * 10) / 10, 0.2, 40); hud(); }));
+$('bPutt').onclick = putt; $('bHome').onclick = goHome;
+addEventListener('keydown', e => {
+  if (!S || $('game').classList.contains('hidden')) return;
+  const f = e.shiftKey ? 0.1 : 0.5, fp = e.shiftKey ? 0.1 : 0.5;
+  if (e.key === 'ArrowLeft') { S.aim = Math.round((S.aim - f) * 10) / 10; hud(); e.preventDefault(); }
+  else if (e.key === 'ArrowRight') { S.aim = Math.round((S.aim + f) * 10) / 10; hud(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { S.pow = clamp(Math.round((S.pow + fp) * 10) / 10, 0.2, 40); hud(); e.preventDefault(); }
+  else if (e.key === 'ArrowDown') { S.pow = clamp(Math.round((S.pow - fp) * 10) / 10, 0.2, 40); hud(); e.preventDefault(); }
+  else if (e.key === ' ' || e.key === 'Enter') { putt(); e.preventDefault(); }
+});
+
+/* ---------- 시작 화면 ---------- */
+function renderStart() {
+  $('dist').value = cfg.dist; $('distV').textContent = (+cfg.dist).toFixed(1) + ' m'; $('distRand').checked = cfg.rand; $('dist').disabled = cfg.rand;
+  const sel = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v == v));
+  sel('slopes', cfg.slope); sel('dirs', cfg.dir); sel('guides', cfg.guide); sel('speeds', cfg.speed);
+  $('optPath').checked = cfg.path; $('optSound').checked = cfg.sound;
+  const dm = cfg.rand ? '거리 무작위 ×1.08~1.50' : `거리 ×${(1 + cfg.dist / 40).toFixed(2)}`;
+  $('mult').innerHTML = `배점: ${dm} · ${SLOPE_NAME[cfg.slope]} ×${M_SLOPE[cfg.slope]} · ${GUIDE_NAME[cfg.guide]} ×${M_GUIDE[cfg.guide]}` + (cfg.rand ? '' : ` → <b>×${multOf(cfg.dist).toFixed(2)}</b>`);
+}
+$('dist').oninput = e => { cfg.dist = +e.target.value; store(); renderStart(); };
+$('distRand').onchange = e => { cfg.rand = e.target.checked; store(); renderStart(); };
+for (const [id, k, num] of [['slopes', 'slope', 1], ['dirs', 'dir', 0], ['guides', 'guide', 1], ['speeds', 'speed', 1]])
+  $(id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; cfg[k] = num ? +b.dataset.v : b.dataset.v; store(); renderStart(); };
+$('optPath').onchange = e => { cfg.path = e.target.checked; store(); };
+$('optSound').onchange = e => { cfg.sound = e.target.checked; store(); };
+$('go').onclick = startGame;
+
+/* ---------- 소리 ---------- */
+let AC = null;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function tone(f, d, type, v, when = 0) {
+  if (!cfg.sound || !ac()) return;
+  const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+renderStart();
+requestAnimationFrame(loop);
+window.__sp = {get S() { return S; }, cfg, startGame, putt, simulate, solve, launch, makeGreen};
+</script>
+</body>
+</html>
