@@ -72,6 +72,14 @@ button:disabled{opacity:.45;cursor:default}
 .dlg .dv{font-family:Jua;font-size:22px;color:var(--yel)}
 .dlg p{color:#cbd5e1;font-size:14px;margin:10px 0 0}
 .dlg a{color:#7ff5cb}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:8px 0}
+.sumgrid div{background:rgba(255,255,255,.07);border-radius:10px;padding:6px;text-align:center}
+.sumgrid small{display:block;font-size:12px;color:#cbd5e1}.sumgrid b{font-family:Jua;font-weight:400;font-size:20px;color:var(--yel)}
+.ltbl{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}
+.ltbl th{color:#cbd5e1;font-weight:700;text-align:center;border-bottom:1px solid var(--line);padding:4px 2px}
+.ltbl td{text-align:center;border-bottom:1px solid rgba(255,255,255,.06);padding:4px 2px}
+.ltbl td.in{color:#ffe27a}.ltbl td.s{color:var(--rose)}.ltbl td.l{color:var(--sky)}
+.tblwrap{max-height:40vh;overflow:auto}
 .dlg .end{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 @media (max-width:820px){
   .badge,.side2{display:none}
@@ -154,9 +162,15 @@ button:disabled{opacity:.45;cursor:default}
     <div class="box glass">
       <button id="bSlope">🎲 경사 변경</button>
       <button id="bRetry">↺ 다시</button>
+      <button id="bLog">📋 기록</button>
     </div>
   </footer>
 </div>
+<div class="ov hidden" id="ovLog"><div class="dlg glass" style="width:min(720px,100%)">
+  <h2>📋 연습 기록</h2>
+  <div id="logBody"></div>
+  <div class="end"><button id="lClear">기록 지우기</button><button class="yel" id="lClose">닫기</button></div>
+</div></div>
 <div class="ov hidden" id="ov"><div class="dlg glass">
   <h2>⚙ 연습 설정</h2>
   <div class="sec">홀까지 거리 <span class="dv" id="sDistV">5.0 m</span></div>
@@ -364,16 +378,17 @@ function draw() {
       if (pt) { cx.strokeStyle = '#ffd400'; cx.lineWidth = 3; cx.beginPath(); cx.arc(pt[0], pt[1], Math.max(6, pt[2] * 0.06), 0, 7); cx.stroke(); }
     }
     const L = Math.min(2.2, F.d * 0.35), n = Math.hypot(tx - b.x, ty - b.y), ux = (tx - b.x) / n, uy = (ty - b.y) / n;
-    const a1 = P(b.x + ux * .15, b.y + uy * .15, H(b.x, b.y) + .01), a2 = P(b.x + ux * L, b.y + uy * L, H(b.x + ux * L, b.y + uy * L) + .01);
+    const a1 = P(b.x + ux * .3, b.y + uy * .3, H(b.x, b.y) + .01), a2 = P(b.x + ux * L, b.y + uy * L, H(b.x + ux * L, b.y + uy * L) + .01);
     if (a1 && a2) { cx.strokeStyle = '#2ee6a6'; cx.lineWidth = Math.max(4, a1[2] * 0.05); cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(a1[0], a1[1]); cx.lineTo(a2[0], a2[1]); cx.stroke();
       const an = Math.atan2(a2[1] - a1[1], a2[0] - a1[0]), hs = Math.max(10, a2[2] * 0.12); cx.fillStyle = '#2ee6a6'; cx.beginPath();
       cx.moveTo(a2[0] + Math.cos(an) * hs, a2[1] + Math.sin(an) * hs); cx.lineTo(a2[0] + Math.cos(an + 2.4) * hs, a2[1] + Math.sin(an + 2.4) * hs); cx.lineTo(a2[0] + Math.cos(an - 2.4) * hs, a2[1] + Math.sin(an - 2.4) * hs); cx.fill(); }
   }
   if (S.trail.length > 1) { cx.strokeStyle = 'rgba(46,230,166,.9)'; cx.lineWidth = 3; line(S.trail); }
-  if (!S.sunk) { const b = S.ball, p = P(b.x, b.y, H(b.x, b.y) + BALL_R); if (p) { const r = Math.max(3, BALL_R * p[2]);
+  if (!S.sunk) { const b = S.ball, p = P(b.x, b.y, H(b.x, b.y) + BALL_R); if (p) { const r = Math.max(S.moving ? 4 : 8, BALL_R * p[2]);
     cx.fillStyle = 'rgba(0,0,0,.32)'; cx.beginPath(); cx.ellipse(p[0] + r * .2, p[1] + r * .6, r, r * .45, 0, 0, 7); cx.fill();
     const g2 = cx.createRadialGradient(p[0] - r * .35, p[1] - r * .35, r * .1, p[0], p[1], r); g2.addColorStop(0, '#fff'); g2.addColorStop(.75, '#e2e8f0'); g2.addColorStop(1, '#94a3b8');
-    cx.fillStyle = g2; cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.fill(); } }
+    cx.fillStyle = g2; cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.fill();
+    if (!S.moving && !S.done) { cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(p[0], p[1], r + 5, 0, 7); cx.stroke(); } } }
 }
 
 const dc = $('disp').getContext('2d');
@@ -440,9 +455,52 @@ function finish(inCup, out) {
     S.disp.push({along, lat, in: inCup}); if (S.disp.length > 15) S.disp.shift(); drawDisp();
     S.recent.unshift({in: inCup, leave, label: inCup ? '홀인' : `${along >= 0 ? '+' : '−'}${leave.toFixed(2)} m`}); S.recent.length = Math.min(3, S.recent.length); renderRecent();
   }
+  const I = S.info, slTxt = [Math.abs(I.dh) < 1 ? '' : (I.dh > 0 ? '오르막 ' : '내리막 ') + Math.abs(I.dh).toFixed(0) + 'cm', Math.abs(I.lat) < 0.2 ? '' : (I.lat > 0 ? '우→좌 ' : '좌→우 ') + Math.abs(I.lat).toFixed(1) + '%'].filter(Boolean).join(' · ') || '평평';
+  const now = new Date();
+  logShot({t: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'), d: +I.d.toFixed(1), sl: slTxt, st: cfg.stimp, aim: cupTxt(S.aim), pow: S.pow.toFixed(1),
+    res: inCup ? '홀인' : out ? '그린 밖' : rollInfo.near ? '립아웃' : along >= 0 ? '길어요' : '짧아요', leave: +leave.toFixed(2)});
   hud();
   clearTimeout(backTimer); backTimer = setTimeout(() => { if (S.done && !S.moving) backToStart(); }, 2600);
 }
+const LOGKEY = 'ohora-screenputt-log';
+let LOG = {days: {}};
+try { LOG = JSON.parse(localStorage.getItem(LOGKEY) || '{"days":{}}'); if (!LOG.days) LOG = {days: {}}; } catch (e) {}
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function logShot(e) {
+  const k = today(), D = LOG.days[k] || (LOG.days[k] = {list: []});
+  D.list.push(e); if (D.list.length > 300) D.list.shift();
+  const keys = Object.keys(LOG.days).sort(); while (keys.length > 60) delete LOG.days[keys.shift()];
+  try { localStorage.setItem(LOGKEY, JSON.stringify(LOG)); } catch (er) {}
+}
+function stats(list) {
+  const valid = list.filter(e => e.res !== '그린 밖'), n = list.length, ins = list.filter(e => e.res === '홀인').length;
+  const avg = valid.length ? valid.reduce((a, e) => a + e.leave, 0) / valid.length : 0;
+  const in1 = valid.filter(e => e.leave <= 1).length, sh = list.filter(e => e.res === '짧아요').length, lo = list.filter(e => e.res === '길어요').length;
+  return {n, ins, avg, in1p: valid.length ? Math.round(in1 / valid.length * 100) : 0, sh, lo};
+}
+function showLog() {
+  const days = Object.keys(LOG.days).sort().reverse(), k = today(), T = (LOG.days[k] || {list: []}).list, st = stats(T);
+  let h = `<div class="sec">오늘 (${k})</div>`;
+  if (!T.length) h += '<p>오늘은 아직 친 공이 없어요. 퍼트를 하면 여기에 한 줄씩 쌓여요.</p>';
+  else {
+    h += `<div class="sumgrid"><div><small>친 공</small><b>${st.n}</b></div><div><small>홀인</small><b>${st.ins}</b></div><div><small>홀인율</small><b>${Math.round(st.ins / st.n * 100)}%</b></div><div><small>1 m 안</small><b>${st.in1p}%</b></div><div><small>평균 남은 거리</small><b>${st.avg.toFixed(2)} m</b></div><div><small>짧음 / 김</small><b>${st.sh} / ${st.lo}</b></div></div>`;
+    h += `<div class="tblwrap"><table class="ltbl"><tr><th>#</th><th>시각</th><th>거리</th><th>경사</th><th>빠르기</th><th>방향</th><th>세기</th><th>결과</th><th>남은</th></tr>`;
+    T.slice().reverse().forEach((e, i) => { const c = e.res === '홀인' ? 'in' : e.res === '짧아요' ? 's' : e.res === '길어요' ? 'l' : '';
+      h += `<tr><td>${T.length - i}</td><td>${e.t}</td><td>${e.d} m</td><td>${e.sl}</td><td>${e.st} ft</td><td>${e.aim}</td><td>${e.pow} m</td><td class="${c}">${e.res}</td><td>${e.res === '그린 밖' ? '-' : e.leave.toFixed(2) + ' m'}</td></tr>`; });
+    h += '</table></div>';
+  }
+  const past = days.filter(d => d !== k);
+  if (past.length) {
+    h += `<div class="sec">지난 연습 (날짜별)</div><div class="tblwrap"><table class="ltbl"><tr><th>날짜</th><th>친 공</th><th>홀인</th><th>1 m 안</th><th>평균 남은 거리</th><th>짧음/김</th></tr>`;
+    past.forEach(d => { const s2 = stats(LOG.days[d].list); h += `<tr><td>${d}</td><td>${s2.n}</td><td>${s2.ins}</td><td>${s2.in1p}%</td><td>${s2.avg.toFixed(2)} m</td><td>${s2.sh}/${s2.lo}</td></tr>`; });
+    h += '</table></div>';
+  }
+  h += '<p>기록은 이 기기(이 브라우저)에만 저장돼요. 최근 60일까지 남아요.</p>';
+  $('logBody').innerHTML = h; $('ovLog').classList.remove('hidden');
+}
+$('bLog').onclick = () => { if (!S.moving) showLog(); };
+$('lClose').onclick = () => $('ovLog').classList.add('hidden');
+$('lClear').onclick = () => { if (confirm('연습 기록을 모두 지울까요? 되돌릴 수 없어요.')) { LOG = {days: {}}; try { localStorage.removeItem(LOGKEY); } catch (e) {} showLog(); } };
 function hideToast() { $('toast').classList.remove('show'); }
 
 const setAim = v => { if (S.moving) return; if (S.done) backToStart(); S.aim = clamp(Math.round(v * 10) / 10, -40, 40); hud(); };
@@ -453,7 +511,7 @@ $('bPutt').onclick = putt;
 $('bSlope').onclick = () => { if (!S.moving) newGreen(); };
 $('bRetry').onclick = () => { if (!S.moving) { backToStart(); S.last = []; hideToast(); } };
 addEventListener('keydown', e => {
-  if (!$('ov').classList.contains('hidden')) return;
+  if (!$('ov').classList.contains('hidden') || !$('ovLog').classList.contains('hidden')) return;
   const f = e.shiftKey ? 0.1 : 0.5;
   if (e.key === 'ArrowLeft') setAim(S.aim - f); else if (e.key === 'ArrowRight') setAim(S.aim + f);
   else if (e.key === 'ArrowUp') setPow(S.pow + f); else if (e.key === 'ArrowDown') setPow(S.pow - f);
