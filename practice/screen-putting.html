@@ -322,6 +322,9 @@ function setCam() {
   const c = S.start, F = frame(c), back = 1.6 + F.d * 0.08, eye = 1.1 + F.d * 0.06;
   CAM = {x: c.x - F.fx * back, y: c.y - F.fy * back, z: S.green.h(c.x, c.y) * EX + eye, fx: F.fx, fy: F.fy, rx: F.rx, ry: F.ry,
     f: Math.min(VW * 0.95, VH * 1.5), hz: VH * 0.30, tilt: Math.atan2(eye, back + F.d) * 0.85};
+  // 공이 화면 아래(80%)에 꼭 보이도록 필요하면 조금 멀리서 봄
+  const pb = P(c.x, c.y, S.green.h(c.x, c.y) * EX), base = CAM.hz + VH * 0.12;
+  if (pb && pb[1] > VH * 0.8) CAM.f *= (VH * 0.8 - base) / (pb[1] - base);
 }
 function P(x, y, z) {
   const dx = x - CAM.x, dy = y - CAM.y, dz = z - CAM.z;
