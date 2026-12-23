@@ -63,7 +63,7 @@ def info_page(it):
     </div>
   </section>
 
-  <h2>어떤 {'게임' if it['room']=='games' else '연습장'}인가요</h2>
+  <h2>어떤 {({'games':'게임','practice':'연습장'}).get(it['room'],'놀이')}인가요</h2>
   <p class="lead">{e(it['intro'])}</p>
 
   <h2>하는 법</h2>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>넌센스퀴즈 10문항 | 오호라 놀이터 두뇌방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2340;--soft:#6c6288;--card:#fffdf7;--line:#e8def5;--pur:#7b5cff;--pink:#ff5d8f;--yel:#ffd23f;--ok:#21b573;--no:#ff5d6c}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:18px/1.6 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#f3ecff 0%,#ffeef5 55%,#fff8e1 100%);-webkit-tap-highlight-color:transparent}
+h1,h2,button,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--card);border-radius:24px;padding:22px 20px;box-shadow:0 6px 0 var(--line),0 12px 30px rgba(123,92,255,.08)}
+button{font-size:19px;border:0;border-radius:16px;padding:12px 18px;min-height:52px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
+.main{background:var(--pur);color:#fff;box-shadow:0 4px 0 #5536d6}
+.pink{background:var(--pink);color:#fff;box-shadow:0 4px 0 #c93a69}
+.hidden{display:none!important}
+
+/* 시작 */
+#start{text-align:center}
+.big-emoji{font-size:72px;line-height:1;margin:6px 0 4px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+#start h1{font-size:clamp(34px,8vw,52px);margin:4px 0;line-height:1.15}
+#start h1 span{color:var(--pur)}
+.sub{color:var(--soft);margin:6px 0 16px}
+.rules{text-align:left;background:#f6f1ff;border-radius:16px;padding:12px 16px;margin:12px 0 18px;font-size:17px}
+.rules b{color:var(--pur)}
+.best{color:var(--soft);font-size:16px;margin-top:12px}
+#go{font-size:24px;padding:14px 40px}
+
+/* 문제 */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top .no{font-family:Jua;font-size:22px;color:var(--pur)}
+.bar{flex:1;height:12px;background:#ece4fb;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pur),var(--pink));border-radius:99px;transition:width .4s}
+.top .sc{font-family:Jua;font-size:20px}
+.q{font-family:Jua;font-size:clamp(26px,6.2vw,36px);line-height:1.35;text-align:center;margin:10px 0 18px;word-break:keep-all}
+.q small{display:block;font-family:"Gowun Dodum";font-size:16px;color:var(--soft);margin-bottom:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{font-size:clamp(20px,5vw,25px);min-height:72px;line-height:1.25;word-break:keep-all}
+.opt.right{background:var(--ok);color:#fff;box-shadow:0 4px 0 #148a55}
+.opt.wrong{background:var(--no);color:#fff;box-shadow:0 4px 0 #c43a48}
+.opt.dim{opacity:.45}
+.hintrow{display:flex;justify-content:center;margin-top:14px}
+#bHint{font-size:17px;min-height:44px;padding:8px 16px;background:#fff7d6;box-shadow:0 4px 0 #f0dc8a}
+#hint{text-align:center;color:#8a6a00;background:#fff7d6;border-radius:14px;padding:8px 12px;margin-top:10px}
+#fb{margin-top:16px;border-radius:18px;padding:14px 16px;text-align:center}
+#fb.ok{background:#e6f8ef}#fb.no{background:#ffecee}
+#fb .v{font-family:Jua;font-size:30px}
+#fb.ok .v{color:var(--ok)}#fb.no .v{color:var(--no)}
+#fb .ans{font-family:Jua;font-size:24px;margin:2px 0}
+#fb .ex{color:var(--soft);font-size:17px;word-break:keep-all}
+#bNext{margin-top:12px;font-size:21px;padding:12px 36px}
+
+/* 결과 */
+#end{text-align:center}
+#end .big-emoji{font-size:80px}
+#end h2{font-size:clamp(30px,7vw,42px);margin:4px 0}
+.score{font-family:Jua;font-size:56px;color:var(--pur);line-height:1}
+.score small{font-size:24px;color:var(--soft)}
+.ladder{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.ladder div{font-size:13px;padding:6px 8px;border-radius:12px;background:#f1ecfa;color:#9c93b5;min-width:92px;line-height:1.3}
+.ladder div b{display:block;font-size:22px}
+.ladder div.on{background:var(--yel);color:var(--ink);transform:scale(1.07)}
+.review{text-align:left;margin:16px 0;display:flex;flex-direction:column;gap:8px}
+.review div{background:#faf7ff;border-radius:14px;padding:9px 12px;font-size:16px;word-break:keep-all}
+.review div b{font-family:Jua;font-weight:400;font-size:18px}
+.review .mk{font-family:Jua;font-size:20px;margin-right:6px}
+.review .o .mk{color:var(--ok)}.review .x .mk{color:var(--no)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#copied{color:var(--ok);font-size:16px;min-height:24px;margin-top:8px}
+.foot{text-align:center;color:var(--soft);font-size:15px;margin-top:18px}
+.foot a{color:var(--pur)}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.9);opacity:.3}100%{transform:scale(1);opacity:1}}
+@media(max-width:420px){.opts{gap:9px}.opt{min-height:64px}.card{padding:18px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="start" class="card">
+  <div class="big-emoji">🤪</div>
+  <h1>넌센스퀴즈 <span>10문항</span></h1>
+  <p class="sub">머리를 말랑말랑하게! 가족·친구와 함께 풀어 보세요.</p>
+  <div class="rules">
+    🎲 문제 상자에서 <b>10문제를 무작위로</b> 꺼내요. 할 때마다 문제가 달라져요.<br>
+    👆 네 개의 답 가운데 <b>하나를 고르면</b> 바로 정답과 풀이가 나와요.<br>
+    💡 막히면 <b>힌트</b>를 눌러 보세요.<br>
+    🏆 다 풀면 <b>나의 넌센스 등급</b>이 나와요!
+  </div>
+  <button class="main" id="go">시작하기 ▶</button>
+  <div class="best" id="best"></div>
+</section>
+
+<section id="play" class="card hidden">
+  <div class="top"><span class="no" id="no">1/10</span><div class="bar"><i id="barI"></i></div><span class="sc" id="sc">⭐ 0</span></div>
+  <div class="q" id="q"></div>
+  <div class="opts" id="opts"></div>
+  <div class="hintrow"><button id="bHint">💡 힌트 보기</button></div>
+  <div id="hint" class="hidden"></div>
+  <div id="fb" class="hidden">
+    <div class="v" id="fbV"></div>
+    <div class="ans" id="fbA"></div>
+    <div class="ex" id="fbE"></div>
+    <button class="main" id="bNext">다음 문제 ▶</button>
+  </div>
+</section>
+
+<section id="end" class="card hidden">
+  <div class="big-emoji" id="eEmoji">🎓</div>
+  <h2 id="eTitle"></h2>
+  <div class="score" id="eScore"></div>
+  <p class="sub" id="eMsg"></p>
+  <div class="ladder" id="ladder"></div>
+  <div class="btns"><button class="main" id="bAgain">🎲 다시 하기</button><button class="pink" id="bCopy">📋 자랑하기</button></div>
+  <div id="copied"></div>
+  <div class="review" id="review"></div>
+</section>
+
+<p class="foot">🧠 오호라 놀이터 두뇌방 · <a href="https://game.ohora.ai.kr" target="_top">다른 놀이 보러 가기</a></p>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+// 문제 상자: q 문제, a 정답, w 오답 3개, h 힌트, e 풀이
+const BANK = [
+  {q: '소가 웃으면 나는 소리는?', a: '우하하', w: ['음매하하', '소하하', '깔깔소'], h: '소 울음소리 첫 글자 + 웃음소리', e: '음매 대신 "우~"에 웃음 "하하"를 붙이면 우하하!'},
+  {q: '세상에서 가장 빠른 닭은?', a: '후다닭', w: ['통닭', '번개닭', '달려닭'], h: '급하게 뛰어가는 모양을 흉내 내는 말', e: '후다닥 달려가는 닭이라서 후다닭!'},
+  {q: '자동차가 깜짝 놀라면?', a: '카놀라유', w: ['빵빵', '깜빡이', '급정거'], h: '부엌에 있는 기름 이름', e: '자동차(car)가 놀라유 → 카놀라유!'},
+  {q: '왕이 넘어지면?', a: '킹콩', w: ['왕창', '쿵왕', '왕따'], h: '왕은 영어로 킹, 넘어지는 소리는?', e: '킹(왕)이 콩 하고 넘어져서 킹콩!'},
+  {q: '바나나가 웃으면?', a: '바나나킥', w: ['바나나우유', '바나나껍질', '바나나맛'], h: '웃음소리 "킥킥"을 떠올려 보세요', e: '바나나가 킥킥 웃으니까 바나나킥!'},
+  {q: '"미소"의 반대말은?', a: '당기소', w: ['울상', '찡그림', '무표정'], h: '"미소"를 "미시오"로 읽어 보세요', e: '밀다(미소)의 반대는 당기다 → 당기소!'},
+  {q: '세상에서 가장 가난한 왕은?', a: '최저임금', w: ['거지왕', '빈털터리왕', '세종대왕'], h: '옛날에는 왕을 "임금"이라고 불렀어요', e: '가장 낮은(최저) 임금이니까 최저임금!'},
+  {q: '세상에서 가장 추운 바다는?', a: '썰렁해', w: ['북극해', '얼음해', '추워해'], h: '바다를 한자로 "해"라고 해요', e: '썰렁~한 바다(해)라서 썰렁해!'},
+  {q: '세상에서 가장 뜨거운 바다는?', a: '열바다', w: ['불바다', '홍해', '온천바다'], h: '화가 날 때 "○ 받아!"', e: '열받아 → 열바다!'},
+  {q: '오리가 꽁꽁 얼면?', a: '언덕', w: ['얼음오리', '오리발', '냉동오리'], h: '오리는 영어로 덕(duck)', e: '얼어붙은(언) 덕(duck) → 언덕!'},
+  {q: '다리미가 가장 좋아하는 음식은?', a: '피자', w: ['구이', '전', '김'], h: '다리미는 구겨진 옷을 쫙 ○○ 줘요', e: '구김을 "피자~" 하고 펴 주니까 피자!'},
+  {q: '깨가 죽으면?', a: '주근깨', w: ['참깨', '들깨', '깨소금'], h: '얼굴에 생기는 작은 점', e: '죽은 깨 → 주근깨!'},
+  {q: '사람이 가장 무거워질 때는?', a: '철들 때', w: ['밥 먹을 때', '잠잘 때', '겨울에'], h: '어른스러워지는 걸 뭐라고 하죠?', e: '몸에 무거운 쇠(철)가 드니까 철들 때!'},
+  {q: '아몬드가 죽으면?', a: '다이아몬드', w: ['땅콩', '호두', '아몬드빼빼로'], h: '죽다는 영어로 다이(die)', e: '다이(die) + 아몬드 → 다이아몬드!'},
+  {q: '개가 사람을 가르치면?', a: '개인지도', w: ['멍멍학교', '개교', '개구쟁이'], h: '선생님이 한 명만 따로 가르치는 것', e: '개가 하는 지도 → 개인지도!'},
+  {q: '할아버지가 가장 좋아하는 돈은?', a: '할머니', w: ['용돈', '세뱃돈', '동전'], h: '돈은 영어로 머니(money)', e: '할 + 머니(money) → 할머니! 할아버지가 제일 좋아하시죠?'},
+  {q: '물고기의 반대말은?', a: '불고기', w: ['산고기', '하늘고기', '마른고기'], h: '물의 반대는?', e: '물 ↔ 불, 그래서 불고기!'},
+  {q: '세상에서 가장 쉬운 숫자는?', a: '190,000', w: ['1', '0', '100'], h: '소리 내어 읽어 보세요', e: '십구만 → "쉽구만!"'},
+  {q: '사과가 웃으면?', a: '풋사과', w: ['사과잼', '꿀사과', '빨간사과'], h: '웃음이 "풋!" 하고 터지면?', e: '풋! 하고 웃는 사과 → 풋사과!'},
+  {q: '딸기가 회사에서 잘리면?', a: '딸기시럽', w: ['딸기잼', '딸기우유', '산딸기'], h: '일자리를 잃는 것을 ○○이라고 해요', e: '딸기 실업 → 딸기시럽!'},
+  {q: '진짜 새의 이름은?', a: '참새', w: ['진새', '정말새', '찐새'], h: '"진짜"와 뜻이 같은 우리말', e: '참(진짜) + 새 → 참새!'},
+  {q: '반성문을 영어로 하면?', a: '글로벌', w: ['소리글', '미안노트', '리포트'], h: '반성문은 무엇으로 벌을 받는 걸까요?', e: '글로 받는 벌 → 글로벌!'},
+  {q: '오리를 날로 먹으면?', a: '회오리', w: ['생오리', '오리무중', '오리발'], h: '날생선을 썰어 먹는 요리는?', e: '회로 먹는 오리 → 회오리!'},
+  {q: '골퍼가 가장 좋아하는 새는?', a: '버디', w: ['독수리', '보기', '갈매기'], h: '한 타 적게 치면 부르는 이름', e: '파보다 한 타 적으면 "버디(birdie)"! 골퍼들이 가장 반기는 새예요.'},
+  {q: '눈이 사람을 때리면?', a: '눈치', w: ['눈싸움', '눈사람', '눈썰매'], h: '때리다 = ○다', e: '눈이 친다 → 눈치!'},
+  {q: '세상에서 가장 착한 사자는?', a: '자원봉사자', w: ['아기사자', '흰사자', '사자왕'], h: '남을 돕는 사람을 뭐라고 하죠?', e: '자원봉사 + 사자 → 남을 돕는 착한 사자, 자원봉사자!'},
+  {q: '아무리 먹어도 배부르지 않은 것은?', a: '나이', w: ['공기', '솜사탕', '물'], h: '설날 떡국 한 그릇에 하나씩 늘어나요', e: '나이는 "먹는다"고 하지만 배는 하나도 안 불러요! 😅'},
+  {q: '세상에서 가장 지루한 중학교는?', a: '로딩중', w: ['방학중', '수업중', '공사중'], h: '컴퓨터가 느릴 때 화면에 뜨는 말', e: '로딩 "중"이 끝나지 않아 지루한 로딩중!'},
+  {q: '왕이 궁에 들어가기 싫을 때 하는 말은?', a: '궁시렁궁시렁', w: ['싫어궁', '왕왕', '집에갈래'], h: '투덜투덜과 같은 말', e: '궁에 가기 싫어서 궁시렁궁시렁!'},
+  {q: '공이 웃으면?', a: '풋볼', w: ['공놀이', '탱탱볼', '골인'], h: '사과가 웃을 때와 같은 웃음소리', e: '풋! 하고 웃는 볼(공) → 풋볼!'},
+];
+const TIERS = [
+  {min: 0, ic: '🤓', name: '진지한 모범생', msg: '너무 진지하게 생각하셨군요! 말을 소리 내어 읽어 보면 답이 보여요.'},
+  {min: 4, ic: '🌱', name: '웃음 새싹', msg: '말장난의 싹이 돋았어요. 한 판만 더 하면 쑥쑥 자랄 거예요!'},
+  {min: 6, ic: '😄', name: '아재개그 입문', msg: '이제 모임에서 한두 개쯤은 자신 있게 낼 수 있겠어요.'},
+  {min: 8, ic: '😎', name: '넌센스 달인', msg: '대단해요! 머리가 아주 말랑말랑하시네요.'},
+  {min: 10, ic: '🎓', name: '넌센스 박사', msg: '만점! 오늘부터 우리 집 넌센스 박사님이세요!'},
+];
+const KEY = 'ohora-nonsense-v1';
+let save = {best: 0, plays: 0};
+try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let G = null;
+function show(id) { for (const s of ['start', 'play', 'end']) $(s).classList.toggle('hidden', s !== id); $(id).classList.remove('pop'); void $(id).offsetWidth; $(id).classList.add('pop'); scrollTo({top: 0, behavior: 'smooth'}); }
+function renderStart() { $('best').textContent = save.plays ? `지금까지 ${save.plays}판 · 최고 ${save.best}점` : ''; }
+
+function start() {
+  // 지난 판에 나온 문제는 되도록 빼고 고르기
+  const last = new Set(save.last || []);
+  let pool = shuffle(BANK.filter(x => !last.has(x.q)));
+  if (pool.length < 10) pool = pool.concat(shuffle(BANK.filter(x => last.has(x.q))));
+  G = {list: pool.slice(0, 10), i: 0, score: 0, log: []};
+  save.last = G.list.map(x => x.q); store();
+  ac(); show('play'); ask();
+}
+function ask() {
+  const it = G.list[G.i];
+  G.cur = {it, opts: shuffle([it.a, ...it.w]), hint: false, done: false};
+  $('no').textContent = `${G.i + 1}/10`; $('barI').style.width = (G.i / 10 * 100) + '%'; $('sc').textContent = '⭐ ' + G.score;
+  $('q').innerHTML = `<small>Q${G.i + 1}.</small>${it.q}`;
+  $('opts').innerHTML = G.cur.opts.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('');
+  $('opts').querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.k));
+  $('hint').classList.add('hidden'); $('bHint').disabled = false; $('fb').classList.add('hidden');
+}
+function pick(k) {
+  if (G.cur.done) return; G.cur.done = true;
+  const it = G.cur.it, ok = G.cur.opts[k] === it.a;
+  $('opts').querySelectorAll('.opt').forEach((b, j) => {
+    const o = G.cur.opts[j];
+    if (o === it.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); else b.classList.add('dim');
+    b.disabled = true;
+  });
+  if (ok) { G.score++; tone([660, 880], .12); } else tone([300, 220], .16);
+  G.log.push({q: it.q, a: it.a, mine: G.cur.opts[k], ok, hint: G.cur.hint});
+  $('sc').textContent = '⭐ ' + G.score; $('bHint').disabled = true;
+  const fb = $('fb'); fb.className = ok ? 'ok' : 'no';
+  $('fbV').textContent = ok ? (G.cur.hint ? '⭕ 정답! (힌트 덕분에)' : '⭕ 정답!') : '❌ 아쉬워요!';
+  $('fbA').textContent = '정답: ' + it.a;
+  $('fbE').textContent = it.e;
+  $('bNext').textContent = G.i === 9 ? '결과 보기 🏆' : '다음 문제 ▶';
+  fb.classList.remove('pop'); void fb.offsetWidth; fb.classList.add('pop');
+  setTimeout(() => fb.scrollIntoView({behavior: 'smooth', block: 'nearest'}), 60);
+}
+function next() { G.i++; if (G.i >= 10) end(); else { ask(); scrollTo({top: 0, behavior: 'smooth'}); } }
+function tierOf(s) { let t = TIERS[0]; for (const x of TIERS) if (s >= x.min) t = x; return t; }
+function end() {
+  const s = G.score, t = tierOf(s), better = s > save.best;
+  save.plays++; if (better) save.best = s; store();
+  $('barI').style.width = '100%';
+  $('eEmoji').textContent = t.ic; $('eTitle').textContent = `${t.name} 등급!`;
+  $('eScore').innerHTML = `${s}<small> / 10</small>`;
+  $('eMsg').textContent = t.msg + (better && save.plays > 1 ? ' 🎊 최고 기록!' : '');
+  $('ladder').innerHTML = TIERS.map(x => `<div class="${x === t ? 'on' : ''}"><b>${x.ic}</b>${x.name}<br>${x.min === 10 ? '10개' : x.min + '개~'}</div>`).join('');
+  $('review').innerHTML = '<h3 class="jua" style="margin:6px 0 2px;font-weight:400">📝 오늘 푼 문제 다시 보기</h3>' + G.log.map((l, i) =>
+    `<div class="${l.ok ? 'o' : 'x'}"><span class="mk">${l.ok ? '⭕' : '❌'}</span>${i + 1}. ${l.q} → <b>${l.a}</b>${l.ok ? '' : ` <span style="color:#999">(내 답: ${l.mine})</span>`}</div>`).join('');
+  $('copied').textContent = '';
+  show('end');
+  if (s >= 8) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone([f], .18), i * 110)); else tone([523, 659], .15);
+}
+function copyResult() {
+  const s = G.score, t = tierOf(s);
+  const txt = `🧠 넌센스퀴즈 10문항 결과\n${t.ic} ${t.name} 등급 (${s}/10)\n\n당신도 도전해 보세요 👉 https://game.ohora.ai.kr/play.html?g=nonsense-quiz`;
+  const done = () => { $('copied').textContent = '✅ 복사했어요! 카톡이나 댓글에 붙여 넣어 자랑해 보세요.'; };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => fallback(txt, done));
+  else fallback(txt, done);
+}
+function fallback(txt, done) {
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { $('copied').textContent = txt; } ta.remove();
+}
+
+let AC = null;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function tone(fs, d) {
+  if (!AC) return;
+  fs.forEach((f, i) => { const t = AC.currentTime + i * d, o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d * 1.4);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d * 1.5); });
+}
+
+$('go').onclick = start;
+$('bHint').onclick = () => { if (!G || G.cur.done) return; G.cur.hint = true; $('hint').textContent = '💡 ' + G.cur.it.h; $('hint').classList.remove('hidden'); $('bHint').disabled = true; };
+$('bNext').onclick = next;
+$('bAgain').onclick = start;
+$('bCopy').onclick = copyResult;
+addEventListener('keydown', e => {
+  if (!G || $('play').classList.contains('hidden')) return;
+  if (!G.cur.done && ['1', '2', '3', '4'].includes(e.key)) pick(+e.key - 1);
+  else if (G.cur.done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); }
+});
+renderStart();
+window.__nq = {BANK, get G() { return G; }, pick, next};
+</script>
+</body>
+</html>
