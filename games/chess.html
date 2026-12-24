@@ -74,6 +74,21 @@ h1{margin:6px 0 4px;font-size:clamp(26px,5vw,38px);letter-spacing:-.5px}
 .opts{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
 .opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
 /* modal */
+.modal .box.guide{max-width:780px;max-height:92vh;overflow:auto;text-align:left}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:10px 0}
+.gcard{background:#24332a;border-radius:14px;padding:12px}
+.gcard h3{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:8px}
+.gcard h3 span{font-size:30px;line-height:1}
+.gcard p{margin:6px 0 0!important;font-size:14px;line-height:1.55!important;color:var(--muted)}
+.mb{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);width:100%;max-width:196px;aspect-ratio:1;border-radius:6px;overflow:hidden;margin:4px auto}
+.mb i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;line-height:1;position:relative;min-height:0}
+.mb i.l{background:var(--light)}.mb i.d{background:var(--dark)}
+.mb i.mv:after{content:"";width:9px;height:9px;border-radius:50%;background:rgba(40,120,60,.75)}
+.mb i.cap{box-shadow:inset 0 0 0 3px #d9433a}
+.mb i b{color:#111;font-weight:400}
+.grules{background:#24332a;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.7;color:var(--muted)}
+.grules b{color:var(--ink)}
+
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
 .modal .box{background:#2f4036;border-radius:18px;padding:22px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .modal h2{margin:4px 0 8px;font-size:26px}
@@ -104,6 +119,7 @@ textarea{width:100%;min-height:90px;background:#1c2620;color:var(--ink);border:1
     </div>
   </div>
   <button class="primary" id="goBtn">대국 시작 ▶</button>
+  <button id="guideBtn0" style="margin-left:8px">📖 말 움직이는 법</button>
   <div class="tips">
     <b>조작</b> 말을 눌러서 고른 뒤 갈 칸을 누르거나, 말을 끌어다 놓아요.<br>
     <b>힌트</b> 컴퓨터가 추천하는 수를 화살표로 보여 줘요. <b>무르기</b>는 내 수와 컴퓨터 수를 한 번에 되돌려요.<br>
@@ -125,7 +141,7 @@ textarea{width:100%;min-height:90px;background:#1c2620;color:var(--ink);border:1
     <div class="card"><div id="moves"></div></div>
     <div class="btns">
       <button id="hintBtn">💡 힌트</button><button id="undoBtn">↩ 무르기</button><button id="flipBtn">🔄 뒤집기</button>
-      <button id="resignBtn">🏳 기권</button><button id="pgnBtn">📋 기보</button><button id="newBtn">🏠 처음</button>
+      <button id="resignBtn">🏳 기권</button><button id="pgnBtn">📋 기보</button><button id="newBtn">🏠 처음</button><button id="guideBtn">📖 말 움직임</button>
     </div>
     <div class="card opts">
       <label><input type="checkbox" id="optDots2" checked> 갈 수 있는 칸 표시</label>
@@ -759,7 +775,7 @@ function showResult(){
      `<button onclick="closeModal()">판 살펴보기</button><button onclick="closeModal();goHome()">처음으로</button></div>`;
   openModal(h);
 }
-function openModal(h){ document.getElementById('modalBox').innerHTML=h; document.getElementById('modal').classList.remove('hidden'); }
+function openModal(h){ document.getElementById('modalBox').classList.remove('guide'); document.getElementById('modalBox').innerHTML=h; document.getElementById('modal').classList.remove('hidden'); }
 function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
 function goHome(){ pendingJob=null; G=null; document.getElementById('game').classList.add('hidden'); document.getElementById('start').classList.remove('hidden'); renderGrades(); }
 
@@ -935,6 +951,47 @@ function sound(k){
 }
 window.addEventListener('resize',()=>render());
 renderGrades();
+
+/* ---------- 말 움직이는 법 안내 ---------- */
+function miniBoard(piece, at, moves, caps, extra){
+  const key=(r,c)=>r+','+c, mv=new Set(moves.map(m=>key(...m))), cp=new Set((caps||[]).map(m=>key(...m)));
+  let h='<div class="mb">';
+  for(let r=0;r<7;r++)for(let c=0;c<7;c++){
+    const k=key(r,c); let cls=(r+c)%2?'d':'l', t='';
+    if(r===at[0]&&c===at[1]) t='<b>'+piece+'</b>';
+    else if(cp.has(k)){ cls+=' cap'; t='<b>♟</b>'; }
+    else if(extra&&extra[k]) t='<b>'+extra[k]+'</b>';
+    else if(mv.has(k)) cls+=' mv';
+    h+=`<i class="${cls}">${t}</i>`;
+  }
+  return h+'</div>';
+}
+function lines(at,dirs){ const out=[]; for(const [dr,dc] of dirs){ let r=at[0]+dr,c=at[1]+dc; while(r>=0&&r<7&&c>=0&&c<7){ out.push([r,c]); r+=dr; c+=dc; } } return out; }
+const ORTHO=[[1,0],[-1,0],[0,1],[0,-1]], DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]];
+function showGuide(){
+  const C=[3,3];
+  const cards=[
+    ['♔','킹 (왕)', miniBoard('♔',C,[...ORTHO,...DIAG].map(([a,b])=>[3+a,3+b])), '가로·세로·대각선 <b>어느 쪽이든 한 칸</b>씩 움직여요. 가장 중요한 말이라 잡히면(체크메이트) 져요. 상대 말이 노리는 칸으로는 갈 수 없어요.'],
+    ['♕','퀸 (여왕)', miniBoard('♕',C,lines(C,[...ORTHO,...DIAG])), '가로·세로·대각선으로 <b>막히지 않으면 몇 칸이든</b> 가요. 가장 힘센 말이에요. (점수 9점)'],
+    ['♖','룩 (성)', miniBoard('♖',C,lines(C,ORTHO)), '<b>가로·세로</b>로 막히지 않으면 몇 칸이든 가요. 장기의 차(車)와 같아요. (점수 5점)'],
+    ['♗','비숍 (주교)', miniBoard('♗',C,lines(C,DIAG)), '<b>대각선</b>으로 막히지 않으면 몇 칸이든 가요. 처음 놓인 칸 색깔(흰 칸·검은 칸)에서 평생 벗어나지 못해요. (점수 3점)'],
+    ['♘','나이트 (기사)', miniBoard('♘',C,[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].map(([a,b])=>[3+a,3+b])), '<b>L자 모양</b>(한쪽으로 두 칸 + 옆으로 한 칸)으로 움직여요. 장기의 마(馬)와 비슷하지만, <b>다른 말을 뛰어넘을 수 있는 유일한 말</b>이에요. (점수 3점)'],
+    ['♙','폰 (병사)', miniBoard('♙',[5,3],[[4,3],[3,3]],[[4,2],[4,4]]), '<b>앞으로 한 칸</b>만 가요. 맨 처음 움직일 때만 <b>두 칸</b>도 갈 수 있어요. 상대 말을 잡을 때는 <b>대각선 앞 한 칸</b>(빨간 테두리)으로 잡아요. 뒤로는 못 가요. (점수 1점)'],
+  ];
+  let h='<h2>📖 말 움직이는 법</h2><p style="margin:0 0 4px">초록 점은 갈 수 있는 칸, 빨간 테두리는 잡을 수 있는 칸이에요.</p><div class="gcards">';
+  for(const [ic,nm,b,txt] of cards) h+=`<div class="gcard"><h3><span>${ic}</span>${nm}</h3>${b}<p>${txt}</p></div>`;
+  h+=`</div><div class="grules">
+  <b>♚ 체크와 체크메이트</b> 상대 킹을 노리는 것이 <b>체크</b>예요. 체크를 받으면 반드시 피해야 해요. 어디로도 피할 수 없으면 <b>체크메이트</b>, 그 판은 끝나요.<br>
+  <b>🏰 캐슬링</b> 킹과 룩이 한 번도 움직이지 않았고 사이가 비어 있으면, 킹을 룩 쪽으로 두 칸 옮기고 룩을 킹 너머로 넘겨 한 번에 성을 쌓아요. 킹이 체크 중이거나 지나가는 칸이 공격받으면 못 해요.<br>
+  <b>👑 프로모션</b> 폰이 맨 끝 줄에 닿으면 퀸·룩·비숍·나이트 가운데 하나로 바뀌어요. 보통 퀸을 골라요.<br>
+  <b>👻 앙파상</b> 상대 폰이 처음에 두 칸 나와서 내 폰 바로 옆에 섰을 때, 바로 다음 수에 한 칸만 나온 것처럼 대각선으로 잡을 수 있어요.<br>
+  <b>🤝 무승부</b> 둘 차례인데 체크도 아니면서 둘 곳이 없으면 <b>스테일메이트</b>로 비겨요. 같은 모양이 세 번 나오거나, 50수 동안 잡거나 폰을 움직이지 않아도 비겨요.<br>
+  <b>💡 처음 배울 때</b> 처음 화면의 '갈 수 있는 칸 표시'를 켜 두면, 말을 누를 때 갈 수 있는 칸이 점으로 보여요. 새싹 컴퓨터와 두면서 익혀 보세요.
+  </div><div class="row" style="justify-content:center"><button class="primary" onclick="closeModal()">알겠어요</button></div>`;
+  openModal(h); document.getElementById('modalBox').classList.add('guide');
+}
+document.getElementById('guideBtn').onclick=showGuide;
+document.getElementById('guideBtn0').onclick=showGuide;
 </script>
 </body>
 </html>
