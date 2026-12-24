@@ -3,11 +3,11 @@
    q 문제, a 정답, w 오답 3개, h 힌트, e 풀이, by 보내 준 분(있을 때만) */
 window.NONSENSE = {
   CATS: {
-    animal: {name: '동물 넌센스', e: '🐾', bg: 'linear-gradient(165deg,#e3f7d9,#c9ecb8 55%,#fff6d8)', deco: ['🐮', '🐔', '🦆', '🐶', '🐭', '🐼', '🐾', '🐳'], acc: '#3fa34d', accd: '#2b7a36'},
-    food: {name: '음식 넌센스', e: '🍎', bg: 'linear-gradient(165deg,#ffe9d6,#ffd4b8 55%,#fff3c4)', deco: ['🍎', '🍌', '🍓', '🍕', '🍙', '🥜', '🍗', '🍡'], acc: '#f2742b', accd: '#c2551a'},
-    people: {name: '사람 넌센스', e: '👑', bg: 'linear-gradient(165deg,#ece4ff,#dacbff 55%,#ffe9f4)', deco: ['👑', '👴', '👵', '👮', '🧑‍🏫', '🦷', '🏰', '💰'], acc: '#7b5cff', accd: '#5536d6'},
-    word: {name: '말장난 넌센스', e: '💬', bg: 'linear-gradient(165deg,#dff3ff,#c2e4ff 55%,#eafbf3)', deco: ['💬', '🔢', '🌊', '⛄', '🗺️', '📚', '⚽', '⛳'], acc: '#2a8bd8', accd: '#1c68a6'},
-    gae: {name: '"개" 시리즈', e: '🌈', bg: 'linear-gradient(165deg,#ffe3ec,#fff1c9 40%,#dcf7e6 70%,#e0ecff)', deco: ['🌈', '🪽', '🐚', '⚡', '🌫️', '🛏️', '✏️', '⛰️'], acc: '#ff5d8f', accd: '#c93a69'},
+    animal: {name: '동물 넌센스', e: '🐾', bg: '#eef9e8', deco: ['🐮', '🐔', '🦆', '🐶', '🐭', '🐼', '🐾', '🐳'], acc: '#3fa34d', accd: '#2b7a36'},
+    food: {name: '음식 넌센스', e: '🍎', bg: '#fff1e4', deco: ['🍎', '🍌', '🍓', '🍕', '🍙', '🥜', '🍗', '🍡'], acc: '#f2742b', accd: '#c2551a'},
+    people: {name: '사람 넌센스', e: '👑', bg: '#f3eeff', deco: ['👑', '👴', '👵', '👮', '🧑‍🏫', '🦷', '🏰', '💰'], acc: '#7b5cff', accd: '#5536d6'},
+    word: {name: '말장난 넌센스', e: '💬', bg: '#eaf6ff', deco: ['💬', '🔢', '🌊', '⛄', '🗺️', '📚', '⚽', '⛳'], acc: '#2a8bd8', accd: '#1c68a6'},
+    gae: {name: '"개" 시리즈', e: '🌈', bg: '#fff0f4', deco: ['🌈', '🪽', '🐚', '⚡', '🌫️', '🛏️', '✏️', '⛰️'], acc: '#ff5d8f', accd: '#c93a69'},
   },
   BANK: {
     animal: [
