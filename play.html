@@ -47,7 +47,9 @@ iframe{position:fixed;left:0;right:0;top:46px;bottom:0;width:100%;height:calc(10
   document.getElementById('title').textContent = it.emoji + ' ' + it.title;
   document.getElementById('info').href = 'info/' + it.id + '.html';
   const f = document.createElement('iframe');
-  f.src = it.file;
+  // g 말고 다른 주소 값(예: c=animal)은 작품에 그대로 넘겨 줌
+  const extra = new URLSearchParams(location.search); extra.delete('g');
+  f.src = it.file + (extra.toString() ? '?' + extra.toString() : '');
   f.title = it.title;
   f.allow = 'fullscreen; autoplay; gamepad';
   f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} });

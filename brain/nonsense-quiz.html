@@ -275,6 +275,7 @@ addEventListener('keydown', e => {
   else if (G.cur.done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); }
 });
 renderStart();
+{ const c = new URLSearchParams(location.search).get('c'); if (c === 'mix') start(null); else if (c && BANK[c]) start(c); }
 window.__nq = {BANK, ALL, get G() { return G; }, pick, next, start};
 </script>
 </body>
