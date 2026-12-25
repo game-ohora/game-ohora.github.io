@@ -28,6 +28,9 @@ HEAD = '''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{up}assets/site.css">
+<!-- Google Analytics (방문 통계) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TXVCBYMSYG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-TXVCBYMSYG');</script>
 </head>
 <body>
 <header class="topnav">
