@@ -86,6 +86,34 @@ canvas{display:block;touch-action:none}
 #award label{display:block;font-size:18px;margin:12px 0 6px;text-align:left}
 #award input{width:100%;height:52px;border-radius:14px;border:3px solid #d9c88f;font:inherit;font-size:21px;padding:0 14px;background:#fff;color:inherit}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+.mine{border-radius:20px;padding:14px 16px 16px;background:#e3f0ff;margin-top:14px}
+.mine h2{margin:0;font-size:22px;font-weight:400}.mine p{margin:3px 0 11px;font-size:16px;line-height:1.4;color:#3f4f63}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button{min-height:56px;border-radius:14px;background:#fffdf3;font-size:18px;line-height:1.2;padding:6px}.two button.main{background:#2f6fd6;color:#fff}
+.item{background:#fffdf3;border-radius:14px;padding:10px 12px;margin-top:8px}
+.item b{font-weight:400;font-size:19px;overflow-wrap:anywhere}.item span{display:block;font-size:15px;color:#5d5136;margin-bottom:7px}
+.item div{display:flex;gap:6px}.item button{flex:1;min-height:46px;border-radius:12px;background:#dbe9fb;font-size:16px;padding:0 4px;white-space:nowrap}.item button.del{background:#ece6d3}
+#mSay,.sheet p,.mine p,#wU{word-break:keep-all}
+/* 만들기 화면 */
+#make{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);background:#e3f0ff}
+#mBar{display:flex;gap:8px;padding:8px 10px 4px}#mBar button{min-height:46px;border-radius:14px;background:#fffdf3;font-size:17px;padding:0 13px;white-space:nowrap}
+#mName{flex:1;min-width:0;height:46px;border-radius:14px;border:3px solid #a9c6ec;font:inherit;font-size:18px;padding:0 12px;background:#fff;color:inherit}
+#mSay{margin:2px 10px;border-radius:12px;background:#fffdf3;min-height:36px;padding:6px 12px;font-size:16px;line-height:1.35;text-align:center}#mSay.ok{background:#d2efc4}#mSay.no{background:#ffe3bd}
+#mBoard{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+#mPanel{padding:4px 10px max(10px,env(safe-area-inset-bottom));overflow:auto;display:grid;gap:7px}
+.tools{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.tools button{border-radius:12px;background:#fffdf3;font-size:22px;padding:5px 0;line-height:1.1;min-width:0}.tools small{display:block;font-size:12.5px;margin-top:2px;white-space:nowrap}
+.tools button[aria-pressed=true]{background:#2f6fd6;color:#fff}
+.row{display:flex;gap:6px}.row button{flex:1;min-height:46px;border-radius:12px;background:#fffdf3;font-size:16px;padding:0 4px;white-space:nowrap}.row .go{background:#3f7d3a;color:#fff;font-size:18px}.row .send{background:#2f6fd6;color:#fff;font-size:18px}
+.row button:disabled{opacity:.45;cursor:default}
+@media(min-width:800px),(orientation:landscape) and (max-height:520px){
+ #make{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) min(340px,46vw)}
+ #mBoard{grid-column:1;grid-row:1/4}#mBar,#mSay,#mPanel{grid-column:2}#mPanel{align-content:start}
+ .tools{grid-template-columns:repeat(4,1fr)}.row{flex-wrap:wrap}.row button{min-width:30%}}
+.sheet{display:flex;align-items:center;justify-content:center;background:#2b3a1ccc;padding:14px;z-index:7}
+.sheet p{font-size:18px;line-height:1.45;margin:8px 0}
+.sheet input,.sheet textarea{width:100%;border-radius:14px;border:3px solid #a9c6ec;font:inherit;font-size:19px;padding:10px 14px;background:#fff;color:inherit}
+.sheet textarea{font-size:14px;height:92px;font-family:system-ui,sans-serif;resize:none;margin-top:8px}.sheet label{display:block;text-align:left;font-size:17px;margin:8px 0 5px}
 .fxbtn{width:100%;min-height:52px;margin-top:10px;border-radius:16px;background:#fffdf3;font-size:18px}
 .level{font-size:27px;color:#b3420d;margin-top:2px}.up{background:#ffe9a3;border-radius:14px;padding:9px;font-size:20px;margin-bottom:10px;line-height:1.35}
 .card{max-height:100%;overflow:auto}
@@ -100,6 +128,9 @@ canvas{display:block;touch-action:none}
   <div class="mode" role="group" aria-label="놀이 방식"><button data-m="0">⏱ 도전하기<small>시간을 재요</small></button><button data-m="1">🌿 느긋하게<small>시간을 안 재요</small></button></div>
   <div class="chaps" id="chaps"></div>
   <button class="endless" id="endless"></button>
+  <section class="mine"><h2>🛠 내가 만든 미로</h2><p>미로를 직접 만들어 가족에게 보내 보세요.</p>
+    <div class="two"><button class="main" id="bNew">새 미로 만들기</button><button id="bOpen">받은 미로 열기</button></div><div id="mList"></div></section>
+  <a id="toSite" href="https://game.ohora.ai.kr/" hidden style="display:block;text-align:center;margin-top:14px;font-size:18px;color:#2f5d2b">🏠 오호라 놀이터에서 다른 게임 하기</a>
   <button class="fxbtn" id="bFx"></button>
 </div></div>
 <div id="play" class="screen" hidden>
@@ -115,7 +146,20 @@ canvas{display:block;touch-action:none}
   <div id="board"><canvas id="cv" aria-label="꽃밭 미로. 방향키로 움직여요."></canvas></div>
   <div id="pad"><button data-d="0" aria-label="위로">▲</button><button data-d="3" aria-label="왼쪽으로">◀</button><button data-d="2" aria-label="아래로">▼</button><button data-d="1" aria-label="오른쪽으로">▶</button></div>
 </div>
+<div id="make" class="screen" hidden>
+  <div id="mBar"><button id="kHome">☰ 목록</button><input id="mName" maxlength="12" autocomplete="off" aria-label="미로 이름"></div>
+  <div id="mSay" role="status" aria-live="polite"></div>
+  <div id="mBoard"><canvas id="mv" aria-label="미로 만드는 판"></canvas></div>
+  <div id="mPanel">
+    <div class="tools" id="tools"></div>
+    <div class="row"><button id="kSize"></button><button id="kTheme"></button><button id="kAuto">🎲 자동</button></div>
+    <div class="row"><button id="kUndo">↩ 되돌리기</button><button id="kClear">🧹 모두 막기</button></div>
+    <div class="row"><button class="go" id="kPlay">▶ 해 보기</button><button class="send" id="kSend">💌 보내기</button></div>
+  </div></div>
 <div id="edge"></div>
+<div id="send" class="screen sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sT"><div class="card"><h2 id="sT">미로 보내기</h2><p id="sP"></p><label for="sWho">만든 사람 이름</label><input id="sWho" maxlength="10" autocomplete="off" placeholder="예: 할아버지"><button class="main" id="sGo">링크 보내기</button><textarea id="sUrl" readonly hidden aria-label="미로 링크"></textarea><button id="sX">닫기</button></div></div>
+<div id="open" class="screen sheet" hidden role="dialog" aria-modal="true" aria-labelledby="oT"><div class="card"><h2 id="oT">받은 미로 열기</h2><p>받은 링크를 여기에 붙여 넣어 주세요.</p><input id="oIn" autocomplete="off" aria-label="받은 링크"><p id="oE" role="alert"></p><button class="main" id="oGo">열기</button><button id="oX">닫기</button></div></div>
+<div id="gift" class="screen sheet" hidden role="dialog" aria-modal="true" aria-labelledby="gT"><div class="card"><div style="font-size:60px">🎁</div><h2 id="gT">미로가 도착했어요!</h2><p id="gP"></p><button class="main" id="gGo">도전하기</button><button id="gX">나중에 하기</button></div></div>
 <div id="medal" class="screen" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div class="card"><div class="m" id="mI"></div><h2 id="mT"></h2><p id="mP"></p><button class="main" id="mOk"></button></div></div>
 <div id="award" class="screen" hidden role="dialog" aria-modal="true" aria-label="마스터 상장"><div class="card"><img id="aImg" alt="꽃밭 미로 마스터 상장"><label for="aName">상장에 넣을 이름</label><input id="aName" maxlength="10" autocomplete="off" placeholder="이름을 적어 주세요"><button class="main" id="aSave">상장을 사진으로 저장</button><button id="aOk">닫기</button></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -217,16 +261,17 @@ const cv=$('cv'),cx=cv.getContext('2d');let S=40,P=20,base=null,shade=null,dpr=1
 function begin(lv){
   cur=lv;let c,i,n,cnt,seed;
   if(lv.endless){const k=lv.no;c=lv.c??(Math.random()*4|0);n=Math.min(13,8+(k/2|0));cnt=c===2?Math.min(3,1+(k/3|0)):n>=10?2:1;seed=lv.seed??(Math.random()*1e9|0);cur={...lv,c,seed}}
+  else if(lv.custom){c=lv.m.theme;n=lv.m.n;cur={...lv,c}}
   else{c=lv.c;i=lv.i;n=CH[c].s[i];cnt=(CH[c].keys||CH[c].gates||[0,0,0,0])[i];seed=1200+c*100+i*7}
-  M=build(n,CH[c].kind,cnt,seed);
+  M=lv.custom?toMaze(lv.m):build(n,CH[c].kind,cnt,seed);
   B={c:M.start,to:null,t:0,run:null,face:1,bump:0,bd:0};
   held=null;hintPath=[];hintUsed=false;got={honey:new Set(),keys:new Set()};trail=new Set([M.start]);sparks=[];playing=true;clock=0;ticking=false;hot=false;late=false;lastTick=0;goalT=goalOf(M);
-  $('home').hidden=true;$('win').hidden=true;$('play').hidden=false;
+  for(const x of ['home','win','make','gift','open','send'])$(x).hidden=true;$('play').hidden=false;
   document.body.classList.toggle('night',CH[c].kind==='night');$('play').style.background=CH[c].bg;
-  $('lvName').textContent=lv.endless?`끝없는 미로 ${lv.no+1}번째`:`${CH[c].t} ${i+1}`;
+  $('lvName').textContent=lv.custom?lv.m.title||'내 미로':lv.endless?`끝없는 미로 ${lv.no+1}번째`:`${CH[c].t} ${i+1}`;
   $('clock').hidden=!!save.easy;$('ckGoal').textContent='목표 '+mmss(goalT);paintClock();mus.start(c);
   info();fit();
-  say(({plain:'벌집까지 가 보세요. 꿀방울도 세 개 있어요!',night:'달밤이에요. 벌집이 있는 곳은 은은하게 빛나요.',key:`꽃 열쇠 ${cnt}개를 찾으면 벌집이 열려요.`,gate:'꽃문에 들어가면 같은 색 꽃문으로 나와요.'})[M.kind]);
+  say(lv.custom?(lv.m.who?`만든 사람: ${lv.m.who}`:'벌집까지 가 보세요!'):({plain:'벌집까지 가 보세요. 꿀방울도 세 개 있어요!',night:'달밤이에요. 벌집이 있는 곳은 은은하게 빛나요.',key:`꽃 열쇠 ${cnt}개를 찾으면 벌집이 열려요.`,gate:'꽃문에 들어가면 같은 색 꽃문으로 나와요.'})[M.kind]);
 }
 function tour(M){let c=M.start,n=0;const left=[...M.keys,...M.honey];while(left.length){const D=dist(M,c);left.sort((a,b)=>D[a]-D[b]);n+=D[left[0]];c=left.shift()}return n+dist(M,c)[M.exit]}
 function goalOf(M){return Math.ceil((14+tour(M)*.42)*(M.kind==='night'?1.35:1)/5)*5}
@@ -234,7 +279,7 @@ function paintClock(){const k=$('clock'),l=goalT-clock;$('ckNow').textContent='�
 function runClock(dt){if(!playing||!ticking||save.easy||document.hidden)return;clock+=dt/1000;const l=goalT-clock;hot=l>0&&l<=10;
   if(hot&&Math.ceil(l)!==lastTick){lastTick=Math.ceil(l);sfx.tick()}
   if(l<=0&&!late){late=true;sfx.late();say('해가 졌어요. 그래도 끝까지 가 볼까요?')}paintClock()}
-function info(){$('lvInfo').textContent=`🍯 ${got.honey.size}/3`+(M.keys.length?`  🔑 ${got.keys.size}/${M.keys.length}`:'')}
+function info(){$('lvInfo').textContent=(M.honey.length?`🍯 ${got.honey.size}/${M.honey.length}`:'')+(M.keys.length?`  🔑 ${got.keys.size}/${M.keys.length}`:'')}
 let sayT;function say(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>t.classList.remove('on'),3600)}
 function want(){if(!held)return null;return held.ptr?aim(held.ptr):held.d}
 function aim(p){const bx=(B.c%M.n+.5)*S+P,by=((B.c/M.n|0)+.5)*S+P,x=p.x-bx,y=p.y-by;if(Math.max(Math.abs(x),Math.abs(y))<S*.5)return null;
@@ -262,19 +307,20 @@ function goal(){const D=dist(M,B.c);const k=M.keys.filter(x=>!got.keys.has(x)).s
 function hint(){if(!playing||B.to!==null)return;const r=route(M,B.c,goal());if(!r)return;hintUsed=true;let c=B.c;hintPath=[];for(const d of r.slice(0,7)){const e=M.nb(c,d);hintPath.push(e);c=land(M,e);if(c!==e)hintPath.push(c)}sfx.hint();if(save.easy)say('반짝이는 길을 따라가 보세요.');else{clock+=5;ticking=true;paintClock();say('반짝이는 길을 따라가세요. 시간 5초를 썼어요.')}}
 function finish(){
   playing=false;held=null;hot=false;mus.stop();sfx.win();$('edge').classList.remove('on');
-  const h=got.honey.size===3,q=clock/goalT,inT=!save.easy&&q<=1,s=1+(h?1:0)+(inT?1:0),before=rankOf(total());let rec='';
+  const h=got.honey.size===M.honey.length,q=clock/goalT,inT=!save.easy&&q<=1,s=1+(h?1:0)+(inT?1:0),before=rankOf(total());let rec='';
   if(cur.endless){if(cur.no+1>save.endless)save.endless=cur.no+1}
+  else if(cur.custom)rec=customWin();
   else{const k=cur.c+'-'+cur.i;save.star[k]=Math.max(save.star[k]||0,s);
     if(!save.easy){const b=save.best[k];if(b===undefined||clock<b){save.best[k]=Math.round(clock*10)/10;rec=b===undefined?'':' 🎉 새 기록!'}else rec=` (최고 ${mmss(b)})`}}
   store();for(let i=0;i<4;i++)burst(M.exit,['#f2a900','#e8488b','#5aa64a','#3d7be0'][i]);
   $('wV').textContent=save.easy?'🌿 느긋한 산책 완료':q<=.5?'⚡ 번개처럼 빨라요':q<=.75?'💨 아주 날쌔요':q<=1?'👍 제시간에 왔어요':'🐢 끝까지 해냈어요';
   $('wS').textContent='★'.repeat(s)+'☆'.repeat(3-s);$('wS').setAttribute('aria-label',`별 ${s}개`);
-  $('wL').innerHTML=`<li>★ 벌집에 도착</li><li>${h?'★':'☆'} 꿀방울 세 개 모으기 (${got.honey.size}/3)</li><li>${save.easy?'☆ 시간 안에 오기 (도전하기에서)':`${inT?'★':'☆'} ${mmss(goalT)} 안에 오기: ${mmss(clock)}${rec}`}</li>`;
-  const n=total(),r=rankOf(n),nx=RANK[r+1];$('wU').hidden=!!cur.endless;
-  if(r>before){setTimeout(()=>{if(!playing&&!$('play').hidden)medal(r)},calm?300:1500);$('wU').innerHTML=`🎊 등급이 올랐어요!<br>${RANK[r][1]} ${RANK[r][2]}`}else $('wU').textContent=`${RANK[r][1]} ${RANK[r][2]}`+(nx?`: 별 ${nx[0]-n}개 더 모으면 ${nx[2]}`:': 가장 높은 등급이에요!');
-  const last=!cur.endless&&cur.c===3&&cur.i===3;$('wNext').textContent=last?'끝없는 미로 가기':'다음 미로';
+  $('wL').innerHTML=`<li>★ 벌집에 도착</li>${M.honey.length?`<li>${h?'★':'☆'} 꿀방울 모으기 (${got.honey.size}/${M.honey.length})</li>`:'<li>★ 꿀방울이 없는 미로</li>'}<li>${save.easy?'☆ 시간 안에 오기 (도전하기에서)':`${inT?'★':'☆'} ${mmss(goalT)} 안에 오기: ${mmss(clock)}${rec}`}</li>`;
+  const n=total(),r=rankOf(n),nx=RANK[r+1];$('wU').hidden=!!cur.endless||!!(cur.custom&&!duel);if(cur.custom){$('wU').textContent=duel}else
+  if(r>before&&!cur.custom){setTimeout(()=>{if(!playing&&!$('play').hidden)medal(r)},calm?300:1500);$('wU').innerHTML=`🎊 등급이 올랐어요!<br>${RANK[r][1]} ${RANK[r][2]}`}else $('wU').textContent=`${RANK[r][1]} ${RANK[r][2]}`+(nx?`: 별 ${nx[0]-n}개 더 모으면 ${nx[2]}`:': 가장 높은 등급이에요!');
+  const last=!cur.endless&&cur.c===3&&cur.i===3;$('wNext').textContent=cur.custom?(cur.own?'💌 이 미로 보내기':'나도 미로 만들기'):last?'끝없는 미로 가기':'다음 미로';
   setTimeout(()=>{if(!playing&&!$('play').hidden){$('win').hidden=false;$('wNext').focus()}},calm?200:900)}
-function next(){if(cur.endless)begin({endless:1,no:cur.no+1});else if(cur.i<3)begin({c:cur.c,i:cur.i+1});else if(cur.c<3)begin({c:cur.c+1,i:0});else begin({endless:1,no:0})}
+function next(){if(cur.custom){const id=cur.own;if(id){home();sheet(id)}else edit()}else if(cur.endless)begin({endless:1,no:cur.no+1});else if(cur.i<3)begin({c:cur.c,i:cur.i+1});else if(cur.c<3)begin({c:cur.c+1,i:0});else begin({endless:1,no:0})}
 function burst(c,col){if(calm)return;for(let i=0;i<9;i++){const a=i/9*6.283;sparks.push({x:c%M.n+.5,y:(c/M.n|0)+.5,vx:Math.cos(a)*1.5,vy:Math.sin(a)*1.5,l:1,col})}}
 
 /* ── 그리기 ── */
@@ -362,9 +408,121 @@ $('aName').oninput=e=>{save.who=e.target.value;store();paintCert()};
 $('aOk').onclick=()=>$('award').hidden=true;
 $('aSave').onclick=()=>{if(!(save.who||'').trim()){$('aName').focus();$('aName').placeholder='이름을 먼저 적어 주세요';return}cert.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='꽃밭미로_마스터상장.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
 
+/* ── 내가 만든 미로 ── */
+const SITE='https://game.ohora.ai.kr/games/flower-maze.html#m=';
+save.mine=Array.isArray(save.mine)?save.mine:[];save.recv=Array.isArray(save.recv)?save.recv:[];
+const cut=(s,n)=>Array.from(String(s||'').replace(/[\u0000-\u001f]/g,' ')).slice(0,n).join('').trim();
+const copy=o=>JSON.parse(JSON.stringify(o));
+const near=(n,c,d)=>{const x=c%n+DX[d],y=(c/n|0)+DY[d];return x<0||y<0||x>=n||y>=n?-1:y*n+x};
+const blank=(n,theme)=>({n,theme,open:Array.from({length:n*n},()=>[0,0,0,0]),start:(n-1)*n,exit:n-1,honey:[],keys:[],gates:[],title:'',who:'',rec:0});
+function toMaze(m){const g={},gc={};m.gates.forEach((p,i)=>{if(p.length===2){g[p[0]]=p[1];g[p[1]]=p[0];gc[p[0]]=gc[p[1]]=i}});
+  return{n:m.n,kind:m.theme===1?'night':'plain',open:m.open,start:m.start,exit:m.exit,honey:m.honey,keys:m.keys,gates:g,gcol:gc,nb:(c,d)=>near(m.n,c,d)}}
+function check(m){          // 정말 통과할 수 있는 미로인지
+  if(m.gates.some(p=>p.length<2))return{ok:0,s:'🌸 꽃문은 두 개가 짝이에요. 하나 더 놓아 주세요.'};
+  const Z=toMaze(m),D=dist(Z,m.start);
+  if(D[m.exit]<0)return{ok:0,s:m.gates.length&&dist({...Z,gates:{}},m.start)[m.exit]>=0?'🌸 꽃문이 길을 막았어요. 꽃문을 밟으면 짝꿍 꽃문으로 나가요.':'아직 벌집까지 길이 이어지지 않았어요.'};
+  if(m.keys.some(c=>D[c]<0))return{ok:0,s:'🔑 갈 수 없는 열쇠가 있어요.'};
+  if(m.honey.some(c=>D[c]<0))return{ok:0,s:'🍯 갈 수 없는 꿀방울이 있어요.'};
+  const need=[m.exit,...m.keys];
+  for(let c=0;c<m.n*m.n;c++)if(D[c]>=0){const E=dist(Z,c);if(need.some(x=>E[x]<0))return{ok:0,s:'🌸 들어가면 못 나오는 꽃문이 있어요.'}}
+  const w=solve(Z);if(!w.all)return{ok:0,s:'🍯 벌집을 지나야 닿는 꿀방울이 있어요. 자리를 옮겨 주세요.'};
+  return{ok:1,w,s:`✅ 통과할 수 있어요! 가장 짧은 길 ${w.first}걸음`}}
+function solve(Z){         // 놀이 규칙 그대로: 열쇠를 다 모으고 벌집에 닿으면 끝난다
+  const N=Z.n*Z.n,kn=Z.keys.length,hn=Z.honey.length,K=(1<<kn)-1,F=(1<<(kn+hn))-1,bit={};Z.keys.forEach((c,i)=>bit[c]=1<<i);Z.honey.forEach((c,i)=>bit[c]=1<<(kn+i));
+  const D=new Int32Array(N*(F+1)).fill(-1),q=[Z.start];D[Z.start]=0;const r={first:0,all:0};
+  for(const s of q){const c=s%N,m=s/N|0;if(c===Z.exit&&(m&K)===K){r.first=r.first||D[s];if(m===F){r.all=D[s];break}continue}
+    for(let d=0;d<4;d++)if(Z.open[c][d]){const e=land(Z,Z.nb(c,d)),z=(m|(bit[e]||0))*N+e;if(D[z]<0){D[z]=D[s]+1;q.push(z)}}}
+  return r}
+/* 미로를 짧은 글자로 바꾸고 되돌리기 */
+function pack(m){const b=[1,m.n|m.theme<<4,m.start,m.exit,m.honey.length|m.keys.length<<2|m.gates.length<<4,...m.honey,...m.keys,...m.gates.flat()],r=Math.min(65535,Math.round((m.rec||0)*10));b.push(r>>8,r&255);
+  let v=0,k=0;for(let c=0;c<m.n*m.n;c++)for(const d of [1,2]){v|=(m.open[c][d]?1:0)<<k;if(++k===8){b.push(v);v=k=0}}if(k)b.push(v);
+  for(const s of [cut(m.title,12),cut(m.who,10)]){const u=new TextEncoder().encode(s);b.push(u.length,...u)}
+  b.push(b.reduce((a,x)=>(a*31+x)%251,7));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unpack(s){try{const z=String(s).match(/(?:[?&#]m=)([\w-]+)/)||String(s).trim().match(/^([\w-]+)$/);if(!z||z[1].length>600)return null;
+  const b=[...atob(z[1].replace(/-/g,'+').replace(/_/g,'/'))].map(x=>x.charCodeAt(0));if(b.pop()!==b.reduce((a,x)=>(a*31+x)%251,7))return null;
+  let p=0;const g=()=>{if(p>=b.length)throw 0;return b[p++]};if(g()!==1)return null;const q=g(),n=q&15,theme=q>>4;if(![6,8,10,12].includes(n)||theme>3)return null;
+  const m=blank(n,theme);m.start=g();m.exit=g();const w=g(),hn=w&3,kn=w>>2&3,gn=w>>4;if(gn>2)return null;
+  for(let i=0;i<hn;i++)m.honey.push(g());for(let i=0;i<kn;i++)m.keys.push(g());for(let i=0;i<gn;i++)m.gates.push([g(),g()]);
+  const all=[m.start,m.exit,...m.honey,...m.keys,...m.gates.flat()];if(all.some(c=>c>=n*n)||new Set(all).size!==all.length)return null;
+  m.rec=(g()<<8|g())/10;let v=0,k=8;for(let c=0;c<n*n;c++)for(const d of [1,2]){if(k===8){v=g();k=0}if(v>>k++&1){const e=near(n,c,d);if(e<0)return null;m.open[c][d]=1;m.open[e][(d+2)%4]=1}}
+  const str=()=>{const l=g(),u=[];for(let i=0;i<l;i++)u.push(g());return new TextDecoder().decode(new Uint8Array(u))};m.title=cut(str(),12);m.who=cut(str(),10);return check(m).ok?m:null}catch(e){return null}}
+
+/* 만드는 화면 */
+let E=null,tool='path',past=[],eS=40,eP=12,stroke=null,dirty=false;
+const TOOLS=[['path','✏️','길 내기'],['wall','🧱','길 막기'],['start','🐝','출발'],['exit','🏠','벌집'],['honey','🍯','꿀방울'],['key','🔑','열쇠'],['gate','🌸','꽃문']];
+const TIP={path:'손가락으로 칸과 칸을 쭉 이어 길을 내세요.',wall:'이어진 칸을 문지르면 길이 막혀요.',start:'붕붕이가 출발할 칸을 누르세요.',exit:'벌집을 놓을 칸을 누르세요.',honey:'꿀방울을 놓으세요. 세 개까지, 다시 누르면 없어져요.',key:'열쇠를 놓으세요. 다 찾아야 벌집이 열려요.',gate:'같은 색 꽃문 두 개를 놓으세요. 두 쌍까지 돼요.'};
+function edit(id){const o=save.mine.find(x=>x.id===id);mus.stop();playing=false;M=null;hot=false;$('edge').classList.remove('on');document.body.classList.remove('night');
+  E=o?copy(o):{...blank(8,0),id:Date.now(),title:'내 미로 '+(save.mine.length+1)};past=[];dirty=!!o;tool='path';for(const x of ['home','play','win','gift'])$(x).hidden=true;$('make').hidden=false;$('mName').value=E.title;eFit();ePaint(o?'':TIP.path)}
+function keep(){if(!E||!dirty)return;E.title=cut($('mName').value,12)||'내 미로';const i=save.mine.findIndex(x=>x.id===E.id);if(i<0)save.mine.unshift(copy(E));else save.mine[i]=copy(E);store()}
+function mark(b){past.push(b);if(past.length>60)past.shift();dirty=true;E.rec=0;keep()}
+function eFit(){if($('make').hidden||!E)return;const r=$('mBoard').getBoundingClientRect(),m=Math.min(r.width-10,r.height-8),v=$('mv');if(m<60)return;const q=Math.min(2.5,devicePixelRatio||1);eP=Math.max(8,m*.022);eS=Math.min(80,(m-eP*2)/E.n);const w=eS*E.n+eP*2;v.style.width=v.style.height=w+'px';v.width=v.height=Math.round(w*q);eDraw()}
+function eDraw(){const v=$('mv'),g=v.getContext('2d'),n=E.n,S=eS,P=eP,T=CH[E.theme],w=S*n+P*2,X=c=>P+(c%n+.5)*S,Y=c=>P+((c/n|0)+.5)*S;g.setTransform(v.width/w,0,0,v.width/w,0,0);g.clearRect(0,0,w,w);
+  g.fillStyle=T.floor;g.beginPath();g.roundRect(0,0,w,w,P*1.2);g.fill();
+  for(let c=0;c<n*n;c++){const on=E.open[c].some(x=>x);if(!on){g.fillStyle=T.top+'55';g.fillRect(P+c%n*S,P+(c/n|0)*S,S,S)}g.fillStyle=on?T.dot:'#ffffffaa';g.beginPath();g.arc(X(c),Y(c),S*.07,0,7);g.fill()}
+  const line=(col,lw,oy)=>{g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();for(let c=0;c<n*n;c++){const x=P+c%n*S,y=P+(c/n|0)*S;if(!E.open[c][1]){g.moveTo(x+S,y+oy);g.lineTo(x+S,y+S+oy)}if(!E.open[c][2]){g.moveTo(x,y+S+oy);g.lineTo(x+S,y+S+oy)}if(c%n===0){g.moveTo(x,y+oy);g.lineTo(x,y+S+oy)}if(c<n){g.moveTo(x,y+oy);g.lineTo(x+S,y+oy)}}g.stroke()};
+  const lw=Math.min(P*1.5,S*.17);line(T.hedge,lw,0);line(T.top,lw*.5,-lw*.14);
+  E.gates.forEach((p,i)=>p.forEach(c=>gate(g,X(c),Y(c),S,GC[i],0)));E.honey.forEach(c=>drop(g,X(c),Y(c),S));E.keys.forEach(c=>keyI(g,X(c),Y(c),S));hive(g,X(E.exit),Y(E.exit),S*.98,!E.keys.length);bee(g,X(E.start),Y(E.start),S,1,0,false)}
+function ePaint(msg){eDraw();const k=check(E);$('mSay').textContent=msg||k.s;$('mSay').className=msg?'':k.ok?'ok':'no';
+  $('tools').innerHTML=TOOLS.map(x=>`<button data-t="${x[0]}" aria-pressed="${x[0]===tool}">${x[1]}<small>${x[2]}</small></button>`).join('');
+  $('kSize').textContent=`크기 ${E.n}칸`;$('kTheme').textContent=['🌼 봄 들판','🌙 달밤 숲','🌻 해바라기','🌈 무지개'][E.theme];$('kUndo').disabled=!past.length;$('kPlay').disabled=$('kSend').disabled=!k.ok}
+const eAt=e=>{const r=$('mv').getBoundingClientRect(),k=(eS*E.n+eP*2)/r.width,x=Math.floor(((e.clientX-r.left)*k-eP)/eS),y=Math.floor(((e.clientY-r.top)*k-eP)/eS);return x<0||y<0||x>=E.n||y>=E.n?-1:y*E.n+x};
+function join(a,b){const n=E.n;let guard=0;while(a!==b&&guard++<40){const dx=b%n-a%n,dy=(b/n|0)-(a/n|0),d=Math.abs(dx)>=Math.abs(dy)?(dx>0?1:3):(dy>0?2:0),e=near(n,a,d),v=tool==='path'?1:0;E.open[a][d]=v;E.open[e][(d+2)%4]=v;a=e}}
+function put(c){const had=E.honey.includes(c)?'honey':E.keys.includes(c)?'key':E.gates.some(p=>p.includes(c))?'gate':'';
+  if(c===E.start||c===E.exit){if(tool==='start'&&c===E.exit||tool==='exit'&&c===E.start){[E.start,E.exit]=[E.exit,E.start];return''}return tool==='start'||tool==='exit'?'':'출발 칸과 벌집 칸에는 놓을 수 없어요.'}
+  E.honey=E.honey.filter(x=>x!==c);E.keys=E.keys.filter(x=>x!==c);E.gates=E.gates.map(p=>p.filter(x=>x!==c)).filter(p=>p.length);
+  if(tool==='start')E.start=c;else if(tool==='exit')E.exit=c;else if(had===tool)return'';
+  else if(tool==='honey'){if(E.honey.length>2)return'꿀방울은 세 개까지 놓을 수 있어요.';E.honey.push(c)}
+  else if(tool==='key'){if(E.keys.length>2)return'열쇠는 세 개까지 놓을 수 있어요.';E.keys.push(c)}
+  else if(tool==='gate'){const h=E.gates.find(p=>p.length===1);if(h)h.push(c);else if(E.gates.length<2)E.gates.push([c]);else return'꽃문은 두 쌍까지 놓을 수 있어요.'}
+  return''}
+$('mBoard').addEventListener('pointerdown',e=>{const c=eAt(e);if(c<0||stroke)return;e.preventDefault();try{$('mBoard').setPointerCapture(e.pointerId)}catch(x){}const b=JSON.stringify(E);
+  if(tool==='path'||tool==='wall'){stroke={id:e.pointerId,c,b};return}
+  const m=put(c);if(JSON.stringify(E)!==b){mark(b);tone(700,0,.08,.05)}ePaint(m)});
+$('mBoard').addEventListener('pointermove',e=>{if(!stroke||stroke.id!==e.pointerId)return;const c=eAt(e);if(c<0||c===stroke.c)return;join(stroke.c,c);stroke.c=c;eDraw()});
+for(const v of ['pointerup','pointercancel'])addEventListener(v,e=>{if(!stroke||stroke.id!==e.pointerId)return;const b=stroke.b;stroke=null;if(JSON.stringify(E)!==b){mark(b);ePaint()}else ePaint(TIP[tool])});
+$('tools').onclick=e=>{const b=e.target.closest('button');if(b){tool=b.dataset.t;ePaint(TIP[tool])}};
+const change=f=>{const b=JSON.stringify(E);f();mark(b);eFit();ePaint()};
+$('kSize').onclick=()=>change(()=>{const n={6:8,8:10,10:12,12:6}[E.n];E={...blank(n,E.theme),id:E.id,title:E.title}});
+$('kTheme').onclick=()=>change(()=>{E.theme=(E.theme+1)%4});
+$('kClear').onclick=()=>change(()=>{E={...blank(E.n,E.theme),id:E.id,title:E.title}});
+$('kAuto').onclick=()=>change(()=>{const z=build(E.n,'plain',0,Math.random()*1e9|0);E={...blank(E.n,E.theme),id:E.id,title:E.title,open:z.open,start:z.start,exit:z.exit,honey:z.honey}});
+$('kUndo').onclick=()=>{if(!past.length)return;E={...JSON.parse(past.pop()),title:cut($('mName').value,12)};keep();eFit();ePaint()};
+$('mName').onchange=()=>{dirty=true;keep()};
+$('kHome').onclick=()=>{keep();home()};
+$('kPlay').onclick=()=>{dirty=true;keep();begin({custom:1,m:copy(E),own:E.id})};
+$('kSend').onclick=()=>{dirty=true;keep();sheet(E.id)};
+new ResizeObserver(eFit).observe($('mBoard'));
+
+/* 통과했을 때 기록과 겨루기 */
+let duel='';
+function customWin(){duel='';if(save.easy)return'';const t=Math.round(clock*10)/10;
+  if(cur.own){const o=save.mine.find(x=>x.id===cur.own);if(o&&(!o.rec||t<o.rec)){const f=!o.rec;o.rec=cur.m.rec=t;duel=`내 기록 ${mmss(t)}. 미로를 보낼 때 이 기록도 함께 가요.`;return f?'':' 🎉 새 기록!'}return o?` (최고 ${mmss(o.rec)})`:''}
+  if(cur.m.rec){const w=cur.m.who||'만든 사람';duel=t<=cur.m.rec?`🎉 ${w} 기록(${mmss(cur.m.rec)})을 이겼어요!`:`${w} 기록은 ${mmss(cur.m.rec)}예요. 한 번 더 도전!`}return''}
+
+/* 보내기와 받기 */
+let sid=0;
+function sheet(id){const o=save.mine.find(x=>x.id===id);if(!o)return;sid=id;$('sP').textContent=`「${o.title}」 `+(o.rec?`내 기록 ${mmss(o.rec)}도 함께 가요.`:'먼저 직접 통과해 보면 내 기록도 함께 보낼 수 있어요.');$('sWho').value=save.who||'';$('sUrl').hidden=true;$('sGo').textContent='링크 보내기';$('send').hidden=false}
+$('sX').onclick=()=>$('send').hidden=true;
+$('sGo').onclick=async()=>{const o=save.mine.find(x=>x.id===sid);save.who=cut($('sWho').value,10);store();const url=SITE+pack({...o,who:save.who}),txt=`🐝 꽃밭 미로 「${o.title}」에 도전해 보세요!`+(save.who?` (만든 사람: ${save.who})`:'');
+  $('sUrl').value=url;$('sUrl').hidden=false;
+  if(navigator.share&&document.body.classList.contains('touch')){try{await navigator.share({title:'붕붕이의 꽃밭 미로',text:txt,url});return}catch(e){if(e.name==='AbortError')return}}
+  let ok=false;try{await navigator.clipboard.writeText(txt+'\n'+url);ok=true}catch(e){$('sUrl').select();try{ok=document.execCommand('copy')}catch(x){}}
+  $('sGo').textContent=ok?'✅ 복사했어요. 카톡에 붙여 넣으세요':'아래 글을 복사해 보내 주세요'};
+$('bNew').onclick=()=>edit();
+$('bOpen').onclick=()=>{$('oIn').value='';$('oE').textContent='';$('open').hidden=false;$('oIn').focus()};
+$('oX').onclick=()=>$('open').hidden=true;
+$('oGo').onclick=()=>{const m=unpack($('oIn').value);if(!m){$('oE').textContent='미로를 찾지 못했어요. 링크 전체를 다시 복사해 주세요.';return}$('open').hidden=true;gift(m)};
+let present=null;
+function gift(m){present=m;const c=pack(m);save.recv=[c,...save.recv.filter(x=>x!==c)].slice(0,12);store();listMine();$('gP').textContent=`「${m.title||'꽃밭 미로'}」`+(m.who?` 만든 사람: ${m.who}`:'')+(m.rec?` · 이겨 볼 기록 ${mmss(m.rec)}`:'');$('gift').hidden=false}
+$('gGo').onclick=()=>begin({custom:1,m:present});$('gX').onclick=()=>$('gift').hidden=true;
+function listMine(){const L=$('mList');L.textContent='';const row=(title,info,btns)=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b'),s=document.createElement('span'),r=document.createElement('div');b.textContent=title;s.textContent=info;for(const [n,f,k] of btns){const x=document.createElement('button');x.textContent=n;x.className=k||'';x.onclick=()=>f(x);r.append(x)}d.append(b,s,r);L.append(d)};
+  const del=f=>x=>{if(x.dataset.y){f();store();listMine()}else{x.dataset.y=1;x.textContent='정말요?';setTimeout(()=>{delete x.dataset.y;x.textContent='지우기'},3000)}};
+  for(const o of save.mine){const ok=check(o).ok;row(o.title,`${o.n}칸 · `+(ok?o.rec?'내 기록 '+mmss(o.rec):'아직 안 해 봤어요':'만드는 중'),[...(ok?[['하기',()=>begin({custom:1,m:copy(o),own:o.id})]]:[]),['고치기',()=>edit(o.id)],...(ok?[['보내기',()=>sheet(o.id)]]:[]),['지우기',del(()=>{save.mine=save.mine.filter(z=>z!==o)}),'del']])}
+  for(const c of save.recv){const m=unpack(c);if(m)row('🎁 '+(m.title||'꽃밭 미로'),(m.who?'만든 사람 '+m.who:'받은 미로')+(m.rec?` · 기록 ${mmss(m.rec)}`:''),[['하기',()=>begin({custom:1,m})],['지우기',del(()=>{save.recv=save.recv.filter(z=>z!==c)}),'del']])}}
+
 /* ── 첫 화면 ── */
 function home(){
-  playing=false;held=null;M=null;$('play').hidden=true;$('win').hidden=true;$('home').hidden=false;document.body.classList.remove('night');$('toast').classList.remove('on');
+  playing=false;held=null;M=null;for(const x of ['play','win','make','gift','open','send'])$(x).hidden=true;$('home').hidden=false;listMine();document.body.classList.remove('night');$('toast').classList.remove('on');
   $('bFx').textContent=calm?'🎆 폭죽과 움직임: 꺼짐 (눌러서 켜기)':'🎆 폭죽과 움직임: 켜짐 (눌러서 끄기)';
   mus.stop();hot=false;$('edge').classList.remove('on');
   const n=total(),r=rankOf(n),nx=RANK[r+1],g=nx?(n-RANK[r][0])/(nx[0]-RANK[r][0])*100:100;
@@ -396,6 +554,10 @@ addEventListener('blur',()=>held=null);
 if(matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<900)document.body.classList.add('touch');
 new ResizeObserver(fit).observe($('board'));
 home();requestAnimationFrame(frame);
+/* 받은 미로는 주소의 # 뒤에 있다. # 뒤는 서버나 방문 통계로 보내지지 않는다. */
+function fromLink(){const q=location.hash;if(!/[#&]m=/.test(q))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(!$('play').hidden||!$('make').hidden){keep();home()}const m=unpack(q);if(m)gift(m);else{$('open').hidden=false;$('oE').textContent='링크가 잘려서 미로를 열지 못했어요. 링크 전체를 다시 복사해 주세요.'}}
+addEventListener('hashchange',fromLink);fromLink();
+if(self===top&&/ohora/.test(location.hostname))$('toSite').hidden=false;
 </script>
 </body>
 </html>
