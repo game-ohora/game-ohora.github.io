@@ -6,12 +6,12 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font:17px/1.75 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:#fbf8ee}
-h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+body{font:17px/1.75 "Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#fbf8ee}
+h1,h2,h3,.jua{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:800;letter-spacing:-.02em}
 a{color:var(--green)}
 
 .topnav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;background:linear-gradient(var(--sky2),var(--sky));}
-.topnav .home{font-family:Jua;font-size:22px;color:#1f4a26;text-decoration:none}
+.topnav .home{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:700;font-size:22px;color:#1f4a26;text-decoration:none}
 .topnav .home span{color:var(--accent)}
 .topnav nav{display:flex;gap:14px;margin-left:auto;font-size:15px}
 .topnav nav a{color:#2f4a2c;text-decoration:none}
@@ -29,7 +29,7 @@ a{color:var(--green)}
 .hero .emo{font-size:84px;line-height:1}
 .hero .txt{flex:1;min-width:240px}
 
-.play{display:inline-block;font-family:Jua;font-size:22px;background:var(--accent);color:#fff;text-decoration:none;
+.play{display:inline-block;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:700;font-size:22px;background:var(--accent);color:#fff;text-decoration:none;
   padding:12px 30px;border-radius:999px;box-shadow:0 5px 0 #c23a66;margin:6px 0}
 .play:active{transform:translateY(2px);box-shadow:0 3px 0 #c23a66}
 
@@ -40,7 +40,7 @@ a{color:var(--green)}
 
 .more{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .more a{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px;text-decoration:none;color:var(--ink);box-shadow:0 4px 0 var(--line)}
-.more a b{font-family:Jua;font-weight:400;font-size:17px}
+.more a b{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:700;font-size:17px}
 .more a span.e{font-size:30px}
 
 footer.site{text-align:center;color:var(--soft);font-size:14px;padding:26px 16px 40px;border-top:1px solid var(--line);max-width:1100px;margin:0 auto}
