@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 마음 꽃 | 오호라 놀이터</title>
+<meta name="description" content="여섯 물음에 답하면 오늘 내 마음을 닮은 꽃이 피어요. 가족에게 보내면 내 마음을 맞혀 볼 수 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--k:#3b2a22;--soft:#5d4a3c;--red:#c93a25;--yel:#ffe14d;--card:#fffaf0;--ok:#1f7a45;--bg:#f7e1e8}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--k);font:500 18px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+button{font:inherit;color:inherit;font-weight:700;cursor:pointer;border:3px solid var(--k);background:var(--card);border-radius:14px;min-height:48px;padding:8px 16px;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1f6fb8;outline-offset:2px}
+h1{font-size:34px;font-weight:900;line-height:1.2;text-align:center;margin:6px 0 2px}
+h2{font-size:22px;font-weight:900;margin:20px 0 8px}
+p{margin:0}.mid{text-align:center}.small{font-size:16px;color:var(--soft)}
+.big{display:block;width:100%;font-size:21px;font-weight:900;background:var(--k);color:#fff;padding:12px;margin:10px 0}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:10px}.top button{font-size:16px;padding:6px 11px;white-space:nowrap}.top a{color:var(--k);font-weight:700}.top .r{margin-left:auto;display:flex;gap:8px}
+.seg{display:grid;gap:8px;margin:10px 0}.s3{grid-template-columns:repeat(3,1fr)}.s2{grid-template-columns:1fr 1fr}.seg button{line-height:1.3;padding:9px 4px}.seg small{display:block;font-weight:500;font-size:15px}
+button[aria-pressed=true]{background:var(--yel);box-shadow:0 4px 0 var(--k)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:14px}.cards button{padding:0 0 8px;overflow:hidden;border-width:4px;border-radius:18px;line-height:1.3}.cards svg{display:block;width:100%;border-bottom:4px solid var(--k);margin-bottom:6px}.cards small{display:block;font-size:17px;letter-spacing:1px;color:#8a5a00}
+.make{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin-top:14px;border-width:4px;border-radius:20px;background:#ffe9b8}.make i{font-style:normal;font-size:40px;line-height:1}.make b{display:block;font-size:21px;font-weight:900;line-height:1.3}.make span{font-weight:500;font-size:16px}
+.rank{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:12px 14px;margin:14px 0}.rank .now{font-size:21px;font-weight:900}
+.shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;margin-top:8px;font-size:28px;line-height:1.15}.shelf small{display:block;font-size:14px;font-weight:700}.shelf .no{opacity:.38;filter:grayscale(1)}
+.gauge{height:14px;border:3px solid var(--k);border-radius:9px;background:#fff;overflow:hidden;margin-top:8px}.gauge i{display:block;height:100%;background:var(--red)}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.head button{padding:4px 10px;font-size:16px;white-space:nowrap}.head .n{background:var(--k);color:#ffdf3d;border-radius:12px;padding:5px 11px;font-weight:900;white-space:nowrap}.head .st{margin-left:auto;font-size:21px;letter-spacing:1px;white-space:nowrap}
+.answer{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:14px;margin:12px auto 0;max-width:760px}.answer .m{font-size:23px;font-weight:900;color:var(--red);text-align:center;outline:0}
+.talk{border-top:3px dashed #d9c6a0;margin-top:10px;padding-top:10px}.talk b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{line-height:1.3}
+.over{position:fixed;inset:0;background:rgba(40,32,24,.66);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}.over>div{background:var(--card);border:5px solid var(--k);border-radius:24px;padding:20px 18px;width:100%;max-width:500px;max-height:calc(100dvh - 28px);overflow:auto}.over h2{text-align:center;margin:0 0 6px;font-size:25px}.face{font-size:82px;text-align:center;line-height:1.2}
+input,textarea{font:inherit;width:100%;padding:10px;border:3px solid var(--k);border-radius:12px;margin:4px 0;background:#fff;color:var(--k)}label{font-weight:700}
+#aImg{width:100%}#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.finding #toast{bottom:auto;top:10px}#toast{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:#fff;border-radius:14px;padding:11px 18px;font-weight:700;z-index:30;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media(max-width:480px){main{padding:8px 10px 32px}h1{font-size:30px}.head{gap:6px}.head button{padding:4px 8px}.head .st{font-size:18px;letter-spacing:0}.cards{grid-template-columns:1fr 1fr;gap:10px}}
+/* 마음 꽃 */
+.shelf small{white-space:nowrap;letter-spacing:-.06em}
+.fl{display:block;width:auto;height:auto;border:4px solid var(--k);border-radius:20px;background:#fff}
+.make .fl{width:60px;border-width:3px;border-radius:12px;flex:none}#gift{background:#ffd3df}#bOwn{background:#fff3a8}
+#grow{display:grid;gap:10px;justify-items:center}#grow .fl{height:min(38vh,340px)}
+#ques{width:100%}#qT{font-size:24px;font-weight:900;line-height:1.3;text-align:center;margin:0;outline:0}#qW{text-align:center;font-size:17px;color:var(--red);font-weight:700;min-height:26px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}.opts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;line-height:1.25;min-height:98px;padding:7px 5px;border-radius:18px}.opts i{font-style:normal;font-size:36px;line-height:1.15}
+.pair{display:flex;gap:12px;justify-content:center;margin:10px 0}.pair>div{text-align:center;font-weight:700;font-size:17px}.pair .fl{height:min(42vh,330px);max-width:100%}.pair.duo .fl{height:auto;width:min(40vw,210px)}
+.todo{background:#fff3a8;border:3px solid var(--k);border-radius:14px;padding:9px 12px;margin-top:10px;text-align:center}.todo b{display:block;color:var(--red)}
+.comp{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}.comp li{border:3px solid var(--k);border-radius:14px;padding:7px 11px;background:#ffe9df;line-height:1.35}.comp li.ok{background:#dff3dc}.comp small{display:block;font-size:16px;color:var(--soft)}.comp b{font-weight:900}
+.beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}.beds button{padding:0 0 6px;border:0;background:none;font-size:16px;line-height:1.25;min-height:0}.beds .fl{width:100%;margin-bottom:4px;border-width:3px;border-radius:14px}
+#show .fl{height:min(56vh,440px);margin:0 auto 8px}
+.move .pop{animation:pop .5s ease-out}@keyframes pop{0%{opacity:0;transform:translateY(10px)}}
+@media(max-width:374px){#pSt{font-size:0}.opts button{font-size:17px;min-height:90px}#qT{font-size:22px}}
+@media(orientation:landscape) and (min-width:560px),(min-width:760px){#play.asking{width:min(960px,calc(100vw - 28px));margin-left:50%;transform:translateX(-50%)}#grow{grid-template-columns:auto 1fr;align-items:center;gap:22px}#grow .fl{height:min(calc(100vh - 90px),520px)}}
+@media(min-width:760px) and (min-height:600px){.opts{gap:14px}.opts button{min-height:150px;font-size:21px}.opts i{font-size:52px}#qT{font-size:29px}#qW{font-size:19px}}
+@media(max-height:430px){.opts button{min-height:74px;padding:3px}.opts i{font-size:27px}#qT{font-size:21px}#qW{min-height:22px;font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+ <section id="home">
+  <div class="top"><a id="toSite" href="https://game.ohora.ai.kr/" hidden>🏠 오호라 놀이터</a><div class="r"><button id="bMute"></button><button id="bMove"></button></div></div>
+  <button class="make" id="gift" hidden><span id="gI"></span><div><b id="gT"></b><span>눌러서 어떤 마음인지 맞혀 보세요.</span></div></button>
+  <h1>오늘의 마음 꽃</h1><p class="mid">여섯 물음에 답하면<br>오늘 내 마음을 닮은 꽃이 피어요.</p>
+  <button class="make" id="bOwn"><span id="oI"></span><div><b id="oT"></b><span id="oS"></span></div></button>
+  <button class="make" id="bDuo"><i>👫</i><div><b>둘이서 마음 맞히기</b><span>한 사람이 답하고, 한 사람이 맞혀요.</span></div></button>
+  <button class="make" id="bGard"><i>🏡</i><div><b>나의 마음 꽃밭</b><span id="gdT"></span></div></button>
+  <div class="rank" id="rank"></div>
+  <p class="small mid">재미로 보는 놀이예요. 성격이나 마음을 검사하는 것이 아니에요.<br>꽃밭과 별은 이 기기에만 저장돼요.</p>
+ </section>
+ <section id="play" hidden>
+  <div class="head"><button id="pBack" aria-label="그만하고 처음으로">← 처음</button><span class="n" id="pN"></span><span class="st" id="pSt"></span><button id="pUndo">↩ 앞 물음</button></div>
+  <div id="grow"><div id="gF"></div><div id="ques"><p id="qW" role="status"></p><h2 id="qT" tabindex="-1"></h2><div class="opts" id="qO"></div></div></div>
+  <div id="after" hidden><div class="answer"><div class="m" id="aM" tabindex="-1"></div><p class="mid small" id="aT"></p><div class="pair" id="aF"></div><p class="mid" id="aL"></p><div class="todo" id="aD"></div><ul class="comp" id="aC"></ul><div class="talk"><b>함께 이야기해요</b><br><span id="aQ"></span></div></div>
+   <button class="big" id="pNext"></button><div class="two"><button id="pA"></button><button id="pB"></button></div></div>
+ </section>
+ <section id="gard" hidden><div class="top"><button class="home">← 처음으로</button></div><h1>나의 마음 꽃밭</h1><p class="mid" id="kN"></p><div id="beds"></div></section>
+</main>
+<div class="over" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="nT"><div><h2 id="nT"></h2><p class="mid" id="nP"></p><input id="nI" maxlength="8" autocomplete="off" aria-labelledby="nT"><button class="big" id="nOk"></button><button id="nX" style="width:100%">닫기</button></div></div>
+<div class="over" id="pass" hidden role="dialog" aria-modal="true" aria-labelledby="hT"><div><div class="face">🤲</div><h2 id="hT"></h2><p class="mid" id="hP"></p><button class="big" id="hOk"></button></div></div>
+<div class="over" id="show" hidden role="dialog" aria-modal="true" aria-labelledby="sT"><div><h2 id="sT"></h2><div id="sF"></div><p class="mid" id="sL"></p><div class="two" style="margin-top:10px"><button id="sSave">그림으로 저장</button><button id="sX">닫기</button></div></div></div>
+<div class="over" id="medal" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><div class="face" id="mI"></div><h2 id="mT"></h2><p class="mid" id="mP"></p><button class="big" id="mOk"></button></div></div>
+<div class="over" id="award" hidden role="dialog" aria-modal="true" aria-label="마스터 상장"><div><img id="aImg" alt="오늘의 마음 꽃 마스터 상장"><label for="aName">상장에 넣을 이름</label><input id="aName" maxlength="10" autocomplete="off" placeholder="이름을 적어 주세요"><button class="big" id="aSave">상장을 사진으로 저장</button><button id="aX" style="width:100%">닫기</button></div></div>
+<canvas id="fx" width="1" height="1" aria-hidden="true"></canvas><div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const KEY='ohora-heart-flower',HOME='https://game.ohora.ai.kr/play.html?g=heart-flower',LINK='https://game.ohora.ai.kr/brain/heart-flower.html#f=';
+/* ── 꽃 그림 ── 240×300 칸에 새로 그림. 답 여섯 개가 차례로 하늘, 화분, 꽃잎 모양, 꽃잎 색, 표정, 손님이 된다. 차례를 바꾸면 보낸 꽃이 달라지므로 올린 뒤에는 고치지 않는다 */
+const K='#3b2a22',sw=`stroke="${K}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
+const R=(x,y,w,h,f,q=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${sw}/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${sw}/>`,O=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,E=(x,y,a,b,f,t=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${sw} transform="rotate(${t} ${x} ${y})"/>`,Q=(d,f)=>`<path d="${d}" fill="${f}" ${sw}/>`,L=(d,w=3.5,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,G_=(t,s)=>`<g transform="${t}">${s}</g>`;
+const each=(n,f)=>[...Array(n).keys()].map(f).join('');
+const bg=c=>`<rect width="240" height="300" fill="${c}"/>`,cloud=(x,y,s,f)=>G_(`translate(${x} ${y}) scale(${s})`,Q('M10 40Q-8 38 -4 22Q0 10 14 13Q20 -6 40 0Q54 4 54 16Q74 12 74 28Q72 40 58 40Z',f));
+const SKY=[
+ bg('#bfe5f7')+each(12,i=>G_(`rotate(${i*30} 42 44)`,L('M42 8V16',4,'#f2a63b')))+C(42,44,20,'#ffd84a')+cloud(160,196,.55,'#fff'),
+ bg('#dfe7ea')+cloud(14,28,1,'#fff')+cloud(154,96,.85,'#f4f7f8')+cloud(8,186,.6,'#fff'),
+ bg('#bccfdc')+cloud(10,14,1,'#eef3f6')+cloud(150,34,.85,'#eef3f6')+[[24,76],[50,92],[76,72],[170,92],[196,108],[218,86],[22,140],[206,160],[30,204],[214,220],[186,200],[52,232]].map(([x,y])=>L(`M${x} ${y}l-4 12`,4,'#5b93bb')).join(''),
+ bg('#34406f')+Q('M52 18A28 28 0 1 0 74 62A24 24 0 0 1 52 18Z','#ffe79a')+[[110,26],[152,18],[212,86],[24,112],[206,150],[34,196],[214,214],[184,40]].map(([x,y],i)=>Q(`M${x} ${y-7}l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2Z`,'#fff3b8').replace('stroke-width="3.5"','stroke-width="0"')).join('')];
+const hill='<path d="M0 262Q120 236 240 262V300H0Z" fill="#8cc474" stroke="#3b2a22" stroke-width="3.5"/>',floor='<path d="M0 268H240V300H0Z" fill="#e2b98a" stroke="#3b2a22" stroke-width="3.5"/>';
+const POT=[
+ floor+Q('M78 236H162L152 288H88Z','#d9603f')+R(72,222,96,18,'#ec7a55',6)+Q('M120 244l5 10l11 1l-8 8l2 11l-10 -5l-10 5l2 -11l-8 -8l11 -1Z','#ffd84a'),
+ floor+L('M164 238Q194 236 188 256Q184 270 158 268',11)+L('M164 238Q194 236 188 256Q184 270 158 268',5,'#fff')+Q('M72 226H168Q168 282 138 286H102Q72 282 72 226Z','#fff')+L('M78 244Q99 254 120 244T162 244',4,'#6fa8d6')+E(120,289,50,6,'#eef3f6'),
+ floor+Q('M74 232H166L156 288H84Z','#d9a864')+L('M80 250H161M84 268H158M100 233L104 288M140 233L136 288',3,'#a9743a')+R(70,222,100,15,'#c48c4b',7)+Q('M120 276Q100 262 108 252Q115 246 120 254Q125 246 132 252Q140 262 120 276Z','#f0647e'),
+ hill+[[26,270],[56,280],[176,282],[212,272],[88,286],[150,288]].map(([x,y])=>L(`M${x-6} ${y-8}L${x} ${y}L${x+1} ${y-11}M${x} ${y}L${x+7} ${y-7}`,3,'#4c8a44')).join('')+Q('M96 262Q120 244 144 262Q120 272 96 262Z','#8a5a37')];
+const petal=[
+ (c,d)=>each(8,i=>G_(`rotate(${i*45} 120 122)`,C(120,76,23,i%2?d:c))),
+ (c,d)=>each(14,i=>G_(`rotate(${i*180/7} 120 122)`,E(120,72,11,32,i%2?d:c))),
+ (c,d)=>each(6,i=>G_(`rotate(${i*60} 120 122)`,Q('M120 104Q86 74 97 53Q110 38 120 56Q130 38 143 53Q154 74 120 104Z',i%2?d:c))),
+ (c,d)=>each(10,i=>G_(`rotate(${i*36} 120 122)`,Q('M120 34Q142 68 130 100H110Q98 68 120 34Z',i%2?d:c)))];
+const COL=[['#f590b0','#fbbccd'],['#ffcf33','#ffe588'],['#9d8be6','#c6baf4'],['#f58a3c','#fbb57c']];
+const cheek=O(102,132,5,'#f7a79a')+O(138,132,5,'#f7a79a'),FACE=[
+ L('M106 118q4 -7 8 0M126 118q4 -7 8 0')+Q('M108 126H132Q130 142 120 142T108 126Z','#c93a25'),
+ L('M104 120q5 5 10 0M126 120q5 5 10 0')+L('M115 133q5 4 10 0'),
+ O(110,119,4,K)+L('M125 120q5 -6 10 0')+L('M110 129q10 11 20 0'),
+ O(110,120,4,K)+O(130,120,4,K)+L('M113 131q7 5 14 0')];
+const VISIT=[
+ G_('translate(196 74) rotate(14)',Q('M0 0Q-26 -26 -24 0Q-24 12 0 6Q24 12 24 0Q26 -26 0 0Z','#ff9fbd')+Q('M0 6Q-18 12 -12 24Q-4 26 0 8Q4 26 12 24Q18 12 0 6Z','#ffd84a')+L('M0 -4V20M0 -4L-6 -14M0 -4L6 -14'))+G_('translate(28 236) scale(.7) rotate(-16)',Q('M0 0Q-26 -26 -24 0Q-24 12 0 6Q24 12 24 0Q26 -26 0 0Z','#8fd0f0')+Q('M0 6Q-18 12 -12 24Q-4 26 0 8Q4 26 12 24Q18 12 0 6Z','#fff')+L('M0 -4V20M0 -4L-6 -14M0 -4L6 -14')),
+ G_('translate(178 196)',L('M8 30v10M18 30v10')+Q('M-14 26L-30 34L-10 14Q-8 -8 14 -10Q34 -10 34 10Q34 32 12 32Q-4 32 -14 26Z','#5aa9d8')+Q('M34 4L46 9L34 14Z','#ffb43b')+Q('M-4 12Q8 6 16 14Q10 26 -2 22Z','#3f86b5')+O(24,4,3.4,K)),
+ G_('translate(194 82)',E(-8,-14,9,14,'#fff',-24)+E(8,-14,9,14,'#fff',24)+E(0,4,22,14,'#ffd23f')+L('M-7 -8V16M4 -9V17',5)+L('M22 4h7')+O(14,1,2.8,K)),
+ G_('translate(28 252)',Q('M-14 24Q-20 14 0 14H38Q46 10 44 -2Q52 -4 54 6Q56 24 40 24Z','#f2d3a0')+C(14,4,17,'#c98a5a')+L('M14 4q5 -5 8 1t-9 7t-9 -11t14 -5',3)+L('M46 -2l-3 -11M51 0l4 -10')+O(47,8,2.6,K))];
+// a: 답 여섯 개. 아직 답하지 않은 자리는 비워 두면 그만큼만 자란 꽃이 나온다
+function flower(a,cls){const n=a.length,pop=(k,s)=>`<g class="${n-1===k?'pop':''}">${s}</g>`,has=k=>a[k]!==undefined;let s=has(0)?pop(0,SKY[a[0]]):bg('#f3e9da');
+ const field=a[1]===3,b=field?260:236,stem=y=>L(`M120 ${b}Q112 ${(236+y)/2} 120 ${y}`,12)+L(`M120 ${b}Q112 ${(236+y)/2} 120 ${y}`,6,'#4f9a55'),leaf=Q('M116 212Q84 214 74 188Q106 184 116 212Z','#6fbf6a')+Q('M118 200Q150 202 162 176Q128 172 118 200Z','#6fbf6a');
+ if(field)s+=pop(1,POT[3]);if(has(1)&&!has(2))s+=pop(1,stem(196)+Q('M120 198Q96 200 88 178Q114 174 120 198Z','#6fbf6a')+Q('M120 198Q144 200 152 178Q126 174 120 198Z','#6fbf6a'));if(has(2))s+=stem(140)+leaf;
+ s+=field?'':has(1)?pop(1,POT[a[1]]):floor+E(120,264,9,6,'#8a5a37');
+ if(has(2)){const c=has(3)?COL[a[3]]:['#fffdf6','#f3ecdc'];s+=pop(has(3)&&n===4?3:2,petal[a[2]](...c))+C(120,122,29,'#fff0b0')}
+ if(has(4))s+=pop(4,cheek+FACE[a[4]]);if(has(5))s+=pop(5,VISIT[a[5]]);
+ return`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="900" viewBox="0 0 240 300" class="${cls||'fl'}" role="img" aria-label="${n===6?nameOf(a):'자라는 꽃'}">${s}</svg>`}
+const nameOf=a=>['방긋 웃는','꾸벅꾸벅 조는','윙크하는','살며시 웃는'][a[4]]+' '+['분홍','노랑','보라','주황'][a[3]]+' '+['동글꽃','햇살꽃','하트꽃','별님꽃'][a[2]];
+
+/* ── 물음 ── 자리마다 물음이 세 가지. 답 네 개의 차례는 세 물음이 서로 같은 뜻이 되게 맞춘다 */
+const PART=['하늘','꽃이 자라는 곳','꽃잎 모양','꽃잎 색','꽃의 표정','놀러 온 손님'];
+const ASK=[
+ [['지금 내 마음의 날씨는 어떤가요?',['☀️','햇볕이 쨍쨍'],['☁️','구름이 둥실'],['🌧️','비가 보슬보슬'],['🌙','고요한 밤']],
+  ['오늘 하루가 노래라면 어떤 노래일까요?',['🥁','신나는 행진곡'],['🎻','느릿한 노래'],['🎹','빗소리 닮은 노래'],['🎐','조용한 자장가']],
+  ['마음속 창문을 열면 무엇이 보일까요?',['🌻','환한 꽃밭'],['🌾','바람 부는 들판'],['☔','비 오는 골목'],['⭐','별이 뜬 하늘']]],
+ [['오늘 나에게 선물을 준다면?',['🏅','참 잘했어요 상장'],['☕','따뜻한 차 한 잔'],['💌','마음이 담긴 편지'],['🌿','느긋한 산책']],
+  ['지금 듣고 싶은 말은 무엇인가요?',['👏','정말 잘했어!'],['🤗','수고 많았어'],['💕','늘 고마워'],['👋','천천히 해도 돼']],
+  ['오늘 밤 잠들기 전에 하고 싶은 일은?',['📝','잘한 일 적어 보기'],['🛁','따뜻한 물에 발 담그기'],['📞','고마운 사람과 통화'],['🌌','창밖 바라보기']]],
+ [['한 시간이 생겼어요. 무엇을 할까요?',['🛋️','뒹굴뒹굴 쉬기'],['👟','밖에 나가 걷기'],['💬','누군가와 수다'],['🎨','안 해 본 일 해 보기']],
+  ['지금 떠난다면 어디로 갈까요?',['🏡','우리 집이 최고'],['🌊','넓은 바닷가'],['🚪','보고 싶은 사람 집'],['🗺️','처음 가 보는 곳']],
+  ['오늘 신고 싶은 신발은?',['🧦','폭신한 실내화'],['👟','가벼운 운동화'],['🎁','선물 받은 신발'],['🥾','모험을 떠날 장화']]],
+ [['오늘 나에게 필요한 것은?',['💗','다정한 말'],['😆','한바탕 웃음'],['😌','조용한 쉼'],['💪','불끈 솟는 힘']],
+  ['누가 간식을 준다면 무엇이 좋을까요?',['🍓','새콤달콤 딸기'],['🍌','부드러운 바나나'],['🍇','알알이 포도'],['🍊','상큼한 귤']],
+  ['오늘 옷장에서 꺼내고 싶은 색은?',['🌸','고운 분홍'],['🌼','밝은 노랑'],['💜','차분한 보라'],['🎃','힘찬 주황']]],
+ [['거울 속 나에게 어떤 표정을 지어 줄까요?',['😄','활짝 웃기'],['😴','눈 감고 쉬기'],['😉','찡긋 윙크'],['🙂','살며시 미소']],
+  ['오늘 아침 눈을 떴을 때는 어땠나요?',['🌅','벌떡 일어났다'],['🛌','더 자고 싶었다'],['💡','재미난 생각이 났다'],['🍃','조용히 누워 있었다']],
+  ['누가 내 이름을 부르면 지금 나는?',['🙋','"네!" 하고 크게'],['🥱','"으응…" 하고 느리게'],['😜','"왜~?" 하고 장난스럽게'],['😊','말없이 돌아보며 웃기']]],
+ [['오늘은 누구와 함께 있고 싶은가요?',['👨‍👩‍👧‍👦','북적북적 온 가족'],['🧑‍🤝‍🧑','마음 맞는 친구 하나'],['🤝','함께 일할 짝'],['🧘','오늘은 나 혼자']],
+  ['친구가 놀러 온다면 무엇을 할까요?',['🎤','함께 노래하기'],['🍵','차 마시며 이야기'],['🍳','같이 음식 만들기'],['📚','나란히 앉아 책 보기']],
+  ['오늘 내 걸음은 어떤 동물을 닮았나요?',['🦋','팔랑팔랑 나비'],['🐦','훨훨 나는 새'],['🐝','부지런한 꿀벌'],['🐌','느긋한 달팽이']]]
+];
+const LINE=['맑은 마음은 옆 사람에게도 번진대요. 오늘 만나는 사람도 덩달아 환해지겠어요.','구름 낀 마음도 괜찮아요. 구름은 붙잡지 않아도 천천히 지나가요.','비 오는 마음도 괜찮아요. 꽃은 비를 맞은 뒤에 한 뼘 더 자라요.','고요한 마음이네요. 조용한 밤에는 작은 별도 잘 보여요.'];
+const TODO=['고마운 사람에게 짧은 안부 한 줄 보내기','웃겼던 일 하나를 떠올려 누군가에게 들려주기','10분 동안 아무것도 하지 않고 창밖 바라보기','미루어 둔 작은 일 하나 끝내기'];
+const TALK=['온 가족이 모이면 꼭 해 보고 싶은 일은 무엇인가요?','가장 편하게 이야기할 수 있는 사람은 누구인가요?','누군가와 함께 해내서 뿌듯했던 일은 무엇인가요?','혼자 있을 때 무엇을 하면 마음이 편해지나요?'];
+const RANK=[[0,'🌱','새싹'],[3,'🥉','브론즈'],[9,'🥈','실버'],[18,'🥇','골드'],[30,'💎','플래티넘'],[45,'🏆','마스터']];
+const PRAISE=['','마음 꽃밭에 첫 꽃이 피었어요!','꽃밭이 제법 알록달록해졌어요!','마음을 살피는 솜씨가 훌륭해요!','마스터가 바로 눈앞이에요!','내 마음도 가족 마음도 잘 아는 진짜 마스터예요!'];
+// save.bed 내 꽃 [{d 날짜,f 꽃}], save.fam 받은 꽃 [{d,f,n 이름}]
+let save={pts:0,bed:[],fam:[],mute:0,rank:0,who:'',from:''};
+try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let calm=save.fx===undefined?matchMedia('(prefers-reduced-motion: reduce)').matches:!save.fx;const live=/ohora/.test(location.hostname);
+
+/* ── 소리와 꽃종이 ── */
+let ac;function tone(f,t=0,l=.2,v=.12,type='triangle'){if(save.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+l);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+l+.02)}catch(e){}}
+const NOTE=[523,587,659,784,880,1047,1175],sfx={hit(n){tone(NOTE[n%7],0,.3);tone(NOTE[n%7]*1.5,.09,.35)},no(){tone(260,0,.18,.08,'sine')},ok(){[784,1047,1319,1568].forEach((f,i)=>tone(f,.25+i*.11,.4))},tick(h){tone(h?1500:1200,0,.06,.09,'square')},up(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.1,.45))},tap(){tone(620,0,.08,.08)}};
+let bits=[],last=0;function party(n){if(calm)return;const C=['#e8453a','#4d9fd6','#ffe14d','#ffffff','#f28aa0'];for(let i=0;i<n;i++)bits.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*50,vy:170+Math.random()*130,r:Math.random()*6,w:(Math.random()-.5)*6,s:8+Math.random()*8,c:C[i%5]});last=performance.now();requestAnimationFrame(fall)}
+function fall(now){const f=$('fx'),d=Math.min(.05,Math.max(0,now-last)/1000);last=now;f.width=innerWidth;f.height=innerHeight;const g=f.getContext('2d');for(const p of bits){p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.w*d;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}bits=bits.filter(p=>p.y<innerHeight+30);if(bits.length)requestAnimationFrame(fall);else f.width=f.height=1}
+let tid;const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,2600)};
+
+const CNT=['','한','두','세','네','다섯','여섯'];
+const stars=()=>save.pts,rankOf=n=>{let r=0;RANK.forEach((x,i)=>{if(n>=x[0])r=i});return r};
+function checkRank(){const r=rankOf(stars());if(r<=save.rank)return;save.rank=r;if(r===5&&!save.master){const n=new Date();save.master=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}store();$('mI').textContent=RANK[r][1];$('mT').textContent=r===5?'마스터가 되었어요!':RANK[r][2]+' 메달을 받았어요!';$('mP').textContent=PRAISE[r];$('mOk').textContent=r===5?'상장 받기':'좋아요!';$('mOk').onclick=()=>{$('medal').hidden=true;if(r===5)award();else $('aM').focus({preventScroll:true})};$('medal').hidden=false;$('mOk').focus();party(r===5?170:80);sfx.up()}
+const jong=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c%28>0},un=w=>w+(jong(w)?'은':'는'),ga=w=>w+(jong(w)?'이':'가');
+const day=(t=new Date())=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,dayT=d=>{const [,m,n]=d.split('-');return`${+m}월 ${+n}일`};
+// 꽃 하나 = 여섯 글자. 글자마다 물음 번호(0~2)×4 + 답(0~3)
+const pack=(v,a)=>a.map((x,i)=>(v[i]*4+x).toString(12)).join(''),ans=f=>[...f].map(c=>parseInt(c,12)%4),vs=f=>[...f].map(c=>parseInt(c,12)/4|0),opt=(k,v,x)=>ASK[k][v][x+1],full=o=>o[0]+' '+o[1];
+
+/* ── 첫 화면 ── */
+let P=null,letter=null;
+function view(v){for(const s of ['home','play','gard'])$(s).hidden=s!==v;for(const s of ['toast','ask','pass','show'])$(s).hidden=true;if(v!=='play')P=null;scrollTo(0,0);document.body.classList.toggle('move',!calm)}
+const todays=()=>save.bed.find(b=>b.d===day());
+function home(){view('home');$('bMute').textContent=save.mute?'🔊 소리 켜기':'🔇 소리 끄기';$('bMove').textContent=calm?'▶ 움직임 켜기':'⏸ 움직임 끄기';
+  $('gift').hidden=!letter;if(letter){$('gT').textContent=`${ga(letter.n)} 마음 꽃을 보냈어요!`;$('gI').innerHTML=flower([])}
+  const t=todays();$('oI').innerHTML=flower(t?ans(t.f):[]);$('oT').textContent=t?'오늘의 꽃이 피었어요':'오늘 내 꽃 피우기';$('oS').textContent=t?'눌러서 다시 보거나 가족에게 보내요.':'정답은 없어요. 마음 가는 대로!';
+  $('gdT').textContent=save.bed.length?`내 꽃 ${save.bed.length}송이`+(save.fam.length?`, 가족의 꽃 ${save.fam.length}송이`:''):'하루에 한 송이씩 모여요.';
+  const q=stars(),g=rankOf(q),nx=RANK[g+1],W=$('rank');W.textContent='';W.append(el('div',`${RANK[g][1]} 내 등급: ${RANK[g][2]}`,'now'),el('div',`별 ${q}개`+(nx?` · ${nx[0]-q}개 더 모으면 ${nx[2]}`:' · 최고 등급이에요!'),'small'));const G=el('div',undefined,'gauge'),i=el('i');i.style.width=(nx?(q-RANK[g][0])/(nx[0]-RANK[g][0])*100:100)+'%';G.append(i);const s=el('div',undefined,'shelf');RANK.forEach((x,j)=>{const e=el('div',x[1],j>g?'no':'');e.append(el('small',x[2]));s.append(e)});W.append(G,s);const p=el('p','하루 첫 꽃은 별 3개, 마음 맞히기는 별 1~3개를 받아요.','small');p.style.marginTop='8px';W.append(p);if(g===5){const b=el('button','🏆 마스터 상장 보기');b.style.cssText='width:100%;margin-top:10px';b.onclick=award;W.append(b)}}
+$('bMute').onclick=()=>{save.mute=save.mute?0:1;store();home();sfx.tap()};$('bMove').onclick=()=>{calm=!calm;save.fx=calm?0:1;store();home();party(50)};$('pBack').onclick=()=>home();document.querySelectorAll('.home').forEach(b=>b.onclick=()=>home());
+
+/* ── 물음에 답하기 ── */
+// P {kind 'own'|'duo'|'guess', v[] 물음 번호, a[] 답, t 맞힐 꽃, n 이름, link}
+const dayNo=()=>{const t=new Date();return Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5)};
+const daily=()=>PART.map((_,k)=>(dayNo()+k*(1+(dayNo()/3|0)%2))%3);
+function start(o){view('play');bits=[];P=Object.assign({a:[]},o);$('after').hidden=true;$('grow').hidden=false;$('play').classList.add('asking');document.querySelector('.head').hidden=false;ask_()}
+$('bOwn').onclick=()=>{const t=todays();if(t)own(t.f,false);else start({kind:'own',v:daily()})};
+$('bDuo').onclick=()=>name('마음 꽃을 피울 사람은 누구인가요?','먼저 답할 사람의 이름을 적어요. 맞힐 사람은 잠깐 눈을 감아 주세요.','시작하기',n=>start({kind:'duo',n,v:PART.map(()=>Math.random()*3|0)}),'첫 번째 사람');
+$('gift').onclick=()=>guess(letter.f,letter.n,true);
+const guess=(f,n,link)=>start({kind:'guess',v:vs(f),t:f,n,link});
+function ask_(){const k=P.a.length,q=ASK[k][P.v[k]];$('pN').textContent=`${k+1}/6`;$('pSt').textContent='●'.repeat(k)+'○'.repeat(6-k);$('pUndo').hidden=!k;$('gF').innerHTML=flower(P.a);$('qW').textContent=P.kind==='guess'?`${un(P.n)} 무엇을 골랐을까요?`:P.kind==='duo'?`${P.n}, 살짝 골라요`:`${PART[k]}${jong(PART[k])?'을':'를'} 정하는 물음`;$('qT').textContent=q[0];$('qO').textContent='';for(let x=0;x<4;x++){const o=q[x+1],b=el('button');b.append(el('i',o[0]),o[1]);b.onclick=()=>choose(x);$('qO').append(b)}}
+function choose(x){if(!P||P.a.length>5)return;sfx.hit(P.a.length);P.a.push(x);if(P.a.length<6){ask_();scrollTo(0,0);$('qT').focus({preventScroll:true});return}
+  const f=pack(P.v,P.a);if(P.kind==='own'){const t=todays(),first=!t;if(first){save.bed.push({d:day(),f});save.pts+=3}else t.f=f;if(save.bed.length>500)save.bed.shift();store();own(f,first?1:2)}
+  else if(P.kind==='duo'){const n=P.n,v=P.v;$('gF').innerHTML=flower([]);$('grow').hidden=true;$('hT').textContent='이제 맞힐 사람에게 건네주세요';$('hP').textContent=`${n}의 꽃은 아직 비밀이에요. 무엇을 골랐는지 하나씩 맞혀 보세요.`;$('hOk').textContent='받았어요, 시작!';$('hOk').onclick=()=>guess(pack(v,ans(f)),n,false);$('pass').hidden=false;$('hOk').focus()}
+  else result()}
+$('pUndo').onclick=()=>{P.a.pop();sfx.tap();ask_()};
+
+/* ── 꽃이 피었어요 ── */
+function ending(){$('grow').hidden=true;$('play').classList.remove('asking');document.querySelector('.head').hidden=true;$('after').hidden=false;scrollTo(0,0);const me=P;setTimeout(()=>{if(P!==me||!P)return;$('aM').focus({preventScroll:true});checkRank()},1000)}
+const btn=(id,t,f)=>{$(id).textContent=t;$(id).onclick=f};
+function own(f,isNew){view('play');P={kind:'end',a:[0,0,0,0,0,0]};const a=ans(f);$('aM').textContent=isNew?`${nameOf(a)}이 피었어요!`:nameOf(a);$('aT').textContent=dayT(day())+' 내 마음 꽃'+(isNew===1?' · ⭐⭐⭐':'');$('aF').className='pair';$('aF').innerHTML=flower(a);$('aL').textContent=LINE[a[0]];$('aD').hidden=false;$('aD').textContent='';$('aD').append(el('b','오늘의 작은 일'),TODO[a[3]]);$('aC').hidden=true;$('aQ').textContent=TALK[a[5]];
+  btn('pNext','💌 가족에게 보내 맞혀 보게 하기',()=>name('누가 보내는 꽃인가요?','받는 사람에게 이렇게 보여요.','보내기',n=>{save.from=n;store();send(f,n)},'가족',save.from));btn('pA','그림으로 저장',()=>picture(a,`${dayT(day())} 마음 꽃`));btn('pB','꽃 다시 피우기',()=>start({kind:'own',v:daily()}));const h=$('goHome');h.hidden=false;ending();if(isNew){sfx.ok();party(70)}}
+function result(){const t=ans(P.t),n=P.n,link=P.link,g=P.a.slice(),v=P.v,hit=t.filter((x,i)=>x===g[i]).length,st=hit>4?3:hit>2?2:1,old=link&&save.fam.some(b=>b.f===P.t&&b.n===n);if(!old)save.pts+=st;if(link&&!old){save.fam.push({d:day(),f:P.t,n});if(save.fam.length>200)save.fam.shift()}store();
+  $('aM').textContent=hit?`여섯 개 가운데 ${CNT[hit]} 개 맞혔어요!`:"이번에는 모두 달랐어요!";$('aT').textContent=old?'전에 맞혀 본 꽃이라 별은 그대로예요.':'⭐'.repeat(st)+(hit>4?' 마음이 척척 통하네요!':hit>2?' 서로를 꽤 잘 알고 있네요!':' 새로 알게 된 것이 많네요!');$('aF').className='pair duo';$('aF').textContent='';[[t,`${n}의 진짜 꽃`],[g,'내가 짐작한 꽃']].forEach(([a,x])=>{const d=el('div');d.innerHTML=flower(a);d.append(x);$('aF').append(d)});$('aL').textContent=`${un(n)} 오늘 「${nameOf(t)}」을 피웠어요.`;$('aD').hidden=true;$('aC').hidden=false;$('aC').textContent='';
+  t.forEach((x,i)=>{const ok=x===g[i],l=el('li',undefined,ok?'ok':'');l.append(el('small',ASK[i][v[i]][0]),el('b',`${ok?'✓ ':''}${full(opt(i,v[i],x))}`));if(!ok)l.append(el('small',`내 짐작: ${full(opt(i,v[i],g[i]))}`));$('aC').append(l)});const miss=t.findIndex((x,i)=>x!==g[i]);$('aQ').textContent=miss<0?'어떻게 이렇게 잘 알았는지 비결을 들려주세요.':`"${opt(miss,v[miss],t[miss])[1]}" 쪽을 고른 까닭을 물어보세요.`;
+  if(link){btn('pNext','나도 꽃 피워 보내기',()=>$('bOwn').onclick());btn('pA','결과 알려 주기',async()=>heard(await share(`🌸 ${n}의 마음 꽃을 보고 여섯 개 가운데 ${hit?CNT[hit]+" 개":"하나도 못"} 맞혔어요! ${'⭐'.repeat(st)}\n${HOME}`)))}else{btn('pNext','바꿔서 한 번 더',()=>$('bDuo').onclick());btn('pA','꽃 그림 저장',()=>picture(t,`${n}의 마음 꽃`))}
+  btn('pB','처음으로',()=>home());$('goHome').hidden=true;ending();sfx.ok();party(hit>4?110:50)}
+async function share(txt){if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({text:txt});return 1}catch(e){if(e.name==='AbortError')return 0}}try{await navigator.clipboard.writeText(txt);return 2}catch(e){}const a=el('textarea');a.value=txt;(document.querySelector('.over:not([hidden])>div')||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok?2:3}
+const heard=x=>{if(x)say(['','보냈어요','복사했어요. 카톡에 붙여 넣으세요.','복사하지 못했어요. 화면을 사진으로 찍어 보내 주세요.'][x])};
+const send=async(f,n)=>heard(await share(`🌸 ${ga(n)} 오늘의 마음 꽃을 보냈어요!\n${un(n)} 무엇을 골랐을까요? 여섯 가지를 맞혀 보세요.\n${LINK}${f}.${encodeURIComponent(n)}`));
+function name(t,p,ok,f,none,v=''){$('nT').textContent=t;$('nP').textContent=p;$('nI').value=v;$('nI').placeholder='예: 할머니';$('nOk').textContent=ok;$('nOk').onclick=()=>{$('ask').hidden=true;f($('nI').value.trim().slice(0,8)||none)};$('ask').hidden=false;$('nI').focus()}
+$('nX').onclick=()=>$('ask').hidden=true;$('nI').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('nOk').click()};
+
+/* ── 꽃 그림 저장 ── */
+function card(a,t){return new Promise((ok,no)=>{const c=el('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),m=new Image();m.onload=()=>{const F=(w,s)=>g.font=`${w} ${s}px "Noto Sans KR","Malgun Gothic",sans-serif`;g.fillStyle='#f7e1e8';g.fillRect(0,0,1080,1350);g.textAlign='center';g.fillStyle='#3b2a22';F(900,60);g.fillText(t,540,100);g.drawImage(m,164,140,752,940);g.lineWidth=12;g.strokeStyle='#3b2a22';g.strokeRect(164,140,752,940);g.fillStyle='#c93a25';F(900,66);g.fillText(nameOf(a),540,1190);g.fillStyle='#5d4a3c';F(700,36);g.fillText('오호라 놀이터 · 오늘의 마음 꽃',540,1280);ok(c)};m.onerror=no;m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(flower(a))})}
+async function picture(a,t){try{const c=await card(a,t);c.toBlob(b=>{const l=el('a');l.href=URL.createObjectURL(b);l.download=t+'.png';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000);say('그림을 저장했어요.')})}catch(e){say('저장하지 못했어요. 화면을 사진으로 찍어 주세요.')}}
+
+/* ── 꽃밭 ── */
+$('bGard').onclick=()=>{view('gard');$('kN').textContent=save.bed.length?'꽃을 누르면 크게 볼 수 있어요.':'아직 꽃이 없어요. 오늘의 꽃부터 피워 보세요!';const B=$('beds');B.textContent='';for(const [t,l] of [['내 꽃',save.bed],['가족이 보낸 꽃',save.fam]]){if(!l.length)continue;const D=el('div',undefined,'beds');B.append(el('h2',`${t} ${l.length}송이`),D);[...l].reverse().forEach(b=>{const x=el('button'),a=ans(b.f),w=b.n?`${b.n}의 마음 꽃`:`${dayT(b.d)} 마음 꽃`;x.innerHTML=flower(a);x.append(b.n||dayT(b.d));x.setAttribute('aria-label',`${w}, ${nameOf(a)}`);x.onclick=()=>{$('sT').textContent=nameOf(a);$('sF').innerHTML=flower(a);$('sL').textContent=(b.n?b.n+' · ':'')+dayT(b.d);$('sSave').onclick=()=>picture(a,w);$('show').hidden=false;$('sX').focus()};D.append(x)})}};
+$('sX').onclick=()=>$('show').hidden=true;
+
+/* ── 받은 꽃 ── 주소: #f=<여섯 글자>.<이름> */
+function read(){const m=/^#f=([0-9ab]{6})\.(.{1,80})$/.exec(location.hash);if(!m)return null;try{const n=decodeURIComponent(m[2]).trim().slice(0,8);return n?{f:m[1],n}:null}catch(e){return null}}
+function open_(){letter=read();home();if(!letter&&location.hash.startsWith('#f='))say('꽃 주소가 잘렸어요. 다시 보내 달라고 해 보세요.')}
+addEventListener('hashchange',open_);
+{const h=el('button','처음으로');h.id='goHome';h.style.cssText='width:100%;margin-top:10px';h.onclick=()=>home();$('after').append(h)}
+
+/* ── 마스터 상장 ── */
+const cert=el('canvas');cert.width=1200;cert.height=850;
+function paint(){const g=cert.getContext('2d'),F=(w,s)=>g.font=`${w} ${s}px "Noto Sans KR","Malgun Gothic",sans-serif`,T=(s,y)=>g.fillText(s,600,y);g.fillStyle='#fffaf0';g.fillRect(0,0,1200,850);g.strokeStyle='#3b2a22';g.lineWidth=16;g.strokeRect(30,30,1140,790);g.strokeStyle='#c4527a';g.lineWidth=5;g.strokeRect(54,54,1092,742);
+  g.textAlign='center';g.fillStyle='#3b2a22';F(900,86);T('상  장',170);g.fillStyle='#c93a25';F(900,44);T('🏆 오늘의 마음 꽃 마스터',246);g.fillStyle='#3b2a22';F(900,70);T((save.who||'').trim()||'이름',352);g.beginPath();g.lineWidth=5;g.moveTo(370,380);g.lineTo(830,380);g.stroke();F(500,36);['위 사람은 내 마음을 살피고 가족의 마음에 귀 기울여','마음 꽃밭을 아름답게 가꾸었기에','오늘의 마음 꽃 마스터로 뽑아 이 상장을 드립니다.'].forEach((s,i)=>T(s,450+i*54));F(500,32);T(save.master||'',640);F(900,38);T('오호라 놀이터',704);F(500,27);T('코딩하는그랜파와 글로',748);$('aImg').src=cert.toDataURL('image/png')}
+function award(){$('aName').value=save.who;$('award').hidden=false;paint();$('aName').focus()}
+$('aName').oninput=()=>{save.who=$('aName').value;store();paint()};$('aX').onclick=()=>$('award').hidden=true;
+$('aSave').onclick=()=>{if(!save.who.trim()){$('aName').focus();return}cert.toBlob(b=>{const a=el('a');a.href=URL.createObjectURL(b);a.download='오늘의 마음 꽃_마스터상장.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+if(self===top&&live)$('toSite').hidden=false;
+open_();
+</script>
+</body>
+</html>
