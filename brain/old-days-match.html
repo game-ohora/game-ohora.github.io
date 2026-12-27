@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그 시절 짝 맞추기 | 오호라 놀이터</title>
+<meta name="description" content="가마솥과 전기밥솥, 맷돌과 믹서기. 옛날 물건과 요즘 물건의 짝을 찾는 카드 놀이예요. 둘이서 번갈아 할 수도 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--k:#3b2a22;--soft:#5d4a3c;--red:#c93a25;--yel:#ffe14d;--card:#fffaf0;--ok:#1f7a45;--bg:#f1e0bd}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--k);font:500 18px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+button{font:inherit;color:inherit;font-weight:700;cursor:pointer;border:3px solid var(--k);background:var(--card);border-radius:14px;min-height:48px;padding:8px 16px;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1f6fb8;outline-offset:2px}
+h1{font-size:34px;font-weight:900;line-height:1.2;text-align:center;margin:6px 0 2px}
+h2{font-size:22px;font-weight:900;margin:20px 0 8px}
+p{margin:0}.mid{text-align:center}.small{font-size:16px;color:var(--soft)}
+.big{display:block;width:100%;font-size:21px;font-weight:900;background:var(--k);color:#fff;padding:12px;margin:10px 0}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:10px}.top button{font-size:16px;padding:6px 11px;white-space:nowrap}.top a{color:var(--k);font-weight:700}.top .r{margin-left:auto;display:flex;gap:8px}
+.seg{display:grid;gap:8px;margin:10px 0}.s3{grid-template-columns:repeat(3,1fr)}.s2{grid-template-columns:1fr 1fr}.seg button{line-height:1.3;padding:9px 4px}.seg small{display:block;font-weight:500;font-size:15px}
+button[aria-pressed=true]{background:var(--yel);box-shadow:0 4px 0 var(--k)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:14px}.cards button{padding:0 0 8px;overflow:hidden;border-width:4px;border-radius:18px;line-height:1.3}.cards svg{display:block;width:100%;border-bottom:4px solid var(--k);margin-bottom:6px}.cards small{display:block;font-size:17px;letter-spacing:1px;color:#8a5a00}
+.make{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin-top:14px;border-width:4px;border-radius:20px;background:#ffe9b8}.make i{font-style:normal;font-size:40px;line-height:1}.make b{display:block;font-size:21px;font-weight:900;line-height:1.3}.make span{font-weight:500;font-size:16px}
+.rank{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:12px 14px;margin:14px 0}.rank .now{font-size:21px;font-weight:900}
+.shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;margin-top:8px;font-size:28px;line-height:1.15}.shelf small{display:block;font-size:14px;font-weight:700}.shelf .no{opacity:.38;filter:grayscale(1)}
+.gauge{height:14px;border:3px solid var(--k);border-radius:9px;background:#fff;overflow:hidden;margin-top:8px}.gauge i{display:block;height:100%;background:var(--red)}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.head button{padding:4px 10px;font-size:16px;white-space:nowrap}.head .n{background:var(--k);color:#ffdf3d;border-radius:12px;padding:5px 11px;font-weight:900;white-space:nowrap}.head .st{margin-left:auto;font-size:21px;letter-spacing:1px;white-space:nowrap}
+.answer{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:14px;margin:12px auto 0;max-width:760px}.answer .m{font-size:23px;font-weight:900;color:var(--red);text-align:center;outline:0}
+.talk{border-top:3px dashed #d9c6a0;margin-top:10px;padding-top:10px}.talk b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{line-height:1.3}
+.over{position:fixed;inset:0;background:rgba(40,32,24,.66);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}.over>div{background:var(--card);border:5px solid var(--k);border-radius:24px;padding:20px 18px;width:100%;max-width:500px;max-height:calc(100dvh - 28px);overflow:auto}.over h2{text-align:center;margin:0 0 6px;font-size:25px}.face{font-size:82px;text-align:center;line-height:1.2}
+input,textarea{font:inherit;width:100%;padding:10px;border:3px solid var(--k);border-radius:12px;margin:4px 0;background:#fff;color:var(--k)}label{font-weight:700}
+#aImg{width:100%}#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.finding #toast{bottom:auto;top:10px}#toast{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:#fff;border-radius:14px;padding:11px 18px;font-weight:700;z-index:30;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media(max-width:480px){main{padding:8px 10px 32px}h1{font-size:30px}.head{gap:6px}.head button{padding:4px 8px}.head .st{font-size:18px;letter-spacing:0}.cards{grid-template-columns:1fr 1fr;gap:10px}}
+/* 짝 맞추기 */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}.steps button{padding:8px 0;line-height:1.25;font-size:20px;font-weight:900}.steps small{display:block;font-size:15px;color:#8a5a00}
+.kind button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;font-size:17px}.kind div{display:flex;justify-content:center}.kind svg{width:44px;height:44px}.kind .w{font-weight:900;font-size:14px;align-self:center;background:#fff;border:2px solid var(--k);border-radius:7px;padding:2px 4px}
+.clock{flex:none;min-width:56px;height:40px;border-radius:12px;border:3px solid var(--k);background:#fff;font-weight:900;font-size:17px;line-height:34px;text-align:center;color:var(--ok);font-variant-numeric:tabular-nums}.clock.hot{color:#fff;background:var(--red)}
+#msg{background:var(--card);border:3px solid var(--k);border-radius:14px;padding:7px 12px;font-size:17px;line-height:1.4;min-height:70px;display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:9px}#msg span{flex:1}#msg button{flex:none;background:var(--yel);padding:6px 12px}
+#deck{display:grid;gap:7px;justify-content:center}
+#deck button{all:unset;box-sizing:border-box;position:relative;border:3px solid var(--k);border-radius:12px;background:#9c4a34;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;font-weight:900;text-align:center;line-height:1.1}
+#deck button::before{content:"";position:absolute;inset:5px;border:2px dashed #f3c98d;border-radius:7px}#deck button::after{content:"✿";color:#f3c98d;font-size:calc(var(--c)*.42)}
+#deck .up::before,#deck .up::after{display:none}#deck .old{background:#fdeed0}#deck .now{background:#dff0fb}#deck .word{background:#fff;font-size:calc(var(--c)*.2);padding:4px;word-break:keep-all}
+#deck svg{width:78%;height:auto;display:block}#deck .only svg{width:90%}#deck i{font-style:normal;font-size:max(12px,calc(var(--c)*.125));white-space:nowrap;letter-spacing:-.07em}
+#deck .ok{box-shadow:inset 0 0 0 4px #3f9a5c;cursor:default}#deck .ok.p0{box-shadow:inset 0 0 0 5px #e8553f}#deck .ok.p1{box-shadow:inset 0 0 0 5px #2f7fc0}#deck .miss{box-shadow:inset 0 0 0 4px #d08a2a}
+#deck button:focus-visible{outline:4px solid #1f6fb8;outline-offset:1px}
+.move #deck .up:not(.ok){animation:flip .25s ease-out}.move #deck .new{animation:joy .5s}@keyframes flip{from{transform:scaleX(.1)}}@keyframes joy{40%{transform:scale(1.08)}}
+.duo{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;white-space:nowrap;text-align:center;font-weight:900;font-size:18px}.duo div{border:3px solid var(--k);border-radius:12px;padding:5px;background:#fff;opacity:.55}.duo .on{opacity:1;box-shadow:0 0 0 4px var(--yel)}.duo .a{color:#c03a26}.duo .b{color:#1c62ad}
+.story{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-align:left}.story .p{display:flex;align-items:center;font-weight:900;font-size:20px}.story svg{width:72px;height:72px}
+.book{display:grid;gap:10px;margin-top:12px}.book>div{background:var(--card);border:3px solid var(--k);border-radius:16px;padding:10px 12px}.book h2{margin:0 0 4px;font-size:19px}.book .no{opacity:.6;text-align:center}
+@media(min-width:760px),(orientation:landscape) and (min-width:560px){#play{width:min(1100px,calc(100vw - 28px));margin-left:50%;transform:translateX(-50%)}.steps button{padding:10px 0}}
+@media(max-width:480px){.steps{grid-template-columns:repeat(3,1fr)}.timed #hT{display:none}}
+@media(max-height:430px){#msg{min-height:44px;padding:3px 12px;margin-bottom:7px}#msg button{padding:3px 12px}}
+@media(max-width:410px){.duo{font-size:16px;gap:6px}.head .n{font-size:16px;padding:5px 8px}.head .st{font-size:16px}.clock{min-width:50px;font-size:16px}.kind button{font-size:16px}.story{grid-template-columns:1fr}.story .p{justify-content:center}}
+@media(max-width:374px){#hT{display:none}.steps{gap:5px}.kind svg{width:36px;height:36px}.kind .w{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+ <section id="home">
+  <div class="top"><a id="toSite" href="https://game.ohora.ai.kr/" hidden>🏠 오호라 놀이터</a><div class="r"><button id="bMute"></button><button id="bMove"></button></div></div>
+  <h1>그 시절 짝 맞추기</h1><p class="mid">카드를 두 장씩 뒤집어<br>옛날 물건의 짝을 찾아요.</p>
+  <div class="seg s3 kind" id="kind" role="group" aria-label="짝의 종류"></div><p class="mid small" id="kT"></p>
+  <div class="seg s3" id="mode" role="group" aria-label="하는 방법"><button>😊 느긋하게<small>혼자 천천히</small></button><button>⏰ 도전하기<small>시간 안에! 👑</small></button><button>👫 둘이서<small>번갈아 해요</small></button></div>
+  <h2>카드 수 고르기</h2><div class="steps" id="steps"></div>
+  <button class="make" id="bBook"><i>📖</i><div><b>그 시절 이야기책</b><span id="bookT"></span></div></button>
+  <div class="rank" id="rank"></div>
+  <p class="small mid">별과 이야기책은 이 기기에만 저장돼요.</p>
+ </section>
+ <section id="play" hidden>
+  <div class="head"><button id="pBack" aria-label="그만하고 처음으로">← 처음</button><span class="n" id="pN"></span><div class="duo" id="duo" hidden><div class="a"></div><div class="b"></div></div><div class="clock" id="clock" role="timer" aria-label="남은 시간" hidden></div><span class="st" id="pSt" role="img"></span><button id="pHint" aria-label="다시 보기">👀<span id="hT"> 다시 보기</span></button></div>
+  <div id="msg"><span id="mTx" role="status"></span><button id="mGo" hidden>시작!</button></div>
+  <div id="deck" role="group" aria-label="카드"></div>
+  <div id="after" hidden><div class="answer"><div class="m" id="aM" tabindex="-1"></div><p class="mid small" id="aT"></p><div class="talk"><div class="story"><div class="p" id="aP"></div><div><p id="aS"></p><p style="margin-top:6px"><b>함께 이야기해요</b><br><span id="aQ"></span></p></div></div></div></div>
+   <div style="max-width:760px;margin:auto"><button class="big" id="pNext"></button><div class="two"><button id="pAgain">한 번 더 하기</button><button id="pShare">결과 알리기</button></div></div></div>
+ </section>
+ <section id="book" hidden><div class="top"><button id="kBack">← 처음으로</button></div><h1>그 시절 이야기책</h1><p class="mid" id="kN"></p><div class="book" id="pages"></div></section>
+</main>
+<div class="over" id="medal" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><div class="face" id="mI"></div><h2 id="mT"></h2><p class="mid" id="mP"></p><button class="big" id="mOk"></button></div></div>
+<div class="over" id="award" hidden role="dialog" aria-modal="true" aria-label="마스터 상장"><div><img id="aImg" alt="그 시절 짝 맞추기 마스터 상장"><label for="aName">상장에 넣을 이름</label><input id="aName" maxlength="10" autocomplete="off" placeholder="이름을 적어 주세요"><button class="big" id="aSave">상장을 사진으로 저장</button><button id="aX" style="width:100%">닫기</button></div></div>
+<canvas id="fx" width="1" height="1" aria-hidden="true"></canvas><div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const KEY='ohora-old-days-match',HOME='https://game.ohora.ai.kr/play.html?g=old-days-match';
+/* ── 그림 ──  모두 100×100 칸에 새로 그림. 짝마다 [옛것 이름, 요즘 것 이름, 하는 일, 이야기, 이야깃거리, 옛것 그림, 요즘 것 그림] */
+const K='#3b2a22',sw=`stroke="${K}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
+const R=(x,y,w,h,f,q=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${sw}/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${sw}/>`,O=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,B=(x,y,w,h,f,q=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${sw}/>`,Q=(d,f)=>`<path d="${d}" fill="${f}" ${sw}/>`,L=(d,w=3.5,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,LL=(d,w,c)=>L(d,w+6)+L(d,w,c);
+const each=(n,f)=>[...Array(n).keys()].map(f).join('');
+const THINGS=[
+['가마솥','전기밥솥','밥을 짓는','솥 바닥에 눌어붙은 누룽지에 물을 붓고 끓이면 구수한 숭늉이 되었어요.','누룽지를 어떻게 드시는 것을 가장 좋아하셨나요?',
+ L('M36 14q-6 -5 0 -10M62 14q-6 -5 0 -10',3.5,'#b9a68c')+Q('M34 97Q30 86 38 80Q42 88 48 76Q56 84 57 80Q68 88 64 97Z','#f2802e')+Q('M14 48H86Q84 82 50 82T14 48Z','#55555e')+Q('M20 42Q24 24 50 24T80 42Z','#77777f')+R(43,16,14,9,'#a86d3d')+R(7,41,86,9,'#45454d',4),
+ R(14,26,72,60,'#fbfbfb',20)+L('M15 46H85')+R(37,17,26,10,'#c9ced6',5)+R(32,54,36,15,'#8fd0c0')+L('M40 62h8M53 62h7',3)+O(42,78,3.6,'#e8553f')+O(58,78,3.6,'#4a9d5b')],
+['다이얼전화','스마트폰','멀리 있는 사람과 이야기하는','숫자 구멍에 손가락을 넣고 드르륵 돌려서 전화를 걸었어요.','지금도 외우고 있는 옛날 전화번호가 있나요?',
+ Q('M18 86Q16 56 34 46H66Q84 56 82 86Z','#5b6b8c')+C(50,67,17,'#fff6e0')+each(9,i=>O(50+11*Math.cos(i*.62-1.2),67+11*Math.sin(i*.62-1.2),2.5,K))+O(50,67,3.5,'#e8553f')+Q('M8 42Q8 20 50 20T92 42Q92 48 84 48H76Q70 48 70 40Q64 34 50 34T30 40Q30 48 24 48H16Q8 48 8 42Z','#5b6b8c'),
+ R(28,6,44,88,'#3a3f4c',9)+B(33,14,34,66,'#bfe3f7')+each(9,i=>B(36+i%3*10,20+(i/3|0)*12,8,8,['#e8553f','#ffcf3f','#4a9d5b','#4d9fd6','#f28aa0','#8f6fc0','#f2802e','#3aa8a0','#fff'][i]))+C(50,64,8,'#4a9d5b')+L('M46 62q4 6 8 3',3,'#fff')+O(50,87,3,'#fff')],
+['빨래판','세탁기','빨래를 하는','울퉁불퉁한 판에 비누칠한 빨래를 박박 비벼서 때를 뺐어요.','빨래를 도와 드렸던 기억이 있나요?',
+ R(22,6,56,88,'#d9a05b',7)+R(30,28,40,58,'#f5d49a',3)+each(6,i=>L(`M34 ${37+i*8.5}q4 -5 8 0t8 0t8 0t8 0`,3,'#a86d3d'))+R(38,12,24,11,'#8fd0c0',5),
+ R(14,7,72,86,'#fbfbfb',8)+L('M14 26H86')+R(58,12,20,8,'#8fd0c0',3)+O(25,16.5,4,'#e8553f')+O(37,16.5,4,'#4d9fd6')+C(50,59,25,'#c9ced6')+C(50,59,17,'#bfe3f7')+Q('M34 62q8 -7 16 0t16 0Q64 76 50 76T34 62Z','#4d9fd6')],
+['부채','선풍기','시원한 바람을 내는','한여름 밤이면 할머니가 손주 곁에서 부채를 부쳐 주셨어요.','더운 여름밤을 어떻게 보내셨나요?',
+ LL('M50 66V92',5,'#c98a4b')+Q('M50 72C20 70 8 46 16 28C24 10 40 6 50 6S76 10 84 28C92 46 80 70 50 72Z','#fff1cf')+L('M50 70V10M50 70L28 14M50 70L72 14M50 70L15 34M50 70L85 34',2,'#d9b779')+O(50,34,6,'#ffcf3f')+each(5,i=>O(50+12*Math.sin(i*1.257),34-12*Math.cos(i*1.257),7,'#e8553f'))+O(50,34,5,'#ffe14d'),
+ LL('M50 66V86',5,'#4d9fd6')+E(50,90,26,6,'#4d9fd6')+C(50,38,32,'#f2f9fd')+each(3,i=>`<g transform="rotate(${i*120} 50 38)">${Q('M50 38C36 30 36 12 50 12C62 14 60 28 50 38Z','#7fc3ea')}</g>`)+C(50,38,6,'#e8553f')],
+['주판','계산기','셈을 하는','"일 원이요, 이 원이요" 부르는 소리에 맞춰 알을 튕기며 셈을 했어요.','셈을 빨리 하는 나만의 비결이 있나요?',
+ R(5,20,90,62,'#c98a4b',5)+R(13,28,74,46,'#fff6e0',2)+each(6,i=>L(`M${21+i*11.6} 29V73`,2,'#a86d3d'))+L('M14 44H86',4)+each(6,i=>{const x=21+i*11.6,u=i%2?39:34;return [u,...(i%3?[51,60,68]:[56,63,69.5])].map(y=>`<ellipse cx="${x}" cy="${y}" rx="5.2" ry="3.3" fill="#8a3f22"/>`).join('')}),
+ R(22,5,56,90,'#5b6b8c',8)+R(30,13,40,19,'#d7ecc4',3)+`<text x="66" y="29" font-size="17" font-weight="900" text-anchor="end" fill="${K}">128</text>`+each(12,i=>B(30+i%3*14.5,39+(i/3|0)*12.8,11,9,i===11?'#f2802e':i%3===2?'#ffcf3f':'#fff',3))],
+['호롱불','전등','어두운 곳을 밝히는','석유를 담은 작은 그릇에 심지를 꽂고 불을 붙여 밤을 밝혔어요.','전기가 나갔던 밤의 기억이 있나요?',
+ O(50,32,27,'#fff0a8')+Q('M50 10Q66 32 50 46Q34 32 50 10Z','#ffb52e')+O(50,37,5,'#fff6d0')+L('M50 46V54',4)+R(42,53,16,9,'#c9ced6',2)+Q('M42 62Q20 66 22 80Q24 92 50 92T78 80Q80 66 58 62Z','#e9eef2')+L('M34 76q16 8 32 0',3,'#4d7fb8'),
+ L('M50 3V9M15 17l5 5M85 17l-5 5M5 46h7M88 46h7',4,'#f2a02e')+Q('M50 15C30 15 22 30 24 44C26 56 38 58 39 70H61C62 58 74 56 76 44C78 30 70 15 50 15Z','#ffe14d')+L('M42 46l5 -6l6 6l5 -6M47 48V69M53 48V69',2.5)+R(38,70,24,17,'#c9ced6',4)+L('M39 78H61')+L('M46 92h8',5)],
+['맷돌','믹서기','곡식을 곱게 가는','두 돌 사이에 불린 콩을 넣고 돌려서, 곱게 간 콩으로 두부를 만들었어요.','집에서 두부나 떡을 만들어 본 적이 있나요?',
+ Q('M8 64V76Q10 92 50 92T92 76V64Z','#9aa0a8')+E(50,64,42,14,'#b9bec5')+Q('M18 42V58Q20 70 50 70T82 58V42Z','#8a9098')+E(50,42,32,12,'#c4c9cf')+E(46,42,8,3.5,'#5b5b64')+LL('M72 40V14',5,'#c98a4b')+each(5,i=>O(38+i*4,38+i%2*5,2.4,'#f0c44f')),
+ Q('M28 16H72L65 60H35Z','#e2f3fa')+B(34.5,34,31,24,'#f28a5a',0)+L('M28 16H72L65 60H35Z')+R(25,7,50,10,'#5b6b8c',4)+L('M71 24q15 2 10 16t-13 8',5)+Q('M34 60H66L74 93H26Z','#5b6b8c')+C(50,77,7,'#ffcf3f')+O(41,28,2.5,'#fff')],
+['고무신','운동화','발에 신는','비 오는 날에도 물이 새지 않았고, 냇가에서는 배처럼 띄우고 놀았어요.','새 신을 처음 신던 날이 기억나나요?',
+ [[8,-22],[0,14]].map(([x,y])=>`<g transform="translate(${x} ${y})">${Q('M6 56Q4 44 16 42Q32 38 42 50Q56 58 76 54Q86 50 90 56Q92 70 76 74H22Q8 74 6 56Z','#fdfdfd')+Q('M12 50Q24 42 36 52Q26 58 12 50Z','#d9c8ae')+L('M52 60q14 4 26 -1',2.5,'#b9a68c')}</g>`).join(''),
+ Q('M10 34Q20 42 34 30L54 52Q88 54 92 70V78H8Q6 54 10 34Z','#4d9fd6')+Q('M70 57Q90 60 92 72V78H72Q66 66 70 57Z','#fff')+R(5,76,90,12,'#fff',6)+L('M38 42l9 -6M44 49l9 -6M51 55l8 -6',4,'#fff')+L('M16 62q14 6 30 0',4,'#ffe14d')],
+['연탄','가스레인지','불을 피우는','구멍을 잘 맞춰 갈아야 불이 꺼지지 않아서, 자다가도 일어나 연탄을 갈았어요.','추운 겨울에 가장 따뜻했던 자리는 어디였나요?',
+ Q('M14 36V76Q16 94 50 94T86 76V36Z','#4b4b54')+E(50,36,36,17,'#6b6b76')+[[50,36],[32,36],[68,36],[41,28],[59,28],[41,44.5],[59,44.5]].map(a=>`<ellipse cx="${a[0]}" cy="${a[1]}" rx="4.8" ry="3" fill="#ff8a3c"/>`).join('')+L('M38 12q-6 -5 0 -9M60 12q-6 -5 0 -9',3.5,'#e8553f'),
+ Q('M16 47q-3 -10 4 -14q1 5 5 -4q6 4 5 9q4 -3 4 9Z','#4d9fd6')+R(48,22,40,24,'#e8553f',5)+L('M46 22H90',5)+O(68,17,4,K)+R(5,47,90,38,'#e9ecef',6)+L('M12 47H40M50 47H88',6)+C(28,68,8,'#fff')+C(72,68,8,'#fff')+L('M28 68V62M72 68l5 -4')+B(43,63,14,9,'#8fd0c0',2)],
+['흑백 TV','요즘 TV','방송을 보는','텔레비전이 있는 집에 온 동네 사람이 모여 함께 보았어요.','온 가족이 함께 보던 방송은 무엇이었나요?',
+ L('M50 22L34 4M50 22L68 4',4)+L('M22 80L16 94M78 80L84 94',6)+R(6,21,88,60,'#b5763f',8)+R(13,29,54,44,'#d5d8da',12)+O(40,45,8,'#8f949c')+L('M26 70q14 -24 28 0',9,'#8f949c')+C(80,39,6.5,'#fff1cf')+C(80,57,6.5,'#fff1cf')+L('M80 39l3 -4M80 57v-5'),
+ L('M34 90H66M50 78V89',5)+R(3,16,94,62,'#2f333d',4)+B(8,21,84,52,'#7fcdf0')+B(8,60,84,13,'#7cc46b',0)+Q('M20 60L40 34L58 60Z','#5aa66a')+Q('M48 60L64 42L80 60Z','#7bbf82')+O(78,32,6.5,'#ffe14d')],
+['책보','책가방','책을 넣어 다니는','책을 보자기에 싸서 허리나 어깨에 메고 학교까지 걸어 다녔어요.','학교 가는 길에는 무엇이 있었나요?',
+ R(24,34,52,14,'#fff6e0',2)+L('M27 41H73',2,'#b9a68c')+Q('M50 40Q28 14 14 24Q14 40 50 44Q86 40 86 24Q72 14 50 40Z','#f2805e')+Q('M8 54Q50 34 92 54L86 86Q50 96 14 86Z','#e8553f')+C(50,44,7,'#f2805e')+[[28,64],[50,72],[72,64],[38,82],[62,82]].map(a=>O(a[0],a[1],4.5,'#ffe14d')).join(''),
+ L('M36 26Q36 8 50 8T64 26',6)+R(10,50,16,34,'#3f86bd',6)+R(74,50,16,34,'#3f86bd',6)+R(20,22,60,72,'#4d9fd6',18)+L('M22 46Q50 54 78 46')+R(30,58,40,28,'#9fd3f2',7)+L('M34 67H66')+O(50,40,5,'#ffe14d')],
+['싸리비','청소기','깨끗하게 쓰는','싸리나무 가지를 묶어 만든 빗자루로 아침마다 마당을 쓸었어요.','어릴 때 맡아서 하던 집안일은 무엇이었나요?',
+ LL('M74 8L54 48',6,'#c98a4b')+Q('M46 44L62 51L70 93H10Z','#d9a05b')+L('M48 58L24 90M52 60L38 90M56 60L52 90M59 60L63 90',2.5,'#a86d3d')+L('M43 50L62 58',5,'#e8553f'),
+ LL('M42 62C46 34 58 14 74 18L84 80',5,'#8f949c')+Q('M8 78Q8 56 30 56H46Q58 60 58 78V84H8Z','#e8553f')+C(20,86,8,'#5b6b8c')+C(46,86,8,'#5b6b8c')+O(30,69,5,'#ffe14d')+R(68,81,30,11,'#5b6b8c',4)]
+];
+const svg=(i,k)=>`<svg viewBox="-3 -3 106 106" aria-hidden="true">${THINGS[i][5+k]}</svg>`;
+const KIND=[['같은 그림','똑같은 그림 두 장을 찾아요. 처음이라면 여기부터!'],['그림과 이름','그림과 그 물건의 이름을 짝지어요.'],['옛날과 오늘','같은 일을 하는 옛날 물건과 요즘 물건을 짝지어요.']];
+const PAIRS=[3,4,6,8,10,12],TOTAL=54;
+const RANK=[[0,'🌱','새싹'],[6,'🥉','브론즈'],[15,'🥈','실버'],[26,'🥇','골드'],[38,'💎','플래티넘'],[48,'🏆','마스터']];
+const PRAISE=['','짝을 찾는 재미를 알았어요!','카드 자리를 척척 기억해요!','옛날과 오늘을 잘 이어 주네요!','마스터가 바로 눈앞이에요!','어디에 숨어도 짝을 찾아내는 진짜 마스터예요!'];
+let save={star:{},crown:{},best:{},book:{},seen:{},kind:0,mode:0,mute:0,rank:0,who:''};
+try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let calm=save.fx===undefined?matchMedia('(prefers-reduced-motion: reduce)').matches:!save.fx;const live=/ohora/.test(location.hostname);
+
+/* ── 소리와 꽃종이 ── */
+let ac;function tone(f,t=0,l=.2,v=.12,type='triangle'){if(save.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+l);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+l+.02)}catch(e){}}
+const NOTE=[523,587,659,784,880,1047,1175],sfx={hit(n){tone(NOTE[n%7],0,.3);tone(NOTE[n%7]*1.5,.09,.35)},no(){tone(260,0,.18,.08,'sine')},ok(){[784,1047,1319,1568].forEach((f,i)=>tone(f,.25+i*.11,.4))},tick(h){tone(h?1500:1200,0,.06,.09,'square')},up(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.1,.45))},tap(){tone(620,0,.08,.08)}};
+let bits=[],last=0;function party(n){if(calm)return;const C=['#e8453a','#4d9fd6','#ffe14d','#ffffff','#f28aa0'];for(let i=0;i<n;i++)bits.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*50,vy:170+Math.random()*130,r:Math.random()*6,w:(Math.random()-.5)*6,s:8+Math.random()*8,c:C[i%5]});last=performance.now();requestAnimationFrame(fall)}
+function fall(now){const f=$('fx'),d=Math.min(.05,Math.max(0,now-last)/1000);last=now;f.width=innerWidth;f.height=innerHeight;const g=f.getContext('2d');for(const p of bits){p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.w*d;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}bits=bits.filter(p=>p.y<innerHeight+30);if(bits.length)requestAnimationFrame(fall);else f.width=f.height=1}
+let tid;const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,2600)};
+
+/* ── 별과 등급 ── */
+const id=(s,l)=>s+'-'+l,starOf=(s,l)=>save.star[id(s,l)]||0,stars=()=>Object.values(save.star).reduce((a,b)=>a+b,0),S3=n=>'★'.repeat(n)+'☆'.repeat(3-n),rankOf=n=>{let r=0;RANK.forEach((x,i)=>{if(n>=x[0])r=i});return r};
+function checkRank(){const r=rankOf(stars());if(r<=save.rank)return;save.rank=r;if(r===5&&!save.master){const n=new Date();save.master=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}store();$('mI').textContent=RANK[r][1];$('mT').textContent=r===5?'마스터가 되었어요!':RANK[r][2]+' 메달을 받았어요!';$('mP').textContent=PRAISE[r];$('mOk').textContent=r===5?'상장 받기':'좋아요!';$('mOk').onclick=()=>{$('medal').hidden=true;if(r===5)award();else $('aM').focus({preventScroll:true})};$('medal').hidden=false;$('mOk').focus();party(r===5?170:80);sfx.up()}
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},sayT=n=>n<60?`${n}초`:`${n/60|0}분${n%60?` ${n%60}초`:''}`;
+const jong=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c%28>0},un=w=>w+(jong(w)?'은':'는'),wa=w=>w+(jong(w)?'과':'와');
+
+/* ── 첫 화면 ── */
+function view(v){for(const s of ['home','play','book'])$(s).hidden=s!==v;$('toast').hidden=true;if(v!=='play'){clearInterval(ck);clearTimeout(wt);P=null}scrollTo(0,0);document.body.classList.toggle('move',!calm)}
+KIND.forEach((k,i)=>{const b=el('button'),d=el('div');d.innerHTML=[svg(6,0)+svg(6,0),svg(6,0)+'<span class="w">맷돌</span>',svg(6,0)+svg(6,1)][i];b.append(d,k[0]);b.onclick=()=>pick('kind',i);$('kind').append(b)});
+[...$('mode').children].forEach((b,i)=>b.onclick=()=>pick('mode',i));function pick(k,i){save[k]=i;store();const y=scrollY;home();scrollTo(0,y);sfx.tap()}
+function home(){view('home');$('bMute').textContent=save.mute?'🔊 소리 켜기':'🔇 소리 끄기';$('bMove').textContent=calm?'▶ 움직임 켜기':'⏸ 움직임 끄기';for(const k of ['kind','mode'])[...$(k).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===save[k]));$('kT').textContent=KIND[save.kind][1];
+  $('steps').textContent='';PAIRS.forEach((n,l)=>{const s=starOf(save.kind,l),w=save.crown[id(save.kind,l)],b=el('button',`${n*2}장`);b.append(el('small',save.mode===2?'👫':S3(s)));if(w&&save.mode!==2)b.append(el('small','👑'));b.setAttribute('aria-label',`카드 ${n*2}장, 별 ${s}개${w?', 왕관':''}`);b.onclick=()=>begin(save.kind,l);$('steps').append(b)});
+  $('bookT').textContent=`모은 이야기 ${Object.keys(save.book).length}/${THINGS.length}개`;
+  const q=stars(),g=rankOf(q),nx=RANK[g+1],W=$('rank');W.textContent='';W.append(el('div',`${RANK[g][1]} 내 등급: ${RANK[g][2]}`,'now'),el('div',`별 ${q}/${TOTAL}개`+(nx?` · ${nx[0]-q}개 더 모으면 ${nx[2]}`:' · 최고 등급이에요!'),'small'));const G=el('div',undefined,'gauge'),i=el('i');i.style.width=(nx?(q-RANK[g][0])/(nx[0]-RANK[g][0])*100:100)+'%';G.append(i);const s=el('div',undefined,'shelf');RANK.forEach((x,j)=>{const e=el('div',x[1],j>g?'no':'');e.append(el('small',x[2]));s.append(e)});W.append(G,s);if(g===5){const b=el('button','🏆 마스터 상장 보기');b.style.cssText='width:100%;margin-top:10px';b.onclick=award;W.append(b)}}
+$('bMute').onclick=()=>{save.mute=save.mute?0:1;store();home();sfx.tap()};$('bMove').onclick=()=>{calm=!calm;save.fx=calm?0:1;store();home();party(50)};$('pBack').onclick=$('kBack').onclick=home;
+$('bBook').onclick=()=>{view('book');const n=Object.keys(save.book).length;$('kN').textContent=n===THINGS.length?'열두 가지 이야기를 모두 모았어요! 👏':`짝을 찾을 때마다 이야기가 모여요. (${n}/${THINGS.length})`;$('pages').textContent='';THINGS.forEach((t,i)=>{const d=el('div');if(save.book[i]){d.append(el('h2',`${wa(t[0])} ${t[1]}`));const s=el('div',undefined,'story'),p=el('div',undefined,'p'),x=el('div');p.innerHTML=svg(i,0)+'→'+svg(i,1);x.append(el('p',t[3]));const a=el('p',t[4]);a.style.cssText='color:var(--ok);font-weight:700;margin-top:4px';x.append(a);s.append(p,x);d.append(s)}else{d.className='no';d.textContent='❔ 아직 못 만난 이야기'}$('pages').append(d)})};
+
+/* ── 놀이 ── */
+let P=null,ck=0,wt=0,ctl=0;                     // {s 종류, l 단계, n 짝 수, cards[{i 물건, k 0옛것 1요즘 것 2이름}], up 뒤집은 카드, ok{카드:누가}, tries, looks 다시 본 수, state 'show'|'play'|'wait'|'over', turn, sc}
+const duo=()=>P.mode===2,limit=n=>12+n*10,starNow=()=>Math.max(1,(P.tries<=P.n*2?3:P.tries<=P.n*3?2:1)-P.looks);
+function begin(s,l){view('play');bits=[];const n=PAIRS[l],set=mix([...THINGS.keys()]).sort((a,b)=>(save.seen[a]||0)-(save.seen[b]||0)).slice(0,n);set.forEach(i=>save.seen[i]=(save.seen[i]||0)+1);store();
+  P={s,l,n,mode:save.mode,set,cards:mix(set.flatMap(i=>[{i,k:0},{i,k:s===0?0:s===1?2:1}])),up:[],ok:{},fresh:[],tries:0,looks:0,state:'show',turn:0,sc:[0,0],sec:0,lim:save.mode===1?limit(n):0};
+  $('after').hidden=true;$('msg').hidden=false;$('clock').hidden=!P.lim;$('clock').textContent=P.lim+'초';$('clock').className='clock';$('play').classList.toggle('timed',P.lim>0);$('duo').hidden=!duo();$('pN').hidden=duo();$('pHint').hidden=duo();$('pSt').hidden=duo();$('deck').textContent='';P.cards.forEach((c,i)=>{const b=el('button');b.onclick=()=>flip(i);$('deck').append(b)});
+  const sec=Math.round(3+n*.9);tell(`자리를 잘 보아 두세요. ${sec}초 뒤에 뒤집혀요.`,true);draw();size();const end=performance.now()+sec*1000;ctl=performance.now();clearInterval(ck);ck=setInterval(()=>{if(!P)return;const t=performance.now(),d=(t-ctl)/1000;ctl=t;if(P.state==='show'&&!P.peek){const r=Math.ceil((end-t)/1000);if(r<=0)go();else if(r!==P.r){P.r=r;$('mTx').textContent=`자리를 잘 보아 두세요. ${r}초 뒤에 뒤집혀요.`}}else tick(d)},200)}
+function go(){if(!P||P.state!=='show')return;P.state='play';tell(duo()?'🔴 빨강부터 시작해요. 카드를 두 장 뒤집어요.':'카드를 두 장 뒤집어 짝을 찾아요.');draw();sfx.tap()}$('mGo').onclick=go;
+const tell=(t,b)=>{$('mTx').textContent=t;$('mGo').hidden=!b};
+function tick(d){if(P.state==='over'||document.hidden)return;if(P.state!=='show')P.sec+=Math.min(d,1);const c=$('clock');c.hidden=!P.lim;if(!P.lim)return;const r=Math.ceil(P.lim-P.sec);if(r<=0){P.lim=0;c.hidden=true;tell('⏰ 왕관은 다음에 도전해요. 이제 느긋하게 끝까지 찾아보세요!');tone(523,0,.4);return}if(r===P.cr)return;P.cr=r;c.textContent=r+'초';c.className='clock'+(r<=10?' hot':'');if(r<=10&&P.state!=='show')sfx.tick(r<=3)}
+// 화면에 다 들어가면서 카드가 가장 커지는 줄 수를 고른다
+function size(){if(!P)return;const D=$('deck'),W=$('play').clientWidth,top=D.getBoundingClientRect().top+scrollY,H=Math.max(200,innerHeight-top-12),n=P.cards.length;let best=[0,1];for(let c=2;c<=n;c++){if(n%c)continue;const r=n/c,w=Math.min((W-7*(c-1))/c,(H-7*(r-1))/r/1.12,190);if(w>best[0])best=[w,c]}const w=Math.max(62,best[0]|0);D.style.setProperty('--c',w+'px');D.style.gridTemplateColumns=`repeat(${best[1]},${w}px)`;D.style.gridAutoRows=w*1.12+'px'}
+addEventListener('resize',size);
+const nameOf=c=>THINGS[c.i][c.k===1?1:0];
+function draw(){const all=P.state==='show';P.cards.forEach((c,i)=>{const b=$('deck').children[i],up=all||P.up.includes(i)||i in P.ok,cl=[];if(up){cl.push('up',c.k===2?'word':c.k?'now':'old');if(P.s===1&&c.k===0)cl.push('only')}if(i in P.ok){cl.push('ok');if(duo())cl.push('p'+P.ok[i]);if(P.fresh.includes(i))cl.push('new')}else if(P.state==='wait'&&P.up.includes(i))cl.push('miss');b.className=cl.join(' ');
+    const key=up?1:0;if(b.dataset.u!==String(key)){b.dataset.u=key;b.innerHTML=!up?'':c.k===2?'':svg(c.i,c.k);if(up&&c.k===2)b.textContent=nameOf(c).replace('얼전','얼 전');else if(up&&P.s!==1)b.append(el('i',nameOf(c)))}b.setAttribute('aria-label',`${i+1}번째 카드, ${up?nameOf(c)+(c.k===2?' 이름':' 그림')+(i in P.ok?', 짝을 찾았어요':''):'뒤집혀 있어요'}`)});
+  const f=Object.keys(P.ok).length/2;$('pN').textContent=`짝 ${f}/${P.n}`;$('pSt').textContent=S3(starNow());$('pSt').setAttribute('aria-label',`지금 다 찾으면 별 ${starNow()}개`);$('pHint').disabled=P.state!=='play'||P.up.length>0;
+  if(duo())[...$('duo').children].forEach((d,i)=>{d.textContent=`${i?'🔵 파랑':'🔴 빨강'} ${P.sc[i]}`;d.classList.toggle('on',P.turn===i&&P.state!=='over')})}
+function back(){clearTimeout(wt);if(!P||P.state!=='wait')return;P.up=[];P.state='play';if(duo()){P.turn^=1;tell(`${P.turn?'🔵 파랑':'🔴 빨강'} 차례예요.`)}draw()}
+function flip(i){if(!P||P.state==='over')return;if(P.state==='show'){if(!P.peek)go();return}if(P.state==='wait'){back();if(!P||duo())return}if(i in P.ok||P.up.includes(i))return;P.fresh=[];P.up.push(i);const c=P.cards[i],t=THINGS[c.i];
+  if(P.up.length===1){sfx.tap();tell(P.s===2?`${un(nameOf(c))} ${t[2]} 물건이에요. 짝이 어디 있을까요?`:`${nameOf(c)}! 짝이 어디 있을까요?`);draw();return}
+  P.tries++;const [a,b]=P.up,x=P.cards[a],y=P.cards[b];if(x.i===y.i){P.ok[a]=P.ok[b]=P.turn;P.fresh=[a,b];P.up=[];const nw=!save.book[x.i];save.book[x.i]=1;store();if(duo())P.sc[P.turn]++;const f=Object.keys(P.ok).length/2;sfx.hit(f-1);if(f===P.n){draw();finish();return}
+    tell((P.s===2?`👏 ${wa(t0(x.i,0))} ${t0(x.i,1)}! 둘 다 ${THINGS[x.i][2]} 물건이에요.`:`👏 ${t0(x.i,0)} 짝을 찾았어요!`)+(duo()?' 한 번 더 해요.':nw?' 📖 이야기가 모였어요.':''));draw()}
+  else{P.state='wait';sfx.no();tell(P.s===2&&x.k===y.k?`둘 다 ${x.k?'요즘':'옛날'} 물건이에요. 하나는 ${x.k?'갈색 바탕의 옛날':'하늘색 바탕의 요즘'} 물건을 찾아요.`:P.s===2?`짝이 아니에요. ${un(nameOf(y))} ${THINGS[y.i][2]} 물건이에요.`:`${wa(nameOf(x))} ${nameOf(y)}. 자리를 기억해 두세요.`);draw();wt=setTimeout(back,P.s===2?3200:2000)}}
+const t0=(i,k)=>THINGS[i][k];
+$('pHint').onclick=()=>{if(!P||P.state!=='play'||P.up.length)return;P.looks++;P.state='show';P.peek=true;tell('모두 다시 보여 드려요. 잘 보아 두세요. (별이 하나 줄어요)');draw();sfx.tap();const me=P;wt=setTimeout(()=>{if(P!==me)return;P.peek=false;P.state='play';tell('이제 짝을 찾아보세요.');draw()},2000+P.n*350)};
+function finish(){P.state='over';clearInterval(ck);const {s,l,n,sc}=P,k=id(s,l),secs=Math.max(1,Math.round(P.sec)),st=starNow(),crown=P.lim>0;P.secs=secs;P.st=st;let note='';
+  if(!duo()){save.star[k]=Math.max(starOf(s,l),st);if(crown)save.crown[k]=1;if(save.best[k])note=P.tries<save.best[k]?' · 새 기록이에요!':` · 내 기록 ${save.best[k]}번`;if(!save.best[k]||P.tries<save.best[k])save.best[k]=P.tries;store()}
+  draw();$('clock').hidden=true;$('msg').hidden=true;$('pHint').disabled=true;$('aM').textContent=duo()?sc[0]===sc[1]?'🤝 비겼어요! 둘 다 대단해요!':`${sc[0]>sc[1]?'🔴 빨강':'🔵 파랑'}이 이겼어요! 🎉`:`다 찾았어요! ${'⭐'.repeat(st)}${crown?' 👑':''}`;$('aT').textContent=duo()?`빨강 ${sc[0]}짝, 파랑 ${sc[1]}짝을 찾았어요`:`${P.tries}번 만에 찾았어요 · ${sayT(secs)}${note}`;
+  const i=mix([...P.set])[0],t=THINGS[i];$('aP').innerHTML=svg(i,0)+'→'+svg(i,1);$('aS').textContent=`${t[0]}: ${t[3]}`;$('aQ').textContent=t[4];
+  const nx=duo()?null:l<5?[s,l+1]:s<2?[s+1,0]:null;$('pNext').textContent=nx?nx[0]!==s?`「${KIND[nx[0]][0]}」에 도전하기`:`다음: 카드 ${PAIRS[nx[1]]*2}장`:duo()?'한 판 더 하기':'처음으로';$('pNext').onclick=()=>{if(duo())begin(s,l);else if(nx){save.kind=nx[0];store();begin(...nx)}else home()};$('pAgain').textContent=duo()?'처음으로':'한 번 더 하기';$('pAgain').onclick=()=>duo()?home():begin(s,l);
+  $('after').hidden=false;sfx.ok();party(70);const me=P;setTimeout(()=>{if(P!==me)return;$('aM').focus({preventScroll:true});$('after').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});if(P.mode!==2)checkRank()},1100)}
+async function share(txt){if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({text:txt});return 1}catch(e){if(e.name==='AbortError')return 0}}try{await navigator.clipboard.writeText(txt);return 2}catch(e){}const a=el('textarea');a.value=txt;(document.querySelector('.over:not([hidden])>div')||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok?2:3}
+$('pShare').onclick=async()=>{const x=await share(`🃏 그 시절 짝 맞추기 「${KIND[P.s][0]}」 카드 ${P.n*2}장\n${duo()?`빨강 ${P.sc[0]}짝 대 파랑 ${P.sc[1]}짝!`:`${P.tries}번 만에 짝을 다 찾았어요! ${'⭐'.repeat(P.st)}`}\n${HOME}`);if(x)say(['','보냈어요','복사했어요. 카톡에 붙여 넣으세요.','복사하지 못했어요. 화면을 사진으로 찍어 보내 주세요.'][x])};
+
+/* ── 마스터 상장 ── */
+const cert=el('canvas');cert.width=1200;cert.height=850;
+function paint(){const g=cert.getContext('2d'),F=(w,s)=>g.font=`${w} ${s}px "Noto Sans KR","Malgun Gothic",sans-serif`,T=(s,y)=>g.fillText(s,600,y);g.fillStyle='#fffaf0';g.fillRect(0,0,1200,850);g.strokeStyle='#3b2a22';g.lineWidth=16;g.strokeRect(30,30,1140,790);g.strokeStyle='#b5763f';g.lineWidth=5;g.strokeRect(54,54,1092,742);
+  g.textAlign='center';g.fillStyle='#3b2a22';F(900,86);T('상  장',170);g.fillStyle='#c93a25';F(900,44);T('🏆 그 시절 짝 맞추기 마스터',246);g.fillStyle='#3b2a22';F(900,70);T((save.who||'').trim()||'이름',352);g.beginPath();g.lineWidth=5;g.moveTo(370,380);g.lineTo(830,380);g.stroke();F(500,36);['위 사람은 또렷한 기억과 따뜻한 마음으로','옛날과 오늘의 짝을 모두 찾아 이어 주었기에','그 시절 짝 맞추기 마스터로 뽑아 이 상장을 드립니다.'].forEach((s,i)=>T(s,450+i*54));F(500,32);T(save.master||'',640);F(900,38);T('오호라 놀이터',704);F(500,27);T('코딩하는그랜파와 글로',748);$('aImg').src=cert.toDataURL('image/png')}
+function award(){$('aName').value=save.who;$('award').hidden=false;paint();$('aName').focus()}
+$('aName').oninput=()=>{save.who=$('aName').value;store();paint()};$('aX').onclick=()=>$('award').hidden=true;
+$('aSave').onclick=()=>{if(!save.who.trim()){$('aName').focus();return}cert.toBlob(b=>{const a=el('a');a.href=URL.createObjectURL(b);a.download='그 시절 짝 맞추기_마스터상장.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+if(self===top&&live)$('toSite').hidden=false;
+home();
+</script>
+</body>
+</html>
