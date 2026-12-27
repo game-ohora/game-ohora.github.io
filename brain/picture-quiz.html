@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림연상 퀴즈 | 오호라 놀이터</title>
+<meta name="description" content="움직이는 그림을 보고 글자 조각을 눌러 답을 맞히는 넌센스 퀴즈예요. 가족과 함께 풀어 보세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--k:#3b2a22;--soft:#6a4f3c;--red:#c93a25;--yel:#ffe14d;--card:#fffaf0;--ok:#1f7a45;--line:#d9b36a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--k);font:500 18px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;background:#ffcf5c}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 42%,#ffcf5c 0 7.5deg,#ffdb82 7.5deg 15deg)}
+main{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+button{font:inherit;color:inherit;font-weight:700;cursor:pointer;border:3px solid var(--k);background:var(--card);border-radius:14px;min-height:48px;padding:8px 16px;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:4px solid #1f6fb8;outline-offset:2px}
+h1{font-size:34px;font-weight:900;line-height:1.2;text-align:center;margin:6px 0 2px}
+h2{font-size:22px;font-weight:900;margin:22px 0 8px}
+p{margin:0}
+.mid{text-align:center}.small{font-size:16px;color:var(--soft)}
+.big{display:block;width:100%;font-size:21px;font-weight:900;background:var(--k);color:#fff;padding:12px;margin:10px 0}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:10px}.top button{font-size:16px;padding:6px 11px;white-space:nowrap}.top a{color:var(--k);font-weight:700}.top .r{margin-left:auto;display:flex;gap:8px}
+/* 그림 */
+.pic{position:relative;border:6px solid var(--k);border-radius:24px;overflow:hidden;background:#fff;aspect-ratio:1400/670}
+.pic svg{display:block;width:100%;height:100%}
+.move .pop{animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
+.move .shake{animation:shake .4s}
+@keyframes pop{from{transform:scale(.86)}}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+/* 첫 화면 */
+.rank{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:12px 14px;margin:12px 0}
+.rank .now{font-size:21px;font-weight:900}
+.shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;margin-top:8px;font-size:28px;line-height:1.15}.shelf small{display:block;font-size:14px;font-weight:700}.shelf .no{opacity:.38;filter:grayscale(1)}
+.gauge{height:14px;border:3px solid var(--k);border-radius:9px;background:#fff;overflow:hidden;margin-top:8px}.gauge i{display:block;height:100%;background:var(--red)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.mode button{line-height:1.3;padding:10px 6px}.mode small{display:block;font-weight:500;font-size:15px}
+button[aria-pressed=true]{background:var(--yel);box-shadow:0 4px 0 var(--k)}
+.packs{display:grid;gap:12px}.pack{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-width:4px;border-radius:20px}.pack .e{font-size:46px;line-height:1}.pack b{display:block;font-size:23px;font-weight:900;line-height:1.25}.pack span{font-weight:500;font-size:16px}.pack:disabled{cursor:default;color:var(--soft);background:#f3e6c4}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.grid button{font-size:24px;font-weight:900;padding:6px 2px;line-height:1.25}.grid small{display:block;font-size:16px;letter-spacing:1px;color:#8a5a00}
+/* 문제 */
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.head b{background:var(--k);color:#ffdf3d;border-radius:12px;padding:4px 12px;font-weight:900;white-space:nowrap}.head .st{margin-left:auto;font-size:22px;letter-spacing:2px;white-space:nowrap}
+.ask{font-size:23px;font-weight:900;line-height:1.35;text-align:center;margin:12px 0 4px;outline:0}
+.hint{background:var(--k);color:#fff;border-radius:14px;padding:8px 14px;text-align:center;font-weight:700;margin:8px 0}.hint i{font-style:normal;color:#ffdf3d;margin-right:8px}
+.cells{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.cells button{width:min(76px,calc((100vw - 76px)/var(--n)));aspect-ratio:1;min-height:0;padding:0;font-size:clamp(26px,9vw,44px);font-weight:900;line-height:1;border-width:4px;border-radius:16px;background:#fff}
+.cells .gap{margin-left:16px}.cells .fix{background:#cdeecf;border-color:var(--ok)}.cells .win{background:var(--yel);color:var(--red)}
+.tray{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:470px;margin:0 auto}
+.tray button{font-size:30px;font-weight:900;padding:0;height:62px;background:#fff;box-shadow:0 5px 0 var(--line)}.tray button.used{visibility:hidden}
+.help{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.help button{padding:6px 4px;font-size:16px;line-height:1.25}.help button:disabled{opacity:.45;cursor:default}
+.clock{margin-left:auto;flex:none;width:52px;height:52px;border-radius:50%;border:4px solid var(--k);background:#fff;font:900 24px/44px "Noto Sans KR",sans-serif;text-align:center;color:var(--ok)}.clock.hot{color:#fff;background:var(--red)}
+.answer{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:14px;text-align:center;margin-top:12px}.answer .m{font-size:22px;font-weight:900;color:var(--red)}.answer .key{font-size:21px;font-weight:900;margin:2px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score{font-size:44px;font-weight:900;text-align:center;line-height:1.2}
+a.tube{display:block;text-align:center;font-weight:700;color:var(--k);background:var(--card);border:3px solid var(--k);border-radius:14px;padding:11px;margin:10px 0;text-decoration:none}
+.over{position:fixed;inset:0;background:rgba(50,32,20,.66);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}.over>div{background:var(--card);border:5px solid var(--k);border-radius:24px;padding:20px 18px;width:100%;max-width:500px;max-height:calc(100dvh - 28px);overflow:auto}.over h2{text-align:center;margin:0 0 6px;font-size:25px}.face{font-size:82px;text-align:center;line-height:1.2}
+input{font:inherit;width:100%;padding:10px;border:3px solid var(--k);border-radius:12px;margin:4px 0;background:#fff;color:var(--k)}label{font-weight:700}
+#aImg{width:100%}#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:#fff;border-radius:14px;padding:11px 18px;font-weight:700;z-index:30;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media(max-width:480px){main{padding:10px 10px 32px}.ask{font-size:21px}.pic{border-width:4px;border-radius:18px}.clock{width:46px;height:46px;font-size:21px;line-height:38px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+ <section id="home">
+  <div class="top"><a id="toSite" href="https://game.ohora.ai.kr/" hidden>🏠 오호라 놀이터</a><div class="r"><button id="bVoice"></button><button id="bMove"></button></div></div>
+  <h1>그림연상 퀴즈</h1><p class="mid" style="margin-bottom:10px">그림을 소리 내어 읽어 보면 답이 보여요!</p>
+  <div class="pic" id="hero"></div>
+  <div class="mode" role="group" aria-label="푸는 방법"><button data-m="0">😊 느긋하게<small>시간을 재지 않아요</small></button><button data-m="1">⏰ 도전하기<small>30초 안에! 왕관 👑</small></button></div>
+  <div class="packs" id="packs"></div>
+  <div class="rank" id="rank"></div>
+  <a class="tube" href="https://www.youtube.com/@aha-ohora" target="_blank" rel="noopener">▶ 유튜브 Aha 채널에서 영상으로 보기</a>
+  <p class="small mid">별은 이 기기에만 저장돼요.</p>
+ </section>
+ <section id="list" hidden>
+  <div class="top"><button id="lHome">← 처음으로</button></div>
+  <h1 id="lT"></h1><p class="mid" id="lP" style="margin-bottom:14px"></p>
+  <button class="big" id="lGo"></button><h2>골라서 풀기</h2><div class="grid" id="lG"></div>
+ </section>
+ <section id="play" hidden>
+  <div class="top"><button id="pBack">← 문제 고르기</button><div class="r"><button id="pSay">🔊 다시 듣기</button></div></div>
+  <div class="head"><b id="pNo"></b><span class="small" id="pPack"></span><div class="clock" id="clock" role="timer" aria-label="남은 시간" hidden></div><span class="st" id="pSt" role="img"></span></div>
+  <div class="pic" id="pic"><div id="art"></div></div>
+  <p class="ask" id="pQ" tabindex="-1"></p><p class="hint" id="pH" role="status" hidden></p>
+  <div class="cells" id="cells"></div>
+  <div id="work"><div class="tray" id="tray"></div><div class="help"><button id="hHint">💡 힌트</button><button id="hOne">✏️ 한 글자</button><button id="hAns">정답 보기</button></div></div>
+  <div id="after" hidden><div class="answer"><div class="m" id="aM"></div><div class="key" id="aK"></div><p id="aS"></p></div><button class="big" id="pNext"></button></div>
+ </section>
+ <section id="done" hidden>
+  <h1 id="dT" tabindex="-1"></h1><div class="score" id="dS"></div><p class="mid" id="dP" style="margin-bottom:12px"></p>
+  <button class="big" id="dNext"></button><div class="two"><button id="dShare">내 별 자랑하기</button><button id="dHome">처음으로</button></div>
+  <a class="tube" href="https://www.youtube.com/@aha-ohora" target="_blank" rel="noopener">▶ 유튜브 Aha 채널에서 영상으로 보기</a>
+ </section>
+</main>
+<div class="over" id="medal" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><div class="face" id="mI"></div><h2 id="mT"></h2><p class="mid" id="mP"></p><button class="big" id="mGo"></button></div></div>
+<div class="over" id="award" hidden role="dialog" aria-modal="true" aria-label="마스터 상장"><div><img id="aImg" alt="그림연상 마스터 상장"><label for="aName">상장에 넣을 이름</label><input id="aName" maxlength="10" autocomplete="off" placeholder="이름을 적어 주세요"><button class="big" id="aSave">상장을 사진으로 저장</button><button id="aX" style="width:100%">닫기</button></div></div>
+<canvas id="fx" width="1" height="1" aria-hidden="true"></canvas><div id="toast" role="status" hidden></div><audio id="au" preload="auto"></audio>
+<script src="picture-quiz-data.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const KEY='ohora-picture-quiz',LIMIT=30,EMO={food:'🥟',short:'✂️'};
+const PACKS=window.PQ,TOTAL=PACKS.reduce((a,p)=>a+p.qs.length*3,0);
+const RANK=[[0,'🌱','새싹'],[10,'🥉','브론즈'],[25,'🥈','실버'],[45,'🥇','골드'],[65,'💎','플래티넘'],[85,'🏆','마스터']];
+const PRAISE=['','그림이 말을 걸기 시작했어요!','눈썰미가 반짝반짝해요!','어려운 그림도 척척 읽네요!','마스터가 바로 눈앞이에요!','그림만 보아도 답이 보이는 진짜 마스터예요!'];
+let save={star:{},crown:{},mode:0,mute:0,rank:0,who:''};
+try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let calm=save.fx===undefined?matchMedia('(prefers-reduced-motion: reduce)').matches:!save.fx;
+const live=/ohora/.test(location.hostname),isOpen=p=>!live||Date.now()>=Date.parse(p.open);     // 영상이 나가기 전에는 놀이터에서 잠겨 있다
+
+/* ── 움직이는 그림: 뼈대 글자(t)와 24장면의 숫자(v)를 이어 부드럽게 움직인다 ── */
+let show=null,raf=0,shown=0;
+function lim(d){if(!d.w){let o=false;d.w=d.v.map((_,k)=>{const t=d.t[k],a=t.lastIndexOf('<'),b=t.lastIndexOf('>');if(a!==b)o=b>a;return o})}   // w: 화면에 글자로 보이는 숫자(달력 날짜)
+  if(!d.m)d.m=d.v.map(c=>{const s=c.map((x,i)=>Math.abs(c[(i+1)%24]-x)).sort((a,b)=>a-b);return s[12]*3.5+.02});return d}
+function draw(d,p){const x=p*24,i=Math.floor(x)%24,j=(i+1)%24,f=x-Math.floor(x);let s=d.t[0];for(let k=0;k<d.v.length;k++){const c=d.v[k],a=c[i],b=c[j];s+=(d.w[k]?a:(Math.abs(b-a)>d.m[k]?a:a+(b-a)*f).toFixed(3))+d.t[k+1]}return s}
+function stage(box,q,mood){cancelAnimationFrame(raf);show={box,d:lim(mood==='cheer'&&q.cheer||q.think),t0:performance.now()};box.innerHTML='<svg viewBox="0 0 1400 670" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>';show.svg=box.firstChild;show.svg.innerHTML=draw(show.d,mood==='cheer'?.06:.02);shown=0;if(!calm)raf=requestAnimationFrame(step)}
+function step(now){if(!show)return;if(now-shown>38&&!document.hidden){shown=now;show.svg.innerHTML=draw(show.d,(Math.max(0,now-show.t0)/2000)%1)}raf=requestAnimationFrame(step)}
+const still=()=>{cancelAnimationFrame(raf);show=null};
+const again=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+
+/* ── 소리 ── */
+let ac;function tone(f,t=0,l=.2,v=.12,type='triangle'){if(save.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+l);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+l+.02)}catch(e){}}
+const sfx={tap(){tone(620,0,.08,.08)},back(){tone(420,0,.08,.07)},no(){tone(300,0,.2,.1,'sine');tone(240,.16,.26,.1,'sine')},ok(){[784,1047,1319,1568].forEach((f,i)=>tone(f,i*.11,.4))},tick(h){tone(h?1500:1200,0,.06,.09,'square')},up(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.1,.45))}};
+const au=$('au');let clip=null,ct=0,talking=false;const files={};
+/* 목소리 파일을 통째로 받아 두면 어느 기기에서나 문제 자리로 바로 옮겨 갈 수 있다 */
+const voiceOf=p=>files[p.id]||(files[p.id]=fetch(p.audio).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>p.audio));
+function hush(){clearInterval(ct);talking=false;try{au.pause()}catch(e){}}
+function speak(p,q,part,wait=0){hush();if(save.mute)return;const [a,b]=q.c[part];talking=true;const mine=clip={};
+  const go=()=>{if(clip!==mine)return;try{au.currentTime=a}catch(e){}au.play().then(()=>{if(clip!==mine){au.pause();return}clearInterval(ct);ct=setInterval(()=>{if(au.currentTime>=b||au.ended||au.paused)hush()},40)}).catch(()=>{if(clip===mine)hush()})};
+  const t0=performance.now();setTimeout(()=>{if(clip===mine&&talking&&au.paused)hush()},7000);   // 소리가 끝내 안 나와도 시계는 간다
+  voiceOf(p).then(u=>{if(clip!==mine||!talking)return;if(au.dataset.id!==p.id){au.dataset.id=p.id;au.src=u;au.load()}
+    setTimeout(()=>{if(clip!==mine||!talking)return;if(au.readyState>=1)go();else au.addEventListener('loadedmetadata',go,{once:true})},Math.max(0,wait-(performance.now()-t0)))})}
+au.addEventListener('error',()=>hush());
+
+/* ── 꽃종이 ── */
+let bits=[],last=0;function party(n){if(calm)return;const C=['#e8453a','#4d9fd6','#6cbf55','#ffffff','#f28aa0'];for(let i=0;i<n;i++)bits.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*50,vy:170+Math.random()*130,r:Math.random()*6,w:(Math.random()-.5)*6,s:8+Math.random()*8,c:C[i%5]});last=performance.now();requestAnimationFrame(fall)}
+function fall(now){const f=$('fx'),d=Math.min(.05,(now-last)/1000);last=now;f.width=innerWidth;f.height=innerHeight;const g=f.getContext('2d');for(const p of bits){p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.w*d;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}bits=bits.filter(p=>p.y<innerHeight+30);if(bits.length)requestAnimationFrame(fall);else f.width=f.height=1}
+let tid;const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,2600)};
+
+/* ── 별과 등급 ── */
+const id=(p,i)=>p.id+'-'+i,starOf=(p,i)=>save.star[id(p,i)]||0,stars=p=>(p?[p]:PACKS).reduce((a,p)=>a+p.qs.reduce((s,_,i)=>s+starOf(p,i),0),0),crowns=p=>p.qs.filter((_,i)=>save.crown[id(p,i)]).length;
+const rankOf=n=>{let r=0;RANK.forEach((x,i)=>{if(n>=x[0])r=i});return r},S3=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function checkRank(){const r=rankOf(stars());if(r<=save.rank)return;save.rank=r;if(r===5&&!save.master){const n=new Date();save.master=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}store();$('mI').textContent=RANK[r][1];$('mT').textContent=r===5?'마스터가 되었어요!':RANK[r][2]+' 메달을 받았어요!';$('mP').textContent=PRAISE[r];$('mGo').textContent=r===5?'상장 받기':'좋아요!';$('mGo').onclick=()=>{$('medal').hidden=true;if(r===5)award();else if(!$('pNext').closest('[hidden]'))$('pNext').focus({preventScroll:true})};$('medal').hidden=false;$('mGo').focus();party(r===5?170:80);sfx.up()}
+
+/* ── 화면 ── */
+function view(v){for(const s of ['home','list','play','done'])$(s).hidden=s!==v;hush();stopClock();still();scrollTo(0,0)}
+function home(){view('home');document.body.classList.toggle('move',!calm);const hp=PACKS.find(p=>isOpen(p)&&p.id==='short')||PACKS.find(isOpen)||PACKS[1];stage($('hero'),hp.qs[0],'think');
+  $('bVoice').textContent=save.mute?'🔊 소리 켜기':'🔇 소리 끄기';$('bMove').textContent=calm?'▶ 움직임 켜기':'⏸ 움직임 끄기';for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',+b.dataset.m===save.mode);
+  const K=$('packs');K.textContent='';for(const p of PACKS){const b=el('button',undefined,'pack'),d=el('div'),o=isOpen(p),w=new Date(p.open);b.disabled=!o;d.append(el('b',p.title),el('span',o?`${p.qs.length}문제 · 별 ${stars(p)}/${p.qs.length*3}`+(crowns(p)?` · 👑 ${crowns(p)}`:''):`${w.getMonth()+1}월 ${w.getDate()}일 아침 8시에 열려요`));b.append(el('span',o?EMO[p.id]:'🔒','e'),d);b.onclick=()=>list(p);K.append(b)}
+  const n=stars(),r=rankOf(n),nx=RANK[r+1],R=$('rank');R.textContent='';R.append(el('div',`${RANK[r][1]} 내 등급: ${RANK[r][2]}`,'now'),el('div',`별 ${n}/${TOTAL}개`+(nx?` · ${nx[0]-n}개 더 모으면 ${nx[2]}`:' · 최고 등급이에요!'),'small'));const g=el('div',undefined,'gauge'),i=el('i');i.style.width=(nx?(n-RANK[r][0])/(nx[0]-RANK[r][0])*100:100)+'%';g.append(i);const s=el('div',undefined,'shelf');RANK.forEach((x,j)=>{const d=el('div',x[1],j>r?'no':'');d.append(el('small',x[2]));s.append(d)});R.append(g,s);if(r===5){const b=el('button','🏆 마스터 상장 보기');b.style.cssText='width:100%;margin-top:10px';b.onclick=award;R.append(b)}}
+$('bVoice').onclick=()=>{save.mute=save.mute?0:1;store();home();sfx.ok()};
+$('bMove').onclick=()=>{calm=!calm;save.fx=calm?0:1;store();home();party(50)};
+document.querySelector('.mode').onclick=e=>{const b=e.target.closest('button');if(b){save.mode=+b.dataset.m;store();for(const x of document.querySelectorAll('[data-m]'))x.setAttribute('aria-pressed',x===b)}};
+function list(p){view('list');$('lT').textContent=p.title;$('lP').textContent=p.desc;const f=p.qs.findIndex((_,i)=>!starOf(p,i));$('lGo').textContent=f<0?'처음부터 다시 풀기':f?`이어서 풀기 (${f+1}번)`:'1번부터 풀기';$('lGo').onclick=()=>play(p,Math.max(0,f));const G=$('lG');G.textContent='';p.qs.forEach((_,i)=>{const n=starOf(p,i),b=el('button',i+1),c=save.crown[id(p,i)];b.append(el('small',S3(n)+(c?'👑':'')));b.setAttribute('aria-label',`${i+1}번 문제, 별 ${n}개${c?', 왕관':''}`);b.onclick=()=>play(p,i);G.append(b)})}
+$('lHome').onclick=$('dHome').onclick=home;$('pBack').onclick=()=>list(P.p);
+
+/* ── 문제 풀기 ── */
+let P=null;                       // {p 묶음, i 차례, q 문제, ans 글자들, put 칸마다 놓은 조각, fix 맞은 칸, left 별, over}
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function trayFor(p,q){const a=[...q.a.replace(/ /g,'')],n=a.length>5?10:a.length>3?10:8,pool=mix([...new Set(p.qs.flatMap(x=>[...x.a.replace(/ /g,'')]))].filter(c=>!a.includes(c)));return mix([...a,...pool.slice(0,n-a.length)])}
+function play(p,i){view('play');bits=[];const q=p.qs[i],ans=[...q.a.replace(/ /g,'')];P={p,i,q,ans,put:ans.map(()=>-1),fix:ans.map(()=>false),left:3,over:false,hinted:false,tray:trayFor(p,q)};
+  $('pNo').textContent=`문제 ${i+1}`;$('pPack').textContent=p.title;$('pQ').textContent=q.q;$('pH').hidden=true;$('after').hidden=true;$('work').hidden=false;$('hHint').disabled=$('hOne').disabled=false;
+  stage($('art'),q,'think');again($('art'),'pop');const T=$('tray');T.textContent='';P.tray.forEach((c,k)=>{const b=el('button',c);b.onclick=()=>drop(k);T.append(b)});cells();starLine();speak(p,q,0,350);startClock();$('pQ').focus({preventScroll:true})}
+const starLine=()=>{$('pSt').textContent=S3(P.left);$('pSt').setAttribute('aria-label',`지금 맞히면 별 ${P.left}개`)};
+function cells(win){const C=$('cells');C.textContent='';C.style.setProperty('--n',P.ans.length+(P.q.a.includes(' ')?.5:0));let k=0,gap=false;for(const c of P.q.a){if(c===' '){gap=true;continue}const n=k++,b=el('button',P.put[n]<0?'':P.tray[P.put[n]]);b.className=(gap?'gap ':'')+(win?'win':P.fix[n]?'fix':'');gap=false;b.setAttribute('aria-label',`${n+1}번째 칸 ${b.textContent||'비어 있음'}`);b.disabled=!!win||P.fix[n]||P.put[n]<0;b.onclick=()=>{P.put[n]=-1;sfx.back();cells()};C.append(b)}[...$('tray').children].forEach((b,k)=>b.classList.toggle('used',P.put.includes(k)))}
+function drop(k){if(P.over||P.busy||P.put.includes(k))return;const n=P.put.indexOf(-1);if(n<0)return;P.put[n]=k;sfx.tap();cells();if(!P.put.includes(-1))judge()}
+function judge(){if(P.ans.every((c,n)=>P.tray[P.put[n]]===c)){finish(true);return}
+  P.left=Math.max(1,P.left-1);starLine();sfx.no();again($('cells'),'shake');P.busy=true;const me=P;setTimeout(()=>{if(P!==me||P.over)return;P.busy=false;let hit=0;P.ans.forEach((c,n)=>{if(P.tray[P.put[n]]===c){P.fix[n]=true;hit++}else P.put[n]=-1});cells();say(hit?`${hit}글자는 맞았어요! 나머지를 찾아 보세요.`:'아직이에요. 그림을 다시 읽어 보세요.')},650)}
+$('hHint').onclick=()=>{if(P.hinted||P.over)return;P.hinted=true;P.left=Math.max(1,P.left-1);starLine();$('hHint').disabled=true;$('pH').textContent='';$('pH').append(el('i','힌트'),P.q.h);$('pH').hidden=false;speak(P.p,P.q,1)};
+$('hOne').onclick=()=>{if(P.over||P.busy)return;const n=P.ans.findIndex((_,n)=>!P.fix[n]);if(n<0)return;P.left=Math.max(1,P.left-1);starLine();P.put=P.put.map((k,j)=>P.fix[j]?k:-1);P.put[n]=P.tray.findIndex((c,k)=>c===P.ans[n]&&!P.put.includes(k));P.fix[n]=true;sfx.tap();if(P.fix.filter(x=>!x).length<2)$('hOne').disabled=true;cells();if(!P.put.includes(-1))judge()};
+$('hAns').onclick=()=>finish(false);
+function finish(ok,late){if(P.over)return;P.over=true;stopClock();const {p,i,q}=P,k=id(p,i);P.ans.forEach((c,n)=>{if(P.put[n]<0||P.tray[P.put[n]]!==c)P.put[n]=-1});P.ans.forEach((c,n)=>{if(P.put[n]<0)P.put[n]=P.tray.findIndex((x,t)=>x===c&&!P.put.includes(t))});
+  const crown=ok&&save.mode===1;if(ok){save.star[k]=Math.max(starOf(p,i),P.left);if(crown)save.crown[k]=1;store()}
+  cells(true);again($('cells'),'pop');stage($('art'),q,'cheer');if(ok)again($('art'),'pop');$('work').hidden=true;$('pH').hidden=true;$('aM').textContent=ok?`정답! ${'⭐'.repeat(P.left)}${crown?' 👑':''}`:late?'⏰ 시간이 다 되었어요. 정답은 이거예요!':'정답은 이거예요!';$('aK').textContent=q.k;$('aS').textContent=q.s;$('pNext').textContent=i+1<p.qs.length?'다음 문제':'결과 보기';$('after').hidden=false;
+  if(ok){sfx.ok();party(45)}else sfx.up&&tone(523,0,.4);speak(p,q,2,ok?900:500);$('pNext').focus({preventScroll:true});const r=$('pNext').getBoundingClientRect();if(r.bottom>innerHeight)scrollBy({top:r.bottom-innerHeight+14,behavior:calm?'auto':'smooth'});if(ok)checkRank()}
+$('pNext').onclick=()=>P.i+1<P.p.qs.length?play(P.p,P.i+1):done(P.p);
+$('pSay').onclick=()=>{if(save.mute){save.mute=0;store()}speak(P.p,P.q,P.over?2:P.hinted?1:0)};
+/* 시계: 문제를 읽어 주는 동안에는 멈춘다 */
+let ck=0,rest=0,ctl=0;function stopClock(){clearInterval(ck);ck=0;$('clock').hidden=true}
+function startClock(){stopClock();if(save.mode!==1)return;rest=LIMIT;ctl=performance.now();let sec=LIMIT;const c=$('clock');c.textContent=LIMIT;c.className='clock';c.hidden=false;ck=setInterval(()=>{const n=performance.now(),d=(n-ctl)/1000;ctl=n;if(talking||document.hidden||!$('medal').hidden)return;rest-=Math.min(d,.5);const s=Math.ceil(rest);if(s!==sec&&s>=0){sec=s;c.textContent=s;if(s<=5){c.className='clock hot';if(s)sfx.tick(s<=2)}}if(rest<=0)finish(false,true)},100)}
+/* 다 풀었을 때 */
+function done(p){view('done');const n=stars(p),t=p.qs.length*3,all=p.qs.every((_,i)=>starOf(p,i)===3),o=PACKS.find(x=>x!==p&&isOpen(x)&&x.qs.some((_,i)=>!starOf(x,i))),w=p.qs.findIndex((_,i)=>starOf(p,i)<3);$('dT').textContent=all?'🎉 별을 모두 모았어요!':`「${p.title}」 끝까지 왔어요!`;$('dS').textContent=`⭐ ${n}/${t}`;$('dP').textContent=`내 등급: ${RANK[rankOf(stars())][1]} ${RANK[rankOf(stars())][2]}`;$('dNext').textContent=o?`「${o.title}」 풀러 가기`:all?'다른 문제 고르기':'별을 더 모으러 가기';$('dNext').onclick=()=>o?list(o):all?home():play(p,w);$('dT').focus({preventScroll:true});sfx.up();if(all)party(150);
+  $('dShare').onclick=async()=>{const x=`🖼 그림연상 퀴즈 「${p.title}」에서 별 ${n}/${t}개를 모았어요! 몇 개나 맞힐 수 있나요?\nhttps://game.ohora.ai.kr/play.html?g=picture-quiz`;if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({text:x});return}catch(e){if(e.name==='AbortError')return}}
+    let ok=false;try{await navigator.clipboard.writeText(x);ok=true}catch(e){const a=el('textarea');a.value=x;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(z){}a.remove()}say(ok?'복사했어요. 카톡에 붙여 넣으세요.':'복사하지 못했어요. 화면을 사진으로 찍어 보내 주세요.')}}
+addEventListener('keydown',e=>{if($('play').hidden||P.over||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Backspace'){for(let n=P.put.length-1;n>=0;n--)if(P.put[n]>=0&&!P.fix[n]){P.put[n]=-1;sfx.back();cells();break}}else{const n='1234567890'.indexOf(e.key);if(n>=0&&n<P.tray.length)drop(n)}});
+
+/* ── 마스터 상장 ── */
+const cert=el('canvas');cert.width=1200;cert.height=850;
+function paint(){const g=cert.getContext('2d'),F=(w,s)=>g.font=`${w} ${s}px "Noto Sans KR","Malgun Gothic",sans-serif`,T=(s,y)=>g.fillText(s,600,y);g.fillStyle='#fffaf0';g.fillRect(0,0,1200,850);g.save();g.beginPath();g.rect(38,38,1124,774);g.clip();for(let i=0;i<24;i++){g.fillStyle=i%2?'#fff4d6':'#fffaf0';g.beginPath();g.moveTo(600,360);g.arc(600,360,1000,i*Math.PI/12,(i+1)*Math.PI/12);g.fill()}g.restore();g.strokeStyle='#3b2a22';g.lineWidth=16;g.strokeRect(30,30,1140,790);g.strokeStyle='#d8a21b';g.lineWidth=5;g.strokeRect(54,54,1092,742);
+  g.textAlign='center';g.fillStyle='#3b2a22';F(900,86);T('상  장',170);g.fillStyle='#c93a25';F(900,44);T('🏆 그림연상 마스터',246);g.fillStyle='#3b2a22';F(900,70);T((save.who||'').trim()||'이름',352);g.beginPath();g.moveTo(370,380);g.lineTo(830,380);g.stroke();F(500,36);['위 사람은 그림 속에 숨은 말을 찾아내며','웃음과 재치를 나누어 주었기에','그림연상 마스터로 뽑아 이 상장을 드립니다.'].forEach((s,i)=>T(s,450+i*54));F(500,32);T(save.master||'',640);F(900,38);T('오호라 놀이터',704);F(500,27);T('코딩하는그랜파와 글로',748);$('aImg').src=cert.toDataURL('image/png')}
+function award(){$('aName').value=save.who;$('award').hidden=false;paint();$('aName').focus()}
+$('aName').oninput=()=>{save.who=$('aName').value;store();paint()};$('aX').onclick=()=>$('award').hidden=true;
+$('aSave').onclick=()=>{if(!save.who.trim()){$('aName').focus();return}cert.toBlob(b=>{const a=el('a');a.href=URL.createObjectURL(b);a.download='그림연상_마스터상장.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+if(self===top&&live)$('toSite').hidden=false;
+home();
+</script>
+</body>
+</html>
