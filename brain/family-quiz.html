@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 집 퀴즈 만들기 | 오호라 놀이터</title>
+<meta name="description" content="우리 가족 이야기로 퀴즈를 만들어 링크로 보내요. 받은 사람은 바로 풀고 답장 퀴즈를 보낼 수 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2a33;--soft:#5b5a66;--bg:#dcefe9;--card:#fff;--line:#b9d3cb;--go:#17604f;--roof:#d9573a;--lamp:#ffd23f;--ok:#17713f;--no:#b3321f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.55 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:30px;font-weight:800;line-height:1.25;margin:4px 0 6px;text-align:center}
+h2{font-size:21px;font-weight:800;margin:30px 0 10px}
+p{margin:0 0 10px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 16px;font-weight:700;min-height:48px;touch-action:manipulation}
+button:hover{border-color:var(--go)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+.big{display:block;width:100%;background:var(--go);border-color:var(--go);color:#fff;font-size:21px;font-weight:800;padding:14px;margin:10px 0}
+.big:hover{background:#0f4a3c}
+.wide{display:block;width:100%;margin:8px 0}
+.small{color:var(--soft);font-size:16px}
+.mid{text-align:center}
+input,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-height:50px}
+textarea{resize:vertical}
+label,.lab{display:block;font-weight:700;margin:18px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.top button{white-space:nowrap;font-size:16px;padding:8px 11px}
+.top a{color:var(--go);font-weight:700}
+.top span{display:flex;gap:8px;margin-left:auto}
+#house{display:block;width:100%;max-width:330px;margin:0 auto}
+.rank{text-align:center;margin-bottom:14px}.rank b{font-size:20px}
+.item{background:#fff;border-radius:16px;padding:14px 16px;margin:10px 0}
+.item b{display:block;font-size:19px}.item span{display:block;color:var(--soft);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.item .play{background:var(--go);border-color:var(--go);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:48px;padding:8px 12px}
+button[aria-pressed=true]{background:var(--lamp);border-color:#a87b00}
+.chips .bad:not([aria-pressed=true]){border-style:dashed;border-color:var(--roof)}
+.panel{background:#fff;border-radius:18px;padding:6px 16px 18px;margin-top:12px}
+.panel textarea,.panel input{background:#f7fbfa}
+.pic{display:flex;gap:10px;align-items:flex-end}.pic>button{font-size:32px;width:74px;height:74px;padding:0;flex:none}
+.ans{display:flex;gap:8px;margin:8px 0}.ans button{flex:none;width:92px;padding:6px;font-size:16px}
+.ans button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.stat{font-weight:700;text-align:center;margin:18px 0 4px;min-height:28px}
+.stat.bad{color:var(--no)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .big{margin:0}
+/* 풀기 */
+.steps{display:flex;gap:6px;justify-content:center;margin:6px 0 14px;flex-wrap:wrap}
+.steps i{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--line);font:800 14px/22px "Noto Sans KR",sans-serif;text-align:center}
+.steps .o{background:var(--ok);border-color:var(--ok);color:#fff}.steps .x{background:var(--no);border-color:var(--no);color:#fff}.steps .now{border:3px solid var(--ink);line-height:20px}
+.q{background:#fff;border-radius:20px;padding:20px 18px;text-align:center}
+.q .em{font-size:76px;line-height:1.15}
+.q .tx{font-size:26px;font-weight:800;line-height:1.4;margin:6px 0 10px}
+.pick{display:grid;gap:10px;margin-top:14px}
+.pick button{display:flex;align-items:center;gap:12px;text-align:left;font-size:22px;padding:12px 16px;min-height:64px}
+.pick button i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg);font:800 18px/34px "Noto Sans KR",sans-serif;text-align:center}
+.pick.ox{grid-template-columns:1fr 1fr}.pick.ox button{justify-content:center;font-size:54px;min-height:120px;line-height:1}
+.pick button:disabled{cursor:default;color:var(--ink);opacity:1;border-color:var(--line)}
+.pick .right:disabled{background:#d6f2df;border-color:var(--ok)}.pick .wrong:disabled{background:#fbdcd5;border-color:var(--no)}
+.say{background:#fff;border-radius:18px;padding:14px 18px;margin-top:14px;text-align:center}
+.say b{display:block;font-size:24px;font-weight:800}
+.score{font-size:46px;font-weight:800;text-align:center;line-height:1.2}
+ol.rev{list-style:none;margin:0;padding:0}ol.rev li{background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0}ol.rev b{display:block}ol.rev em{font-style:normal;font-weight:700;font-size:15px;color:#fff;border-radius:8px;padding:2px 8px;margin-right:8px}ol.rev .y{background:var(--ok)}ol.rev .n{background:var(--no)}
+/* 창 */
+.pop{position:fixed;inset:0;background:rgba(20,40,36,.62);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.pop>div{background:#fff;border-radius:22px;padding:22px 18px;width:100%;max-width:500px;max-height:calc(100dvh - 28px);overflow:auto}
+.pop h2{margin:0 0 8px;text-align:center;font-size:24px}
+.pop .face{font-size:80px;text-align:center;line-height:1.2}
+.bank button{display:block;width:100%;text-align:left;margin:7px 0}
+.emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}.emo button{font-size:28px;padding:0;height:54px}
+.err{color:var(--no);font-weight:700;min-height:28px;margin-top:8px}
+#aImg{width:100%;border-radius:8px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;z-index:30;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media(max-width:420px){h1{font-size:26px}.q .tx{font-size:23px}.pick button{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+ <section id="home">
+  <div class="top"><a id="toSite" href="https://game.ohora.ai.kr/" hidden>🏠 오호라 놀이터</a><span><button id="bSnd"></button><button id="bFx"></button></span></div>
+  <h1>우리 집 퀴즈 만들기</h1>
+  <p class="mid">우리 가족만 아는 이야기로 퀴즈를 만들어 보내요.</p>
+  <div id="house"></div>
+  <div class="rank" id="rank"></div>
+  <button class="big" id="bNew">✏️ 새 퀴즈 만들기</button>
+  <button class="wide" id="bOpen">받은 퀴즈 링크 붙여 넣기</button>
+  <div id="recvBox"><h2>받은 퀴즈</h2><div id="recv"></div></div>
+  <div id="mineBox"><h2>내가 만든 퀴즈</h2><div id="mine"></div></div>
+  <h2>맛보기 퀴즈</h2><div id="sample"></div>
+  <p class="small">만든 퀴즈와 별은 이 기기에만 저장돼요. 인터넷 기록을 지우면 함께 지워질 수 있어요.</p>
+ </section>
+
+ <section id="make" hidden>
+  <div class="top"><button id="mHome">← 처음으로</button></div>
+  <h1>퀴즈 만들기</h1>
+  <label for="mTitle">퀴즈 이름</label><input id="mTitle" maxlength="20" autocomplete="off" placeholder="예: 할머니를 맞혀 봐!">
+  <div class="lab" id="lTabs">문제 (10개까지)</div><div class="chips" id="tabs" role="group" aria-labelledby="lTabs"></div>
+  <div class="panel">
+   <div class="row"><button class="wide" id="mBank" style="background:#fff3c4;border-color:#a87b00">💡 문제 거리 고르기</button></div>
+   <label for="mQ">문제</label>
+   <div class="pic"><button id="mEm" aria-label="그림 고르기"></button><textarea id="mQ" rows="2" maxlength="60" placeholder="예: 할머니가 가장 좋아하는 꽃은?"></textarea></div>
+   <div class="lab" id="lType">답하는 방법</div><div class="chips" role="group" aria-labelledby="lType"><button data-t="0">보기에서 고르기</button><button data-t="1">⭕ ❌</button></div>
+   <div class="lab" id="lAns">보기를 쓰고, 정답을 눌러 표시해요</div><div id="mAns" role="group" aria-labelledby="lAns"></div>
+   <label for="mSay">정답 뒤에 들려줄 이야기 (안 써도 돼요)</label><textarea id="mSay" rows="2" maxlength="80" placeholder="예: 시집올 때 마당에 코스모스가 가득했단다."></textarea>
+   <div class="row"><button id="mDel">이 문제 지우기</button></div>
+  </div>
+  <div class="stat" id="mStat" role="status"></div>
+  <div class="two"><button class="big" id="mPlay" style="background:#fff;color:var(--go)">풀어 보기</button><button class="big" id="mSend">가족에게 보내기</button></div>
+ </section>
+
+ <section id="play" hidden>
+  <div class="top"><button id="pHome">← 그만하기</button><span><button id="pVoice">목소리</button><button id="pRead">🔊 읽어 주기</button></span></div>
+  <p class="mid" id="pTitle"></p><div class="steps" id="pSteps"></div>
+  <div class="q"><div class="em" id="pEm"></div><div class="tx" id="pQ" tabindex="-1"></div></div>
+  <div class="pick" id="pPick"></div>
+  <div class="say" id="pSay" role="status" hidden><b id="pMark"></b><span id="pTalk"></span></div>
+  <button class="big" id="pNext" hidden></button>
+ </section>
+
+ <section id="done" hidden>
+  <h1 id="dT" tabindex="-1"></h1><div class="score" id="dS"></div><p class="mid" id="dP"></p>
+  <button class="big" id="dReply">✏️ 답장 퀴즈 만들기</button>
+  <button class="wide" id="dShare">내 점수 알려 주기</button>
+  <div class="two"><button id="dAgain">다시 풀기</button><button id="dHome">처음으로</button></div>
+  <h2>정답 다시 보기</h2><ol class="rev" id="dRev"></ol>
+ </section>
+</main>
+
+<div class="pop" id="send" hidden role="dialog" aria-modal="true" aria-labelledby="sH"><div><h2 id="sH">가족에게 보내기</h2><p id="sP" class="mid"></p>
+ <label for="sWho">만든 사람</label><input id="sWho" maxlength="10" autocomplete="off" placeholder="예: 할머니">
+ <p class="small" style="margin-top:12px">링크를 받은 사람은 누구나 퀴즈를 볼 수 있어요. 주소, 전화번호, 비밀번호에 쓰는 내용은 넣지 마세요.</p>
+ <button class="big" id="sGo">링크 보내기</button><textarea id="sUrl" rows="3" readonly hidden aria-label="보낼 글"></textarea><p class="small" id="sLong" hidden>퀴즈가 길어서 링크도 길어요. 받은 사람이 못 열면 문제 수를 줄여 다시 보내 주세요.</p><button class="wide" id="sX">닫기</button></div></div>
+<div class="pop" id="open" hidden role="dialog" aria-modal="true" aria-labelledby="oH"><div><h2 id="oH">받은 퀴즈 열기</h2><label for="oIn">받은 링크를 붙여 넣어 주세요</label><textarea id="oIn" rows="4"></textarea><p class="err" id="oE" role="alert"></p><button class="big" id="oGo">퀴즈 열기</button><button class="wide" id="oX">닫기</button></div></div>
+<div class="pop" id="gift" hidden role="dialog" aria-modal="true" aria-labelledby="gT"><div><div class="face">🎁</div><h2 id="gT"></h2><p class="mid" id="gP"></p><button class="big" id="gGo">풀어 보기</button><button class="wide" id="gX">나중에 풀기</button></div></div>
+<div class="pop" id="bank" hidden role="dialog" aria-modal="true" aria-labelledby="bH"><div><h2 id="bH">문제 거리 고르기</h2><div class="lab" id="lWho">누구에 대한 문제인가요?</div><div class="chips" id="bWho" role="group" aria-labelledby="lWho"></div><div class="bank" id="bList"></div><button class="wide" id="bX">닫기</button></div></div>
+<div class="pop" id="emo" hidden role="dialog" aria-modal="true" aria-labelledby="eH"><div><h2 id="eH">그림 고르기</h2><div class="emo" id="eList"></div><button class="wide" id="eX">닫기</button></div></div>
+<div class="pop" id="voice" hidden role="dialog" aria-modal="true" aria-labelledby="vH"><div><h2 id="vH">목소리 고르기</h2><p class="mid">누르면 들려주고, 그 목소리로 정해져요.</p><div class="bank" id="vList"></div><div class="lab" id="lRate">읽는 빠르기</div><div class="chips" id="vRate" role="group" aria-labelledby="lRate"></div><p class="small" style="margin-top:14px">목소리는 기기마다 달라요. &#39;인터넷 목소리&#39;는 읽을 글을 그 목소리를 만든 회사로 보내 소리로 바꿔요.</p><button class="big" id="vX">다 골랐어요</button></div></div>
+<div class="pop" id="medal" hidden role="dialog" aria-modal="true" aria-labelledby="kT"><div><div class="face" id="kI"></div><h2 id="kT"></h2><p class="mid" id="kP"></p><button class="big" id="kGo"></button></div></div>
+<div class="pop" id="award" hidden role="dialog" aria-modal="true" aria-label="마스터 상장"><div><img id="aImg" alt="우리 집 퀴즈 마스터 상장"><label for="aName">상장에 넣을 이름</label><input id="aName" maxlength="10" autocomplete="off" placeholder="이름을 적어 주세요"><button class="big" id="aSave">상장을 사진으로 저장</button><button class="wide" id="aX">닫기</button></div></div>
+<canvas id="fx" width="1" height="1" aria-hidden="true"></canvas><div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const SITE='https://game.ohora.ai.kr/brain/family-quiz.html#q=',KEY='ohora-family-quiz';
+const RANK=[[0,'🌱','새싹'],[5,'🥉','브론즈'],[12,'🥈','실버'],[24,'🥇','골드'],[40,'💎','플래티넘'],[60,'🏆','마스터']];
+const PRAISE=['','우리 집 이야기꾼이 되었어요!','가족을 보는 눈이 밝아졌어요!','퀴즈를 척척 내고 푸네요!','마스터가 바로 눈앞이에요!','가족 이야기를 가장 잘 아는 진짜 마스터예요!'];
+
+/* ── 저장 ── */
+let save={mine:[],recv:[],best:{},sent:[],who:'',mute:0,rank:0};
+try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+for(const k of ['mine','recv','sent'])if(!Array.isArray(save[k]))save[k]=[];
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let calm=save.fx===undefined?matchMedia('(prefers-reduced-motion: reduce)').matches:!save.fx;
+
+/* ── 맛보기 퀴즈. 문제 모양: {t:0 고르기|1 OX, e:그림, q:문제, c:보기, a:정답 차례, s:이야기} ── */
+const S=(e,q,c,s)=>({t:0,e,q,c,a:0,s}),X=(e,q,a,s)=>({t:1,e,q,c:[],a,s});
+const SAMPLE=[
+ {title:'그 시절 우리 생활',who:'오호라 놀이터',qs:[
+  S('🍱','난로 위에 올려 데워 먹던 도시락은?',['양은 도시락','유리 도시락','종이 도시락','나무 도시락'],'맨 아래 도시락은 누룽지가 되곤 했지요.'),
+  S('🌙','겨울밤 골목에서 들리던 소리, "찹쌀떡~ ○○○~"',['메밀묵','붕어빵','호떡','군고구마'],'긴 겨울밤의 반가운 간식이었어요.'),
+  S('👘','옷감을 돌 위에 놓고 방망이로 두드려 펴던 일은?',['다듬이질','바느질','절구질','키질'],'또닥또닥, 두 사람이 마주 앉아 장단을 맞추기도 했어요.'),
+  X('🤏','공기놀이는 보통 공깃돌 다섯 개로 한다.',0,'집에 공깃돌이 있다면 지금 한 판 어때요?'),
+  S('🌱','콩나물시루를 천으로 덮어 두는 까닭은?',['빛을 가리려고','소리를 막으려고','벌레를 부르려고','예뻐 보이려고'],'콩나물이 빛을 받으면 초록색으로 변해요.')]},
+ {title:'아기 동물 이름',who:'오호라 놀이터',qs:[
+  S('🐮','소의 아기는 뭐라고 부를까요?',['송아지','망아지','강아지','병아리'],'음매! 송아지예요.'),
+  S('🐴','말의 아기는 뭐라고 부를까요?',['망아지','송아지','강아지','올챙이'],'히힝! 망아지예요.'),
+  S('🐔','닭의 아기는 뭐라고 부를까요?',['병아리','망아지','송아지','올챙이'],'삐약삐약! 병아리예요.'),
+  S('🐸','개구리의 아기는 뭐라고 부를까요?',['올챙이','병아리','송아지','강아지'],'뒷다리가 쑥, 앞다리가 쑥 나와요.'),
+  X('🐯','호랑이의 새끼를 부르는 우리말은 "개호주"이다.',0,'어른도 잘 모르는 우리말이에요.')]},
+ {title:'웃음 한 바구니',who:'오호라 놀이터',qs:[
+  S('🍑','세상에서 가장 뜨거운 과일은?',['천도복숭아','수박','바나나','포도'],'천 도나 된대요!'),
+  S('👑','왕이 넘어지면?',['킹콩','퀸콩','왕밤','콩나물'],'킹이 콩!'),
+  S('🚗','자동차를 톡톡 두드리면?',['카톡','똑딱','빵빵','붕붕'],'카(car)를 톡!'),
+  S('🐄','소가 웃는 소리를 세 글자로 하면?',['우하하','음메에','깔깔깔','히히힝'],'소 우(牛), 우하하!'),
+  S('🦆','오리가 꽁꽁 얼면?',['언덕','빙판','눈사람','얼음땡'],'언 덕(duck)!')]}];
+
+/* ── 문제 거리. {가}{는}{의}는 고른 사람에 맞춰 바뀐다 ── */
+const WHO=['할머니','할아버지','엄마','아빠','나'];
+const josa=(s,w)=>s.replace('{가}',w==='나'?'내가':w+'가').replace('{는}',w==='나'?'나는':w+'는').replace('{의}',w==='나'?'내':w+'의');
+const BANK=[
+ ['좋아하는 것',[['🌸','{가} 가장 좋아하는 계절은?',['봄','여름','가을','겨울']],['🌼','{가} 가장 좋아하는 꽃은?',['진달래','코스모스','장미','해바라기']],['🍲','{가} 가장 좋아하는 음식은?',['된장찌개','김치찌개','불고기','비빔밥']],['🍎','{가} 가장 좋아하는 과일은?',['사과','배','귤','수박']],['🎨','{가} 가장 좋아하는 색깔은?',['빨강','파랑','노랑','초록']],['🎵','{가} 가장 좋아하는 노래는?',[]]]],
+ ['어릴 적 이야기',[['🪁','{가} 어릴 때 가장 좋아한 놀이는?',['구슬치기','고무줄놀이','딱지치기','숨바꼭질']],['💭','{의} 어릴 때 꿈은?',['선생님','의사','가수','운동선수']],['🎒','{는} 초등학교에 어떻게 다녔을까요?',['걸어서','버스로','자전거로','기차로']],['🍠','{가} 어릴 때 자주 먹던 간식은?',['군고구마','누룽지','엿','뻥튀기']],['🐶','{가} 어릴 때 집에서 키운 동물은?',['강아지','고양이','닭','소']]]],
+ ['재미있는 버릇',[['⏰','{가} 아침에 가장 먼저 하는 일은?',['물 마시기','이불 개기','세수하기','휴대폰 보기']],['💬','{가} 가장 자주 하는 말은?',['밥 먹었니?','사랑해','조심해라','잘했다']],['😱','{가} 가장 무서워하는 것은?',['거미','귀신','높은 곳','천둥']],['🏅','{가} 가장 잘하는 것은?',['요리','노래','청소','운동']]]],
+ ['우리 가족',[['🚗','우리 가족이 함께 간 여행 가운데 가장 먼 곳은?',[]],['😴','우리 집에서 가장 늦게 일어나는 사람은?',[]],['😄','우리 집에서 가장 크게 웃는 사람은?',[]],['💐','{가} 가족에게 가장 고마웠던 날은?',[]]]],
+ ['⭕ ❌ 문제',[['🚲','{는} 자전거를 탈 수 있다.',1],['🌶️','{는} 매운 음식을 잘 먹는다.',1],['🥬','{는} 김치를 직접 담가 본 적이 있다.',1],['🎤','{는} 노래방에 가면 마이크를 놓지 않는다.',1]]]];
+const EMO=[...'❓👵👴👩👨👧👦👶💑🏠🎂🎁💐🌸🌼🌻🌹🍎🍊🍉🍓🍚🍲🍜🍠🍰☕🐶🐱🐰🐮🐔🐟🦋🚗🚲🚌🚂🏖🏔🎒📚🎨🎵🎤⚽🏸🎣🪁⏰💬💭😄😴😱😢🏅🌙⭐⛄☔'];
+
+/* ── 소리와 폭죽 ── */
+let ac;function tone(f,t=0,l=.2,v=.13,type='triangle'){if(save.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+l);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+l+.02)}catch(e){}}
+const sfx={ok(){[659,784,1047].forEach((f,i)=>tone(f,i*.09,.28))},no(){[330,262].forEach((f,i)=>tone(f,i*.17,.3,.1,'sine'))},end(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.34))},up(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.1,.45))}};
+let bits=[],last=0;
+function party(n){if(calm)return;const C=['#d9573a','#ffd23f','#2f8fd1','#8a63d2','#2fa36b'];for(let i=0;i<n;i++)bits.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.7,vx:(Math.random()-.5)*50,vy:140+Math.random()*110,r:Math.random()*6,w:(Math.random()-.5)*5,s:8+Math.random()*7,c:C[i%5]});last=performance.now();requestAnimationFrame(fall)}
+function fall(now){const f=$('fx'),d=Math.min(.05,(now-last)/1000);last=now;f.width=innerWidth;f.height=innerHeight;const g=f.getContext('2d');for(const p of bits){p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.w*d;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}bits=bits.filter(p=>p.y<innerHeight+30);if(bits.length)requestAnimationFrame(fall);else f.width=f.height=1}
+let tid;const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,2800)};
+
+/* ── 링크로 바꾸기. 퀴즈는 주소의 # 뒤에 있어서 서버나 방문 통계로 가지 않는다 ── */
+const cut=(s,n)=>[...String(s??'').replace(/\s+/g,' ').trim()].slice(0,n).join('');
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(36).padStart(7,'0')};
+const lean=z=>JSON.stringify([1,z.title,z.who||'',z.qs.map(q=>[q.t,q.e,q.q,q.t?[]:q.c,q.a,q.s])]);
+function clean(z){              // 보낼 모양: 빈 보기를 빼고 정답 차례를 맞춘다
+  return{title:cut(z.title,20)||'우리 집 퀴즈',who:cut(z.who,10),qs:z.qs.map(q=>{const c=[];let a=q.a;if(!q.t)q.c.forEach((x,i)=>{x=cut(x,20);if(!x)return;if(i===q.a)a=c.length;c.push(x)});return{t:q.t,e:q.e,q:cut(q.q,60),c,a,s:cut(q.s,80)}})}}
+const key=z=>hash(JSON.stringify(JSON.parse(lean(z))[3]));     // 문제가 같으면 같은 퀴즈로 본다
+async function pipe(bytes,T){const r=new Response(new Blob([bytes]).stream().pipeThrough(T));return new Uint8Array(await r.arrayBuffer())}
+const b64=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function pack(z){const j=lean(z);let u=new TextEncoder().encode(j),k='j';try{u=await pipe(u,new CompressionStream('deflate'));k='z'}catch(e){u=new TextEncoder().encode(j)}return k+hash(j)+b64(u)}
+async function unpack(text){try{
+  const m=/(?:q=|^\s*)([zj])([0-9a-z]{7})([\w-]+)/.exec(text);if(!m||m[3].length>30000)return null;
+  let u=Uint8Array.from(atob(m[3].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(m[1]==='z')u=await pipe(u,new DecompressionStream('deflate'));
+  const j=new TextDecoder().decode(u);if(hash(j)!==m[2])return null;const d=JSON.parse(j);if(d[0]!==1||!Array.isArray(d[3])||!d[3].length||d[3].length>10)return null;
+  const z=clean({title:d[1],who:d[2],qs:d[3].map(q=>({t:q[0]?1:0,e:EMO.includes(q[1])||BANKE.has(q[1])?q[1]:'❓',q:q[2],c:Array.isArray(q[3])?q[3].slice(0,4):[],a:q[4]|0,s:q[5]}))});
+  return z.qs.every(q=>!wrong(q))?z:null}catch(e){return null}}
+const BANKE=new Set(BANK.flatMap(b=>b[1].map(x=>x[0])));
+
+/* ── 화면 바꾸기 ── */
+function show(id){for(const s of ['home','make','play','done'])$(s).hidden=s!==id;for(const p of document.querySelectorAll('.pop'))p.hidden=true;hush();scrollTo(0,0)}
+let back=null;const pop=(id,f)=>{back=document.activeElement;$(id).hidden=false;if(f)$(f).focus()},shut=id=>{$(id).hidden=true;if(back&&back.isConnected)back.focus()};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const [p,b] of [['send','sX'],['open','oX'],['gift','gX'],['bank','bX'],['emo','eX'],['voice','vX'],['award','aX']])if(!$(p).hidden)$(b).click()});
+
+/* ── 별과 등급 ── */
+const stars=()=>Object.values(save.best).reduce((a,b)=>a+b,0)+save.sent.length*5;
+const rankOf=n=>{let r=0;RANK.forEach((x,i)=>{if(n>=x[0])r=i});return r};
+function checkRank(){const r=rankOf(stars());if(r<=save.rank)return;save.rank=r;if(r===5&&!save.master){const n=new Date();save.master=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}store();
+  $('kI').textContent=RANK[r][1];$('kT').textContent=r===5?'마스터가 되었어요!':RANK[r][2]+' 메달을 받았어요!';$('kP').textContent=PRAISE[r];$('kGo').textContent=r===5?'상장 받기':'좋아요!';$('kGo').onclick=()=>{$('medal').hidden=true;if(r===5)award()};pop('medal','kGo');party(r===5?170:80);sfx.up()}
+function house(r){                       // 등급이 오를 때마다 창에 불이 켜지는 집
+  const w=RANK.map((x,i)=>{const X=72+(i%3)*68,Y=112+(i/3|0)*62,on=i<=r;return`<rect x="${X}" y="${Y}" width="50" height="48" rx="5" fill="${on?'#ffd23f':'#5c7f86'}" stroke="#2b2a33" stroke-width="4"/>${on?`<text x="${X+25}" y="${Y+34}" font-size="28" text-anchor="middle">${x[1]}</text>`:`<path d="M${X+25} ${Y+2}v44M${X+2} ${Y+24}h46" stroke="#2b2a33" stroke-width="3"/>`}`}).join('');
+  $('house').innerHTML=`<svg viewBox="0 0 330 314" role="img" aria-label="창 여섯 개 가운데 ${r+1}개에 불이 켜진 집"><path d="M0 304h330" stroke="#2b2a33" stroke-width="4"/><rect x="228" y="28" width="26" height="50" fill="#a8452f" stroke="#2b2a33" stroke-width="4"/><rect x="52" y="92" width="226" height="212" fill="#fff8e6" stroke="#2b2a33" stroke-width="4"/><path d="M145 304v-52a20 20 0 0 1 40 0v52z" fill="#17604f" stroke="#2b2a33" stroke-width="4"/><circle cx="176" cy="274" r="3.5" fill="#ffd23f"/><path d="M30 98 165 16l135 82z" fill="#d9573a" stroke="#2b2a33" stroke-width="4" stroke-linejoin="round"/><circle cx="165" cy="66" r="13" fill="#fff8e6" stroke="#2b2a33" stroke-width="4"/>${w}<g stroke="#2b2a33" stroke-width="4"><path d="M24 304v-34" /><circle cx="24" cy="254" r="20" fill="#4fae7b"/><path d="M306 304v-26"/><circle cx="306" cy="264" r="17" fill="#4fae7b"/></g></svg>`}
+
+/* ── 첫 화면 ── */
+function home(){show('home');const n=stars(),r=rankOf(n),nx=RANK[r+1];house(r);
+  const R=$('rank');R.textContent='';R.append(el('b',`${RANK[r][1]} ${RANK[r][2]}`),el('div',nx?`별 ${n}개 · ${nx[0]-n}개 더 모으면 ${nx[2]}`:`별 ${n}개 · 창에 불이 모두 켜졌어요!`,'small'));
+  if(r===5){const b=el('button','🏆 마스터 상장 보기');b.onclick=award;R.append(b)}
+  $('bSnd').textContent=save.mute?'🔇 소리 끔':'🔊 소리 켬';$('bFx').textContent=calm?'꽃종이 끔':'🎊 꽃종이 켬';
+  const card=(box,z,info,btns)=>{const d=el('div',undefined,'item'),row=el('div',undefined,'row');for(const [t,f,c] of btns){const b=el('button',t,c);b.onclick=()=>f(b);b.setAttribute('aria-label',z.title+' '+t);row.append(b)}d.append(el('b',z.title),el('span',info),row);box.append(d)};
+  const del=f=>b=>{if(b.dataset.y){f();store();home()}else{b.dataset.y=1;b.textContent='정말 지울까요?';setTimeout(()=>{delete b.dataset.y;b.textContent='지우기'},3500)}};
+  const got=z=>{const b=save.best[key(z)];return `${z.qs.length}문제`+(b===undefined?'':` · 최고 ${b}개 맞힘`)};
+  $('mine').textContent=$('recv').textContent=$('sample').textContent='';
+  for(const z of save.recv)card($('recv'),z,(z.who?z.who+' · ':'')+got(z),[['풀기',()=>play(z,0),'play'],['지우기',del(()=>save.recv=save.recv.filter(x=>x!==z))]]);
+  for(const z of save.mine){const ok=!bad(z);card($('mine'),{title:z.title||'이름 없는 퀴즈'},`${z.qs.length}문제`+(ok?'':' · 만드는 중'),[...(ok?[['보내기',()=>sheet(z),'play'],['풀어 보기',()=>play(clean(z),z)]]:[]),['고치기',()=>edit(z)],['지우기',del(()=>save.mine=save.mine.filter(x=>x!==z))]])}
+  for(const z of SAMPLE)card($('sample'),z,got(z),[['풀기',()=>play(z,0),'play']]);
+  $('mineBox').hidden=!save.mine.length;$('recvBox').hidden=!save.recv.length}
+$('bSnd').onclick=()=>{save.mute=save.mute?0:1;store();home();sfx.ok()};
+$('bFx').onclick=()=>{calm=!calm;save.fx=calm?0:1;store();home();party(60)};
+$('bNew').onclick=()=>edit();
+
+/* ── 만들기 ── */
+const fresh=()=>({t:0,e:'❓',q:'',c:['','','',''],a:-1,s:''});
+let Z=null,I=0;
+function wrong(q){if(!q.q.trim())return'문제를 써 주세요.';if(q.t)return q.a===0||q.a===1?'':'⭕와 ❌ 가운데 정답을 눌러 주세요.';const f=q.c.filter(x=>x.trim());if(f.length<2)return'보기를 두 개 이상 써 주세요.';if(new Set(f.map(x=>x.trim())).size<f.length)return'똑같은 보기가 있어요.';return q.c[q.a]&&q.c[q.a].trim()?'':'정답을 눌러 표시해 주세요.'}
+const bad=z=>{const i=z.qs.findIndex(wrong);return i<0?'':`${i+1}번 문제: ${wrong(z.qs[i])}`};
+const blank=z=>!z.title.trim()&&z.qs.every(q=>!q.q.trim()&&!q.s.trim()&&q.c.every(x=>!x.trim()));
+function edit(z,title){if(!z){z={title:title||'',qs:[fresh()]};save.mine.unshift(z)}Z=z;I=0;show('make');$('mTitle').value=z.title;draw()}
+function status(){const b=bad(Z);$('mStat').textContent=b||`문제 ${Z.qs.length}개 준비 끝! 이제 보낼 수 있어요.`;$('mStat').className='stat'+(b?' bad':'');[...$('tabs').children].forEach((t,i)=>{if(Z.qs[i])t.classList.toggle('bad',!!wrong(Z.qs[i]))});store()}
+function draw(){const q=Z.qs[I],T=$('tabs');T.textContent='';
+  Z.qs.forEach((_,i)=>{const b=el('button',i+1);b.setAttribute('aria-pressed',i===I);b.setAttribute('aria-label',(i+1)+'번 문제');b.onclick=()=>{I=i;draw()};T.append(b)});
+  if(Z.qs.length<10){const b=el('button','+ 문제 더하기');b.onclick=()=>{Z.qs.push(fresh());I=Z.qs.length-1;draw();$('mQ').focus()};T.append(b)}
+  $('mQ').value=q.q;$('mSay').value=q.s;$('mEm').textContent=q.e;for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',+b.dataset.t===q.t);
+  $('lAns').textContent=q.t?'정답을 눌러 표시해요':'보기를 쓰고, 정답을 눌러 표시해요';
+  const A=$('mAns');A.textContent='';A.className=q.t?'two':'';
+  if(q.t)['⭕','❌'].forEach((x,i)=>{const b=el('button',x+(q.a===i?' 정답':''));b.style.fontSize='26px';b.setAttribute('aria-pressed',q.a===i);b.onclick=()=>{q.a=i;draw()};A.append(b)});
+  else q.c.forEach((x,i)=>{const d=el('div',undefined,'ans'),n=el('input'),b=el('button',q.a===i?'✔ 정답':'정답 표시');n.value=x;n.maxLength=20;n.autocomplete='off';n.placeholder=`보기 ${i+1}`+(i>1?' (안 써도 돼요)':'');n.setAttribute('aria-label',`보기 ${i+1}`);n.oninput=()=>{q.c[i]=n.value;status()};b.setAttribute('aria-pressed',q.a===i);b.setAttribute('aria-label',`보기 ${i+1}을 정답으로`);b.onclick=()=>{q.a=i;draw()};d.append(n,b);A.append(d)});
+  $('mDel').hidden=Z.qs.length<2;status()}
+$('mTitle').oninput=()=>{Z.title=$('mTitle').value;store()};
+$('mQ').oninput=()=>{Z.qs[I].q=$('mQ').value;status()};$('mSay').oninput=()=>{Z.qs[I].s=$('mSay').value;store()};
+for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{const q=Z.qs[I];if(q.t!==+b.dataset.t){q.t=+b.dataset.t;q.a=-1;draw()}};
+$('mDel').onclick=()=>{const q=Z.qs[I];if(q.q.trim()&&!$('mDel').dataset.y){$('mDel').dataset.y=1;$('mDel').textContent='정말 지울까요?';setTimeout(()=>{delete $('mDel').dataset.y;$('mDel').textContent='이 문제 지우기'},3500);return}delete $('mDel').dataset.y;$('mDel').textContent='이 문제 지우기';Z.qs.splice(I,1);I=Math.max(0,I-1);draw()};
+$('mHome').onclick=()=>{if(blank(Z))save.mine=save.mine.filter(x=>x!==Z);store();home()};
+const ready=()=>{const i=Z.qs.findIndex(wrong);if(i<0)return true;I=i;draw();say(bad(Z));return false};
+$('mPlay').onclick=()=>{if(ready())play(clean(Z),Z)};
+$('mSend').onclick=()=>{if(ready())sheet(Z)};
+/* 문제 거리 */
+let W='할머니';
+function bank(){const w=$('bWho'),L=$('bList');w.textContent=L.textContent='';for(const x of WHO){const b=el('button',x);b.setAttribute('aria-pressed',x===W);b.onclick=()=>{W=x;bank()};w.append(b)}
+  for(const [t,qs] of BANK){L.append(el('div',t,'lab'));for(const [e,q,c] of qs){const x=josa(q,W),b=el('button',e+' '+x);b.onclick=()=>{let p=Z.qs[I];if(p.q.trim()){if(Z.qs.length>9){say('문제는 10개까지 만들 수 있어요.');return}p=fresh();Z.qs.push(p);I=Z.qs.length-1}
+    p.e=e;p.q=x;p.a=-1;p.t=c===1?1:0;p.c=c===1?['','','','']:[...c,'','','',''].slice(0,4);$('bank').hidden=true;draw();say(c===1?'정답을 눌러 표시해 주세요.':'보기를 우리 집에 맞게 고치고, 정답을 표시해 주세요.')};L.append(b)}}}
+$('mBank').onclick=()=>{bank();pop('bank','bX');$('bank').firstElementChild.scrollTop=0};$('bX').onclick=()=>shut('bank');
+for(const e of EMO){const b=el('button',e);b.onclick=()=>{Z.qs[I].e=e;$('mEm').textContent=e;store();shut('emo')};$('eList').append(b)}
+$('mEm').onclick=()=>pop('emo');$('eX').onclick=()=>shut('emo');
+
+/* ── 보내기 ── */
+let out=null;
+const touch=matchMedia('(pointer: coarse)').matches;
+async function share(txt,url){const all=url?txt+'\n'+url:txt;if(navigator.share&&touch){try{await navigator.share(url?{text:txt,url}:{text:txt});return 1}catch(e){if(e.name==='AbortError')return 0}}
+  try{await navigator.clipboard.writeText(all);return 2}catch(e){}const t=el('textarea');t.value=all;(document.querySelector('.pop:not([hidden])>div')||document.body).append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok?2:3}
+function sheet(z){out=z;$('sP').textContent=`「${z.title.trim()||'우리 집 퀴즈'}」 ${z.qs.length}문제`;$('sWho').value=save.who;$('sUrl').hidden=$('sLong').hidden=true;$('sGo').textContent='링크 보내기';pop('send','sWho')}
+$('sX').onclick=()=>shut('send');
+$('sGo').onclick=async()=>{save.who=cut($('sWho').value,10);const z=clean({...out,who:save.who}),url=SITE+await pack(z),txt=`🏠 「${z.title}」 퀴즈가 도착했어요! 몇 개나 맞힐까요?`+(z.who?` (만든 사람: ${z.who})`:'');
+  $('sUrl').value=txt+'\n'+url;$('sUrl').hidden=false;$('sLong').hidden=url.length<1800;
+  const r=await share(txt,url);if(!r)return;$('sGo').textContent=['','보냈어요','✅ 복사했어요. 카톡에 붙여 넣으세요','아래 글을 복사해 보내 주세요'][r];
+  if(!out.id){out.id=Date.now().toString(36);}if(!save.sent.includes(out.id)){save.sent.push(out.id);say('퀴즈를 만들어 보내서 별 5개를 받았어요!')}store();if($('home').hidden===false){const p=out;home();sheetDone(p,r,txt,url)}checkRank()};
+function sheetDone(z,r,txt,url){sheet(z);$('sUrl').value=txt+'\n'+url;$('sUrl').hidden=false;$('sLong').hidden=url.length<1800;$('sGo').textContent=['','보냈어요','✅ 복사했어요. 카톡에 붙여 넣으세요','아래 글을 복사해 보내 주세요'][r]}
+
+/* ── 받기 ── */
+let gifted=null;
+function gift(z){gifted=z;const k=key(z);save.recv=[z,...save.recv.filter(x=>key(x)!==k)].slice(0,20);store();home();gifted=save.recv[0];$('gT').textContent=`「${z.title}」`;$('gP').textContent=(z.who?`${z.who}의 퀴즈가 도착했어요. `:'퀴즈가 도착했어요. ')+`모두 ${z.qs.length}문제예요.`;pop('gift','gGo')}
+$('gGo').onclick=()=>play(gifted,0);$('gX').onclick=()=>shut('gift');
+const LOST='퀴즈를 열지 못했어요. 링크 전체를 다시 복사해 주세요.';
+$('bOpen').onclick=()=>{$('oIn').value='';$('oE').textContent='';pop('open','oIn')};$('oX').onclick=()=>shut('open');
+$('oGo').onclick=async()=>{const z=await unpack($('oIn').value);if(z)gift(z);else $('oE').textContent=LOST};
+async function fromLink(){const q=location.hash;if(!/[#&]q=/.test(q))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}const z=await unpack(q);if(z)gift(z);else{home();$('oIn').value='';$('oE').textContent=LOST;pop('open','oIn')}}
+
+/* ── 풀기 ── */
+let P=null;                              // {z 퀴즈, own 내 퀴즈, i 차례, r 맞음 기록, o 보기 순서}
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function play(z,own){P={z,own,i:0,r:[],o:z.qs.map(q=>q.t?[0,1]:mix(q.c.map((_,i)=>i)))};show('play');$('pTitle').textContent=`「${z.title}」`+(z.who?` · ${z.who}`:'');ask()}
+function steps(){const s=$('pSteps');s.textContent='';P.z.qs.forEach((_,i)=>{const r=P.r[i];s.append(el('i',r===undefined?i+1:r?'○':'×',r===undefined?(i===P.i?'now':''):r?'o':'x'))});s.setAttribute('role','img');s.setAttribute('aria-label',`${P.z.qs.length}문제 가운데 ${P.i+1}번째`)}
+function ask(){const q=P.z.qs[P.i];hush();steps();$('pEm').textContent=q.e;$('pQ').textContent=q.q;$('pSay').hidden=$('pNext').hidden=true;const K=$('pPick');K.textContent='';K.className='pick'+(q.t?' ox':'');
+  P.o[P.i].forEach((k,n)=>{const b=el('button');if(q.t){b.textContent=k?'❌':'⭕';b.setAttribute('aria-label',k?'아니요':'맞아요')}else b.append(el('i',n+1),el('span',q.c[k]));b.dataset.k=k;b.onclick=()=>choose(k);K.append(b)});scrollTo(0,0);$('pQ').focus({preventScroll:true})}
+function choose(k){const q=P.z.qs[P.i],ok=k===q.a;if(P.r[P.i]!==undefined)return;P.r[P.i]=ok;hush();for(const b of $('pPick').children){b.disabled=true;const n=+b.dataset.k;if(n===q.a)b.classList.add('right');else if(n===k)b.classList.add('wrong')}
+  steps();$('pMark').textContent=ok?'⭕ 정답이에요!':`정답은 ${q.t?(q.a?'❌ 아니에요':'⭕ 맞아요'):'「'+q.c[q.a]+'」'}`;$('pTalk').textContent=q.s;$('pSay').hidden=false;$('pNext').textContent=P.i+1<P.z.qs.length?'다음 문제':'결과 보기';$('pNext').hidden=false;if(ok){sfx.ok();party(26)}else sfx.no();$('pNext').focus({preventScroll:true});$('pNext').scrollIntoView({block:'nearest'})}
+$('pNext').onclick=()=>{if(++P.i<P.z.qs.length)ask();else finish()};
+addEventListener('keydown',e=>{if($('play').hidden||e.ctrlKey||e.metaKey)return;const n='1234'.indexOf(e.key);if(n>=0&&e.key){const b=$('pPick').children[n];if(b&&!b.disabled)b.click()}});
+$('pHome').onclick=()=>P.own?edit(P.own):home();
+/* 읽어 주기 */
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const talk='speechSynthesis' in window;if(!talk)$('pRead').hidden=$('pVoice').hidden=true;
+const NAMES=[[/heami/i,'혜미'],[/sunhi/i,'선희'],[/injoon/i,'인준'],[/hyunsu/i,'현수'],[/yuna/i,'유나'],[/google/i,'구글 목소리']];
+const RATES=[[.75,'천천히'],[.92,'보통'],[1.1,'조금 빠르게']],NUM=['하나','둘','셋','넷'];
+const voices=()=>talk?speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)):[];
+const voiceNow=()=>{const v=voices();return v.find(x=>x.voiceURI===save.voice)||v.find(x=>x.localService)||null};   // 고르기 전에는 기기 안의 목소리만 쓴다
+const plain=s=>s.replace(/○+/g,' 무엇 ').replace(/[~"「」]/g,' ').replace(/\p{Extended_Pictographic}|\uFE0F/gu,' ').replace(/\s+/g,' ').trim();
+function speak(parts){hush();const v=voiceNow();if(!v){if(voices().length)voiceBox();else say('이 기기에는 한국어 목소리가 없어요.');return}
+  for(const p of parts.map(plain).filter(Boolean)){const u=new SpeechSynthesisUtterance(p);u.lang='ko-KR';u.voice=v;u.rate=save.rate||.92;speechSynthesis.speak(u)}}
+const reading=()=>{const q=P.z.qs[P.i];if(P.r[P.i]!==undefined)return[P.r[P.i]?'정답이에요!':'정답은, '+(q.t?(q.a?'아니에요':'맞아요'):q.c[q.a]),q.s];return[q.q,...(q.t?['맞으면 동그라미, 아니면 가위표.']:P.o[P.i].map((k,n)=>`${NUM[n]}, ${q.c[k]}.`))]};
+$('pRead').onclick=()=>speak(reading());
+function voiceList(){const L=$('vList'),V=voices(),now=voiceNow();L.textContent='';if(!V.length)L.append(el('p','이 기기에는 한국어 목소리가 없어요.','mid'));
+  for(const v of V){const n=NAMES.find(x=>x[0].test(v.name)),b=el('button',(n?n[1]:v.name)+(v.localService?' (기기 목소리)':' (인터넷 목소리)'));b.setAttribute('aria-pressed',v===now);b.onclick=()=>{save.voice=v.voiceURI;store();voiceList();speak(['안녕하세요. 우리 집 퀴즈를 읽어 드릴게요.','하나, 진달래.','둘, 코스모스.'])};L.append(b)}
+  const R=$('vRate');R.textContent='';for(const [r,t] of RATES){const b=el('button',t);b.setAttribute('aria-pressed',(save.rate||.92)===r);b.onclick=()=>{save.rate=r;store();voiceList();speak(['이 빠르기로 읽어 드릴게요.'])};R.append(b)}}
+function voiceBox(){voiceList();pop('voice')}
+$('pVoice').onclick=voiceBox;$('vX').onclick=()=>{hush();shut('voice')};
+if(talk&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>{if(!$('voice').hidden)voiceList()});
+/* 결과 */
+function finish(){const {z,own,r}=P,n=r.filter(Boolean).length,t=z.qs.length,k=key(z),mine=own||save.mine.some(m=>!bad(m)&&key(clean(m))===k);
+  if(!mine){save.best[k]=Math.max(save.best[k]||0,n);store()}
+  show('done');const f=n/t;$('dT').textContent=f===1?'🎉 모두 맞혔어요!':f>=.6?'👏 아주 잘했어요!':f>0?'😊 새로 알게 된 이야기가 많네요!':'🌱 이제부터 알아 가면 돼요!';$('dS').textContent=`${t}문제 중 ${n}개`;
+  $('dP').textContent=mine?'내가 만든 퀴즈예요. 이제 가족에게 보내 보세요.':'어느 답이 가장 뜻밖이었는지 서로 이야기해 보세요.';
+  $('dReply').textContent=mine?'가족에게 보내기':z.who&&z.who!=='오호라 놀이터'?`✏️ ${z.who}에게 답장 퀴즈 만들기`:'✏️ 나도 퀴즈 만들기';
+  $('dReply').onclick=()=>{const m=own||save.mine.find(m=>!bad(m)&&key(clean(m))===k);if(mine)sheet(m);else W='나',edit(null,z.who&&z.who!=='오호라 놀이터'?cut(`${z.who}에게 보내는 퀴즈`,20):'')};
+  $('dShare').hidden=!!mine;const L=$('dRev');L.textContent='';z.qs.forEach((q,i)=>{const d=el('li');d.append(el('b',`${i+1}. ${q.q}`),el('em',r[i]?'맞혔어요':'몰랐어요',r[i]?'y':'n'),el('span','정답: '+(q.t?(q.a?'아니에요 ❌':'맞아요 ⭕'):q.c[q.a])+(q.s?' · '+q.s:'')));L.append(d)});
+  $('dT').focus({preventScroll:true});sfx.end();if(f===1)party(110);checkRank()}
+$('dAgain').onclick=()=>play(P.z,P.own);$('dHome').onclick=home;
+$('dShare').onclick=async()=>{const r=P.r,n=r.filter(Boolean).length,x=await share(`🏠 「${P.z.title}」 퀴즈, ${r.length}문제 중 ${n}개 맞혔어요!\n${r.map(a=>a?'⭕':'❌').join('')}`);if(x)say(['','보냈어요','복사했어요. 카톡에 붙여 넣으세요.','복사하지 못했어요. 화면을 사진으로 찍어 보내 주세요.'][x])};
+
+/* ── 마스터 상장 ── */
+const cert=el('canvas');cert.width=1200;cert.height=850;
+function paint(){const g=cert.getContext('2d'),F=(w,s)=>g.font=`${w} ${s}px "Noto Sans KR","Malgun Gothic",sans-serif`,T=(s,y)=>g.fillText(s,600,y);
+  g.fillStyle='#fffdf5';g.fillRect(0,0,1200,850);g.strokeStyle='#17604f';g.lineWidth=16;g.strokeRect(30,30,1140,790);g.strokeStyle='#d8a21b';g.lineWidth=5;g.strokeRect(54,54,1092,742);
+  g.textAlign='center';g.fillStyle='#2b2a33';F(800,86);T('상  장',170);g.fillStyle='#17604f';F(800,44);T('🏆 우리 집 퀴즈 마스터',246);g.fillStyle='#2b2a33';F(800,70);T((save.who||'').trim()||'이름',352);g.strokeStyle='#d8a21b';g.beginPath();g.moveTo(370,380);g.lineTo(830,380);g.stroke();
+  F(500,36);['위 사람은 우리 가족의 이야기를 퀴즈로 나누며','서로를 더 잘 알게 해 주었기에','우리 집 퀴즈 마스터로 뽑아 이 상장을 드립니다.'].forEach((s,i)=>T(s,450+i*54));F(500,32);T(save.master||'',640);F(800,38);T('오호라 놀이터',704);F(500,27);T('코딩하는그랜파와 글로',748);
+  g.lineWidth=6;g.strokeStyle='#2b2a33';for(const x of [170,1030]){g.fillStyle='#fff8e6';g.fillRect(x-60,660,120,100);g.strokeRect(x-60,660,120,100);g.fillStyle='#d9573a';g.beginPath();g.moveTo(x-78,664);g.lineTo(x,602);g.lineTo(x+78,664);g.closePath();g.fill();g.stroke();g.fillStyle='#ffd23f';for(const d of [-40,8]){g.fillRect(x+d,684,32,34);g.strokeRect(x+d,684,32,34)}}
+  $('aImg').src=cert.toDataURL('image/png')}
+function award(){$('aName').value=save.who;pop('award','aName');paint()}
+$('aName').oninput=()=>{save.who=$('aName').value;store();paint()};$('aX').onclick=()=>shut('award');
+$('aSave').onclick=()=>{if(!save.who.trim()){$('aName').focus();return}cert.toBlob(b=>{const a=el('a');a.href=URL.createObjectURL(b);a.download='우리집퀴즈_마스터상장.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+
+if(self===top&&/ohora/.test(location.hostname))$('toSite').hidden=false;
+home();addEventListener('hashchange',fromLink);fromLink();
+</script>
+</body>
+</html>
