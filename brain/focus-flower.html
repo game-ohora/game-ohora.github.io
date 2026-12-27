@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>순간 집중력 | 오호라 놀이터</title>
+<meta name="description" content="1분이면 끝나는 짧은 집중 놀이 여섯 가지. 별을 모으면 꽃잎이 한 장씩 자라 나의 집중력 꽃이 활짝 피어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--k:#3b2a22;--soft:#5d4a3c;--red:#c93a25;--yel:#ffe14d;--card:#fffaf0;--ok:#1f7a45;--bg:#dcead0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--k);font:500 18px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+button{font:inherit;color:inherit;font-weight:700;cursor:pointer;border:3px solid var(--k);background:var(--card);border-radius:14px;min-height:48px;padding:8px 16px;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1f6fb8;outline-offset:2px}
+h1{font-size:34px;font-weight:900;line-height:1.2;text-align:center;margin:6px 0 2px}
+h2{font-size:22px;font-weight:900;margin:20px 0 8px}
+p{margin:0}.mid{text-align:center}.small{font-size:16px;color:var(--soft)}
+.big{display:block;width:100%;font-size:21px;font-weight:900;background:var(--k);color:#fff;padding:12px;margin:10px 0}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:10px}.top button{font-size:16px;padding:6px 11px;white-space:nowrap}.top a{color:var(--k);font-weight:700}.top .r{margin-left:auto;display:flex;gap:8px}
+.seg{display:grid;gap:8px;margin:10px 0}.s3{grid-template-columns:repeat(3,1fr)}.s2{grid-template-columns:1fr 1fr}.seg button{line-height:1.3;padding:9px 4px}.seg small{display:block;font-weight:500;font-size:15px}
+button[aria-pressed=true]{background:var(--yel);box-shadow:0 4px 0 var(--k)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:14px}.cards button{padding:0 0 8px;overflow:hidden;border-width:4px;border-radius:18px;line-height:1.3}.cards svg{display:block;width:100%;border-bottom:4px solid var(--k);margin-bottom:6px}.cards small{display:block;font-size:17px;letter-spacing:1px;color:#8a5a00}
+.make{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin-top:14px;border-width:4px;border-radius:20px;background:#ffe9b8}.make i{font-style:normal;font-size:40px;line-height:1}.make b{display:block;font-size:21px;font-weight:900;line-height:1.3}.make span{font-weight:500;font-size:16px}
+.rank{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:12px 14px;margin:14px 0}.rank .now{font-size:21px;font-weight:900}
+.shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;margin-top:8px;font-size:28px;line-height:1.15}.shelf small{display:block;font-size:14px;font-weight:700}.shelf .no{opacity:.38;filter:grayscale(1)}
+.gauge{height:14px;border:3px solid var(--k);border-radius:9px;background:#fff;overflow:hidden;margin-top:8px}.gauge i{display:block;height:100%;background:var(--red)}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.head button{padding:4px 10px;font-size:16px;white-space:nowrap}.head .n{background:var(--k);color:#ffdf3d;border-radius:12px;padding:5px 11px;font-weight:900;white-space:nowrap}.head .st{margin-left:auto;font-size:21px;letter-spacing:1px;white-space:nowrap}
+.answer{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:14px;margin:12px auto 0;max-width:760px}.answer .m{font-size:23px;font-weight:900;color:var(--red);text-align:center;outline:0}
+.talk{border-top:3px dashed #d9c6a0;margin-top:10px;padding-top:10px}.talk b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{line-height:1.3}
+.over{position:fixed;inset:0;background:rgba(40,32,24,.66);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}.over>div{background:var(--card);border:5px solid var(--k);border-radius:24px;padding:20px 18px;width:100%;max-width:500px;max-height:calc(100dvh - 28px);overflow:auto}.over h2{text-align:center;margin:0 0 6px;font-size:25px}.face{font-size:82px;text-align:center;line-height:1.2}
+input,textarea{font:inherit;width:100%;padding:10px;border:3px solid var(--k);border-radius:12px;margin:4px 0;background:#fff;color:var(--k)}label{font-weight:700}
+#aImg{width:100%}#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.finding #toast{bottom:auto;top:10px}#toast{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:#fff;border-radius:14px;padding:11px 18px;font-weight:700;z-index:30;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media(max-width:480px){main{padding:8px 10px 32px}h1{font-size:30px}.head{gap:6px}.head button{padding:4px 8px}.head .st{font-size:18px;letter-spacing:0}.cards{grid-template-columns:1fr 1fr;gap:10px}}
+/* 순간 집중력 */
+.shelf small{white-space:nowrap;letter-spacing:-.06em}
+#games{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#games button{padding:8px 3px;line-height:1.25;border-bottom-width:7px}#games i{display:block;font-style:normal;font-size:32px;line-height:1.2}#games b{display:block;font-weight:900;font-size:18px}#games small{display:block;font-weight:500;font-size:15px;color:#8a5a00;white-space:nowrap}
+.bloom{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;background:var(--card);border:4px solid var(--k);border-radius:20px;padding:10px 14px;margin:14px 0}.bloom svg{width:100%;display:block}.bloom h2{margin:0 0 4px}.bloom p{margin:0 0 4px;font-size:17px}
+.clock{flex:none;min-width:56px;height:40px;border-radius:12px;border:3px solid var(--k);background:#fff;font-weight:900;font-size:17px;line-height:34px;text-align:center;color:var(--ok);font-variant-numeric:tabular-nums}.clock.hot{color:#fff;background:var(--red)}
+#msg{background:var(--card);border:3px solid var(--k);border-radius:14px;padding:7px 12px;font-size:18px;line-height:1.35;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;margin-bottom:10px}#msg.bad{background:#ffe3d3}#msg.good{background:#dff3dc}
+#stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+.rule{background:var(--card);border:4px solid var(--k);border-radius:20px;padding:14px;width:100%;max-width:560px;text-align:center}.rule .e{font-size:64px;line-height:1.2}.rule p{margin:4px 0;font-size:20px;font-weight:700}
+.grid{display:grid;gap:7px;justify-content:center}.grid button{padding:0;min-height:0;font-weight:900;font-size:calc(var(--c)*.46);line-height:1;display:flex;align-items:center;justify-content:center;border-radius:12px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.grid .ok{background:#bfe3b4;color:#4c7a45}.grid .no{background:#ffc9b5}.grid .lit{background:var(--yel);box-shadow:inset 0 0 0 5px #e08a1e}.grid .tip{box-shadow:inset 0 0 0 5px #3f9a5c}
+.seqg button{font-size:calc(var(--c)*.56)}
+.ask{background:var(--k);color:#fff;border-radius:999px;padding:5px 20px;font-weight:900;font-size:20px}.ask.b{background:#fff;color:var(--k);box-shadow:0 0 0 4px var(--k)}
+.word{background:#fff;border:4px solid var(--k);border-radius:22px;width:100%;max-width:460px;text-align:center;font-weight:900;font-size:92px;line-height:1.5}
+.opts{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:9px;width:100%;max-width:460px}.opts button{font-size:23px;font-weight:900;min-height:62px;padding:4px}.opts .ok{background:#bfe3b4}
+.pic{position:relative;width:100%;max-width:460px;height:min(300px,44vh);background:#fff;border:4px solid var(--k);border-radius:22px;overflow:hidden}.pic i{position:absolute;font-style:normal;line-height:1;transform:translate(-50%,-50%);font-size:min(46px,9vh)}.pic p{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900}
+#sig{width:100%;max-width:460px;height:min(340px,56vh);border-width:5px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#sig span{font-size:min(150px,26vh);line-height:1.15;height:1.2em}#sig small{font-size:18px;font-weight:700}#sig.hit{background:#fff3b0}
+.sum{display:grid;gap:5px;margin:8px 0;font-size:18px}.sum div{display:flex;gap:8px;font-weight:700}.sum b{margin-left:auto;font-variant-numeric:tabular-nums}
+.move .grid .ok,.move .grid .lit{transition:background .15s}
+@media(max-width:480px){.bloom{grid-template-columns:142px 1fr;padding:10px;gap:9px}.bloom h2{font-size:19px}.bloom p{font-size:16px}#games b{font-size:16px}#games small{font-size:14px}}
+@media(max-width:374px){#games b{font-size:15px}#games small{font-size:13px}.word{font-size:78px}.bloom{grid-template-columns:120px 1fr}.head .n{font-size:15px;padding:5px 7px}.clock{min-width:48px;font-size:15px}}
+@media(max-height:430px){#msg{min-height:40px;padding:2px 12px;margin-bottom:7px}#stage{gap:7px}.word{font-size:58px;line-height:1.35}.ask{font-size:17px;padding:2px 16px}.opts button{min-height:46px}.rule{padding:8px}.rule .e{font-size:36px}.rule p{font-size:17px}.rule .big{margin:6px 0 0;padding:6px}.pic{height:46vh}#stage.wide{flex-direction:row;justify-content:center;align-items:stretch}#stage.wide .opts{grid-template-columns:1fr 1fr;max-width:260px}}
+</style>
+</head>
+<body>
+<main>
+ <section id="home">
+  <div class="top"><a id="toSite" href="https://game.ohora.ai.kr/" hidden>🏠 오호라 놀이터</a><div class="r"><button id="bMute"></button><button id="bMove"></button></div></div>
+  <h1>순간 집중력</h1><p class="mid">1분이면 끝나는 짧은 놀이 여섯 가지!<br>하나씩 하면 꽃잎이 자라요.</p>
+  <div class="seg s3" id="lv" role="group" aria-label="단계"><button>쉬움</button><button>보통</button><button>어려움</button></div>
+  <div class="seg s2" id="sp" role="group" aria-label="빠르기"><button>😊 느긋하게<small>천천히, 틀리지 않게</small></button><button>⚡ 빠르게<small>잘하면 왕관 👑</small></button></div>
+  <div id="games"></div>
+  <button class="make" id="bTour"><i>🌼</i><div><b>오늘의 한 바퀴</b><span id="tourT"></span></div></button>
+  <div class="bloom"><div id="flower"></div><div><h2>나의 집중력 꽃</h2><p id="fT"></p></div></div>
+  <div class="rank" id="rank"></div>
+  <p class="small mid">재미로 하는 놀이예요. 별과 꽃은 이 기기에만 저장돼요.</p>
+ </section>
+ <section id="play" hidden>
+  <div class="head"><button id="pBack" aria-label="그만하고 처음으로">← 처음</button><span class="n" id="pN"></span><div class="clock" id="clock" role="timer" aria-label="남은 시간" hidden></div><span class="st" id="pSt" role="img"></span></div>
+  <div id="msg" role="status"></div>
+  <div id="stage"></div>
+  <div id="after" hidden><div class="answer"><div class="m" id="aM" tabindex="-1"></div><p class="mid small" id="aT"></p><div class="sum" id="aS" hidden></div><div class="talk" id="aK"><b id="aH"></b><p id="aQ" style="margin:2px 0 0"></p></div></div>
+   <div style="max-width:760px;margin:auto"><button class="big" id="pNext"></button><div class="two"><button id="pAgain">한 번 더 하기</button><button id="pShare">결과 알리기</button></div></div></div>
+ </section>
+</main>
+<div class="over" id="medal" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div><div class="face" id="mI"></div><h2 id="mT"></h2><p class="mid" id="mP"></p><button class="big" id="mOk"></button></div></div>
+<div class="over" id="award" hidden role="dialog" aria-modal="true" aria-label="마스터 상장"><div><img id="aImg" alt="순간 집중력 마스터 상장"><label for="aName">상장에 넣을 이름</label><input id="aName" maxlength="10" autocomplete="off" placeholder="이름을 적어 주세요"><button class="big" id="aSave">상장을 사진으로 저장</button><button id="aX" style="width:100%">닫기</button></div></div>
+<canvas id="fx" width="1" height="1" aria-hidden="true"></canvas><div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const KEY='ohora-focus-flower',HOME='https://game.ohora.ai.kr/play.html?g=focus-flower';
+// 이름, 그림, 힘의 이름, 꽃잎 색, 단계마다 규칙, 끝난 뒤 이야기
+const GAMES=[
+ {n:'숫자 차례',e:'🔢',p:'살펴보기',c:'#f28aa0',r:['1부터 9까지 차례대로 눌러요.','1부터 16까지 차례대로 눌러요.','1부터 25까지 차례대로 눌러요.'],k:'흩어진 숫자를 눈으로 훑으며 다음 것을 찾았어요. 책장에서 읽을 책을 찾을 때도 이 힘을 써요.'},
+ {n:'글자 색',e:'🎨',p:'가려내기',c:'#f2a33c',r:['글자의 뜻 말고, 칠해진 색을 골라요.','글자의 뜻 말고, 칠해진 색을 골라요. 색이 하나 늘었어요.','물음을 잘 보세요. 색을 물을 때도 있고, 뜻을 물을 때도 있어요.'],k:'먼저 읽히는 글자를 참고, 물어본 것만 골라냈어요. 시끄러운 곳에서 한 사람 말에 귀를 기울일 때와 비슷해요.'},
+ {n:'다른 글자',e:'🔍',p:'알아차리기',c:'#e9c832',r:['글자들 가운데 다른 하나를 찾아요.','닮은 글자들 가운데 다른 하나를 찾아요.','아주 닮은 글자들 가운데 다른 하나를 찾아요.'],k:'비슷한 것들 속에서 작은 차이를 알아차렸어요. 글에서 틀린 글자를 찾을 때도 이 힘을 써요.'},
+ {n:'잠깐 보기',e:'👀',p:'한눈에 보기',c:'#6dbb63',r:['그림이 잠깐 보였다 가려져요. 몇 개였을까요?','그림이 조금 더 많아요. 몇 개였을까요?','두 가지가 섞여 있어요. 물어본 것만 세어요.'],k:'잠깐 본 것을 머릿속에 담아 두고 세었어요. 상에 수저가 몇 벌 놓였는지 한눈에 볼 때처럼요.'},
+ {n:'당근 신호',e:'🥕',p:'참고 기다리기',c:'#4fa3d8',r:['당근 🥕이 나오면 눌러요. 버섯 🍄이 나오면 누르지 않아요.','당근 🥕만 눌러요. 고추 🌶️와 버섯 🍄은 누르지 않아요.','바로 앞과 똑같은 과일이 또 나오면 눌러요.'],k:'누르고 싶어도 아닐 때는 꾹 참았어요. 건널목에서 초록불을 기다릴 때도 이 힘을 써요.'},
+ {n:'꽃 따라 하기',e:'🌸',p:'차례 기억하기',c:'#a583d4',r:['꽃이 켜지는 차례를 보고 똑같이 눌러요.','꽃이 여섯 송이예요. 켜지는 차례대로 눌러요.','꽃이 아홉 송이예요. 켜지는 차례대로 눌러요.'],k:'켜진 차례를 기억했다가 그대로 따라 했어요. 새 요리의 순서를 외울 때도 이 힘을 써요.'}];
+const LV=['쉬움','보통','어려움'],TOTAL=54;
+const RANK=[[0,'🌱','새싹'],[6,'🥉','브론즈'],[15,'🥈','실버'],[26,'🥇','골드'],[38,'💎','플래티넘'],[48,'🏆','마스터']];
+const PRAISE=['','집중하는 재미를 알았어요!','눈이 점점 밝아지고 있어요!','꽃잎이 절반 가까이 피었어요!','마스터가 바로 눈앞이에요!','집중력 꽃을 활짝 피운 진짜 마스터예요!'];
+let save={star:{},crown:{},best:{},days:{},lv:0,sp:0,mute:0,rank:0,who:''};
+try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let calm=save.fx===undefined?matchMedia('(prefers-reduced-motion: reduce)').matches:!save.fx;const live=/ohora/.test(location.hostname);
+
+/* ── 소리와 꽃종이 ── */
+let ac;function tone(f,t=0,l=.2,v=.12,type='triangle'){if(save.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+l);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+l+.02)}catch(e){}}
+const NOTE=[523,587,659,784,880,1047,1175],sfx={hit(n){tone(NOTE[n%7],0,.3);tone(NOTE[n%7]*1.5,.09,.35)},no(){tone(260,0,.18,.08,'sine')},ok(){[784,1047,1319,1568].forEach((f,i)=>tone(f,.25+i*.11,.4))},tick(h){tone(h?1500:1200,0,.06,.09,'square')},up(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.1,.45))},tap(){tone(620,0,.08,.08)}};
+let bits=[],last=0;function party(n){if(calm)return;const C=['#e8453a','#4d9fd6','#ffe14d','#ffffff','#f28aa0'];for(let i=0;i<n;i++)bits.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*50,vy:170+Math.random()*130,r:Math.random()*6,w:(Math.random()-.5)*6,s:8+Math.random()*8,c:C[i%5]});last=performance.now();requestAnimationFrame(fall)}
+function fall(now){const f=$('fx'),d=Math.min(.05,Math.max(0,now-last)/1000);last=now;f.width=innerWidth;f.height=innerHeight;const g=f.getContext('2d');for(const p of bits){p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.w*d;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}bits=bits.filter(p=>p.y<innerHeight+30);if(bits.length)requestAnimationFrame(fall);else f.width=f.height=1}
+let tid;const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,2600)};
+
+/* ── 별과 등급 ── */
+const id=(g,l)=>g+'-'+l,starOf=(g,l)=>save.star[id(g,l)]||0,stars=()=>Object.values(save.star).reduce((a,b)=>a+b,0),S3=n=>'★'.repeat(n)+'☆'.repeat(3-n),rankOf=n=>{let r=0;RANK.forEach((x,i)=>{if(n>=x[0])r=i});return r};
+const petal=g=>starOf(g,0)+starOf(g,1)+starOf(g,2);
+function checkRank(){const r=rankOf(stars());if(r<=save.rank)return;save.rank=r;if(r===5&&!save.master){const n=new Date();save.master=`${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일`}store();$('mI').textContent=RANK[r][1];$('mT').textContent=r===5?'마스터가 되었어요!':RANK[r][2]+' 메달을 받았어요!';$('mP').textContent=PRAISE[r];$('mOk').textContent=r===5?'상장 받기':'좋아요!';$('mOk').onclick=()=>{$('medal').hidden=true;if(r===5)award();else $('aM').focus({preventScroll:true})};$('medal').hidden=false;$('mOk').focus();party(r===5?170:80);sfx.up()}
+const sayT=n=>n<60?`${n}초`:`${n/60|0}분${n%60?` ${n%60}초`:''}`,today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const jong=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c%28>0},ie=w=>w+(jong(w)?'이에요':'예요');
+
+/* ── 첫 화면 ── */
+function view(v){for(const s of ['home','play'])$(s).hidden=s!==v;$('toast').hidden=true;if(v==='home'){stop();T=null}scrollTo(0,0);document.body.classList.toggle('move',!calm)}
+GAMES.forEach((g,i)=>{const b=el('button');b.style.borderBottomColor=g.c;b.onclick=()=>{T=null;begin(i,save.lv)};$('games').append(b)});
+for(const k of ['lv','sp'])[...$(k).children].forEach((b,i)=>b.onclick=()=>{save[k]=i;store();const y=scrollY;home();scrollTo(0,y);sfx.tap()});
+function flower(){return`<svg viewBox="-112 -112 224 224" role="img" aria-label="집중력 꽃. ${GAMES.map((g,i)=>`${g.p} 별 ${petal(i)}개`).join(', ')}">`+GAMES.map((g,i)=>{const d='M0 -14C-34 -34 -32 -78 0 -84C32 -78 34 -34 0 -14Z',n=petal(i),a=i*60*Math.PI/180;return`<g transform="rotate(${i*60})"><path d="${d}" fill="none" stroke="#c9b99a" stroke-width="2" stroke-dasharray="5 5"/>${n?`<path d="${d}" transform="scale(${.4+.6*n/9})" fill="${g.c}" stroke="#3b2a22" stroke-width="3" vector-effect="non-scaling-stroke"/>`:''}</g><text x="${98*Math.sin(a)}" y="${-98*Math.cos(a)}" font-size="20" text-anchor="middle" dominant-baseline="central">${g.e}</text>`}).join('')+'<circle r="17" fill="#ffe14d" stroke="#3b2a22" stroke-width="3"/><path d="M-6 -3v1M6 -3v1M-6 5q6 5 12 0" stroke="#3b2a22" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'}
+function home(){view('home');$('bMute').textContent=save.mute?'🔊 소리 켜기':'🔇 소리 끄기';$('bMove').textContent=calm?'▶ 움직임 켜기':'⏸ 움직임 끄기';for(const k of ['lv','sp'])[...$(k).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===save[k]));
+  GAMES.forEach((g,i)=>{const b=$('games').children[i],s=starOf(i,save.lv),w=save.crown[id(i,save.lv)];b.textContent='';b.append(el('i',g.e),el('b',g.n),el('small',S3(s)+(w?' 👑':'')));b.setAttribute('aria-label',`${g.n}, ${LV[save.lv]}, 별 ${s}개${w?', 왕관':''}`)});
+  const d=save.days[today()+'-'+save.lv],m=new Set(Object.keys(save.days).map(k=>k.split('-')[0]).filter(k=>(k/100|0)===(today()/100|0))).size;$('tourT').textContent=d?`오늘 ${LV[save.lv]} ${d[0]}점! 이번 달 ${m}일 했어요.`:`여섯 가지를 한 번씩, ${LV[save.lv]}으로. 온 가족이 같은 문제예요.`;
+  $('flower').innerHTML=flower();const v=GAMES.map((g,i)=>petal(i)),mx=Math.max(...v),mn=Math.min(...v);$('fT').textContent='';$('fT').append(mx===0?'놀이를 하나 하면 첫 꽃잎이 피어요.':mn===9?'여섯 꽃잎이 모두 활짝 피었어요!':`${GAMES[v.indexOf(mx)].p} 꽃잎이 가장 커요. `);if(mx&&mn<9){const w=v.indexOf(mn);$('fT').append(el('br'),`이번에는 ${GAMES[w].p} 꽃잎을 키워 볼까요? (${GAMES[w].e} ${GAMES[w].n})`)}
+  const q=stars(),g=rankOf(q),nx=RANK[g+1],W=$('rank');W.textContent='';W.append(el('div',`${RANK[g][1]} 내 등급: ${RANK[g][2]}`,'now'),el('div',`별 ${q}/${TOTAL}개`+(nx?` · ${nx[0]-q}개 더 모으면 ${nx[2]}`:' · 최고 등급이에요!'),'small'));const G2=el('div',undefined,'gauge'),i=el('i');i.style.width=(nx?(q-RANK[g][0])/(nx[0]-RANK[g][0])*100:100)+'%';G2.append(i);const s=el('div',undefined,'shelf');RANK.forEach((x,j)=>{const e=el('div',x[1],j>g?'no':'');e.append(el('small',x[2]));s.append(e)});W.append(G2,s);if(g===5){const b=el('button','🏆 마스터 상장 보기');b.style.cssText='width:100%;margin-top:10px';b.onclick=award;W.append(b)}}
+$('bMute').onclick=()=>{save.mute=save.mute?0:1;store();home();sfx.tap()};$('bMove').onclick=()=>{calm=!calm;save.fx=calm?0:1;store();home();party(50)};$('pBack').onclick=()=>home();
+$('bTour').onclick=()=>{T={i:0,day:today(),res:[]};begin(0,save.lv)};
+
+/* ── 한 판 ── */
+let G=null,T=null,ck=0;                          // G {g 놀이, l 단계, fast, rnd, miss, sec, lim, n 지금, m 모두, state 'rule'|'play'|'over'}, T 한 바퀴
+const later=(f,ms)=>{const me=G,go=()=>{if(G!==me||me.state!=='play')return;if(document.hidden)return void setTimeout(go,400);f()};setTimeout(go,ms)};
+const starNow=()=>G.miss<=1?3:G.miss<=3?2:1,pts=m=>Math.max(40,100-10*m);
+const tell=(t,c)=>{$('msg').textContent=t;$('msg').className=c||''},mix=a=>{for(let i=a.length-1;i>0;i--){const j=G.rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},ri=(a,b)=>a+(G.rnd()*(b-a+1)|0);
+function stop(){clearInterval(ck);G=null}
+function head(){$('pN').textContent=G.state==='rule'?(T?`${T.i+1}/6 바퀴`:LV[G.l]):`${Math.min(G.n,G.m)}/${G.m}`;$('pSt').textContent=S3(starNow());$('pSt').setAttribute('aria-label',`지금 끝나면 별 ${starNow()}개`)}
+function miss(t){G.miss++;sfx.no();tell(t,'bad');head()}
+function begin(g,l){view('play');bits=[];stop();const fast=save.sp===1;G={g,l,fast,rnd:rng(T?T.day*31+g*7+l:Math.random()*2**31|0),miss:0,sec:0,n:0,m:1,state:'rule',lim:fast?[[14,18,18],[30,28,26],[62,38,40]][l][g]||0:0};
+  $('after').hidden=true;$('msg').hidden=true;$('clock').hidden=!G.lim;clock();head();const S=$('stage');S.textContent='';S.className='';const r=el('div',undefined,'rule');r.append(el('div',GAMES[g].e,'e'),el('h2',GAMES[g].n),el('p',GAMES[g].r[l]));r.children[1].style.margin='0';if(G.lim)r.append(el('p',`${G.lim}초 안에 끝내고 별 셋이면 왕관!`));const b=el('button','시작!','big');b.onclick=start;r.append(b);S.append(r);b.focus({preventScroll:true})}
+function start(){G.state='play';$('stage').textContent='';$('msg').hidden=false;tell(GAMES[G.g].r[G.l]);sfx.tap();let t=performance.now();ck=setInterval(()=>{const n=performance.now(),d=(n-t)/1000;t=n;if(!document.hidden){G.sec+=Math.min(d,1);clock()}},200);PLAY[G.g](G.l,$('stage'));if(G)head()}
+function clock(){if(!G.lim)return;const r=Math.ceil(G.lim-G.sec),c=$('clock');if(r<=0){G.lim=0;G.late=1;c.hidden=true;tell('왕관은 다음에 도전해요. 끝까지 천천히 해 보세요!');return}if(r===G.cr)return;G.cr=r;c.textContent=r+'초';c.className='clock'+(r<=5?' hot':'');if(r<=5&&G.state==='play')sfx.tick(r<=2)}
+// 칸 n개를 화면에 들어가는 가장 큰 크기로 놓는다
+function grid(S,n,make,cls){const d=el('div',undefined,'grid '+(cls||''));S.append(d);for(let i=0;i<n;i++){const b=el('button');make(b,i);d.append(b)}fit();return d}
+function fit(){const d=document.querySelector('#stage .grid');if(!d)return;const n=d.children.length,W=$('play').clientWidth,H=Math.max(180,innerHeight-(d.getBoundingClientRect().top+scrollY)-12),low=innerHeight<430;let best=[0,1];for(let c=2;c<=n;c++){if(n%c&&!low)continue;const r=Math.ceil(n/c),w=Math.min((W-7*(c-1))/c,(H-7*(r-1))/r,120);if(w>best[0])best=[w,c]}const w=Math.max(44,best[0]|0);d.style.setProperty('--c',w+'px');d.style.gridTemplateColumns=`repeat(${best[1]},${w}px)`;d.style.gridAutoRows=w+'px'}
+addEventListener('resize',fit);
+const wink=b=>{b.classList.add('no');later(()=>b.classList.remove('no'),450)};
+const FRUIT=['🍎','🍐','🍊'],COLOR=[['빨강','#d9302a'],['파랑','#1d66c9'],['노랑','#f5c400'],['초록','#1f8f45']];
+const PAIR=[[['꽃','별'],['산','손'],['물','불'],['곰','공'],['달','말'],['새','소'],['배','개'],['차','파']],[['봄','몸'],['별','벌'],['강','감'],['솜','솔'],['밥','밤'],['길','김'],['눈','논'],['달','닭']],[['맏','맡'],['빛','빗'],['곧','곳'],['낮','낯'],['밝','밟'],['옆','엽'],['묵','묶'],['숲','숩']]];
+const PLAY=[
+ function num(l,S){const n=[9,16,25][l],a=mix([...Array(n).keys()]);G.m=n;let w=1;grid(S,n,(b,i)=>{const v=a[i]+1;b.textContent=v;b.onclick=()=>{if(G.state!=='play'||v<w)return;if(v>w){miss(`지금은 ${w} 차례예요.`);wink(b);return}b.className='ok';w++;G.n=v;sfx.tap();head();if(v===n)done();else tell(`좋아요! 다음은 ${w}`)}})},
+ function color(l,S){const C=COLOR.slice(0,l?4:3);G.m=[6,8,10][l];let last='';const q=()=>{S.textContent='';S.className='wide';let w,k;do{w=ri(0,C.length-1);k=G.rnd()<.2?w:ri(0,C.length-1)}while(w+'/'+k===last);last=w+'/'+k;const mean=l===2&&G.rnd()<.5,ans=mean?w:k,L=el('div'),W=el('div',C[w][0],'word'),O=el('div',undefined,'opts');L.style.cssText='display:flex;flex-direction:column;align-items:center;gap:inherit;width:100%;max-width:460px';W.style.color=C[k][1];if(k===2)W.style.cssText+=';-webkit-text-stroke:5px #6b5200;paint-order:stroke fill';L.append(el('div',mean?'글자의 뜻은?':'칠해진 색은?','ask'+(mean?' b':'')),W);O.style.setProperty('--n',l?2:3);let lock=false;C.forEach((c,i)=>{const b=el('button',c[0]);b.onclick=()=>{if(lock||G.state!=='play')return;lock=true;G.n++;O.children[ans].className='ok';if(i===ans){sfx.hit(G.n-1);tell('맞아요!','good');head()}else miss(`${mean?'글자의 뜻은':'칠해진 색은'} ${ie(C[ans][0])}.`);later(()=>G.n>=G.m?done():q(),i===ans?450:1700)};O.append(b)});S.append(L,O)};q()},
+ function odd(l,S){const P=mix(PAIR[l].slice()).slice(0,5),n=[9,16,25][l];G.m=5;const q=()=>{S.textContent='';const [x,y]=G.rnd()<.5?P[G.n]:[...P[G.n]].reverse(),at=ri(0,n-1);let lock=false;grid(S,n,(b,i)=>{b.textContent=i===at?y:x;b.onclick=()=>{if(lock||G.state!=='play')return;if(i!==at){miss('그 글자는 다른 글자들과 같아요. 다시 살펴보세요.');wink(b);return}lock=true;b.className='ok';G.n++;sfx.hit(G.n-1);head();tell(`찾았어요! '${x}' 속의 '${y}'`,'good');later(()=>G.n>=G.m?done():q(),800)}})};q()},
+ function count(l,S){G.m=5;const show=[[2000,1000],[2500,1400],[3500,2000]][l][G.fast?1:0];let old=0;const q=()=>{S.textContent='';S.className='wide';const f=mix(FRUIT.slice());let a;do a=l===2?ri(2,6):l?ri(4,8):ri(2,5);while(a===old);old=a;const o=l===2?ri(2,8-a>1?8-a:2):0,slot=mix([...Array(12).keys()]).slice(0,a+o),D=el('div',undefined,'pic'),items=slot.map((s,i)=>{const e=el('i',i<a?f[0]:f[1]);e.style.left=(s%4+.5)*25+(G.rnd()-.5)*8+'%';e.style.top=((s/4|0)+.5)*33.3+(G.rnd()-.5)*8+'%';return e});
+   D.append(el('p',l===2?`${f[0]}만 세어요`:'잘 보세요…'));S.append(D);tell(l===2?`${f[0]}가 몇 개인지 세어요. 다른 과일은 세지 않아요.`.replace('🍎가','사과가').replace('🍐가','배가').replace('🍊가','귤이'):'곧 그림이 나와요. 잘 보세요.');later(()=>{D.textContent='';D.append(...items);later(()=>{D.textContent='';D.append(el('p',`${f[0]} 몇 개?`));tell('몇 개였을까요?');const lo=Math.max(1,a-ri(0,3)),O=el('div',undefined,'opts');O.style.setProperty('--n',4);let lock=false;for(let v=lo;v<lo+4;v++){const b=el('button',v+'개');b.onclick=()=>{if(lock||G.state!=='play')return;lock=true;G.n++;O.children[a-lo].className='ok';D.textContent='';D.append(...items);if(v===a){sfx.hit(G.n-1);tell(`맞아요! ${a}개였어요.`,'good');head()}else miss(`${a}개였어요. 다시 보여 드릴게요.`);later(()=>G.n>=G.m?done():q(),v===a?1100:2400)};O.append(b)}S.append(O)},show)},l===2?1500:900)};q()},
+ function signal(l,S){const n=[12,16,18][l],step=[[1700,1100],[1700,1050],[2100,1400]][l][G.fast?1:0],A=[];G.m=n;
+   if(l<2){const go=Math.round(n*.62),bad=l?['🍄','🌶️']:['🍄'];for(let i=0;i<n;i++)A.push(i<go?'🥕':bad[i%bad.length]);do mix(A);while(A[0]!=='🥕')}else{const same=mix([...Array(n-1).keys()]).slice(0,6);for(let i=0;i<n;i++)A.push(i&&same.includes(i-1)?A[i-1]:mix(FRUIT.filter(x=>x!==A[i-1]))[0])}
+   const want=i=>l<2?A[i]==='🥕':i>0&&A[i]===A[i-1],b=el('button'),x=el('span'),s=el('small',l<2?'🥕이면 여기를 눌러요':'앞과 같으면 여기를 눌러요');b.id='sig';b.append(x,s);S.append(b);let i=-1,tap=false;
+   b.onpointerdown=e=>{e.preventDefault();press()};b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}};
+   const press=()=>{if(i<0||tap||G.state!=='play')return;tap=true;if(want(i)){b.className='hit';sfx.tap();tell('좋아요!','good')}else miss(l<2?`${A[i]}일 때는 참아요.`:i?'바로 앞과 다른 과일이었어요.':'첫 과일은 보기만 해요.')};
+   const next=()=>{if(i>=0){if(want(i)&&!tap)miss(l<2?'당근을 놓쳤어요. 다음 당근을 기다려요.':'앞과 같은 과일이었어요. 다음을 잘 보세요.');G.n=i+1;head()}i++;tap=false;b.className='';if(i>=n)return done();x.textContent=A[i];later(()=>{x.textContent='';later(next,250)},step-250)};later(next,900)},
+ function seq(l,S){const n=[4,6,9][l],lens=[[2,3,4],[3,4,5],[4,5,6]][l],F=[523,587,659,698,784,880,988,1047,1175],on=G.fast?420:700;G.m=3;let a=[],at=0,lock=true,bad=0;
+   const d=grid(S,n,(b,i)=>{b.textContent='🌸🌻🌷🌼🌹🌺🍀🍁🌵'.match(/./gu)[i];b.setAttribute('aria-label',`${i+1}번째 꽃`);b.onclick=()=>{if(lock||G.state!=='play')return;[...d.children].forEach(c=>c.classList.remove('tip'));if(i!==a[at]){lock=true;bad++;miss('차례가 달라요. 다시 보여 드릴게요.');wink(b);later(play,1400);return}tone(F[i],0,.3);lit(b,220);at++;if(at===a.length){lock=true;G.n++;head();sfx.hit(G.n);tell(`${a.length}송이를 차례대로 눌렀어요!`,'good');later(()=>G.n>=G.m?done():q(),1100)}else hint()}},'seqg');
+   const lit=(b,t)=>{b.classList.add('lit');later(()=>b.classList.remove('lit'),t)},hint=()=>{if(bad>1)d.children[a[at]].classList.add('tip')};
+   const play=()=>{lock=true;at=0;tell(`잘 보세요. ${a.length}송이가 켜져요.`);a.forEach((v,i)=>later(()=>{lit(d.children[v],on);tone(F[v],0,.35)},600+i*(on+250)));later(()=>{lock=false;tell(bad>1?'이제 눌러 보세요. 초록 테두리가 다음 차례예요.':'이제 같은 차례로 눌러 보세요.');hint()},600+a.length*(on+250))};
+   const q=()=>{bad=0;a=[];while(a.length<lens[G.n]){const v=ri(0,n-1);if(v!==a[a.length-1])a.push(v)}play()};q()}];
+function done(){if(!G||G.state==='over')return;G.state='over';clearInterval(ck);const {g,l,miss:m,fast}=G,k=id(g,l),st=starNow(),secs=Math.max(1,Math.round(G.sec)),crown=fast&&st===3&&!G.late,D=GAMES[g];G.st=st;G.secs=secs;let note='';
+  save.star[k]=Math.max(starOf(g,l),st);if(crown)save.crown[k]=1;if(g<3){const b=save.best[k];if(b)note=secs<b?' · 새 기록이에요!':` · 내 기록 ${sayT(b)}`;if(!b||secs<b)save.best[k]=secs}
+  $('clock').hidden=true;$('msg').hidden=true;head();$('stage').textContent='';$('aS').hidden=true;$('aK').hidden=false;$('aM').textContent=`${D.e} ${D.n} 끝! ${'⭐'.repeat(st)}${crown?' 👑':''}`;$('aT').textContent=(m?`${m}번 틀렸어요`:'한 번도 안 틀렸어요')+` · ${sayT(secs)}${note}`;$('aH').textContent=`오늘 쓴 힘: ${D.p}`;$('aQ').textContent=D.k;$('pAgain').hidden=false;$('pAgain').parentNode.hidden=!!T;$('pAgain').onclick=()=>{T=null;begin(g,l)};
+  if(T){T.res.push([m,secs]);if(T.i<5){$('pNext').textContent=`다음: ${GAMES[T.i+1].e} ${GAMES[T.i+1].n}`;$('pNext').onclick=()=>{T.i++;begin(T.i,l)}}else{const p=T.res.reduce((a,r)=>a+pts(r[0]),0),t=T.res.reduce((a,r)=>a+r[1],0),dk=T.day+'-'+l,o=save.days[dk];T.p=p;T.t=t;if(!o||p>o[0]||p===o[0]&&t<o[1])save.days[dk]=[p,t];$('aM').textContent=`🌼 한 바퀴 끝! ${p}점`;$('aT').textContent=`600점 만점 · ${sayT(t)} 걸렸어요`;$('aS').hidden=false;$('aS').textContent='';T.res.forEach((r,i)=>{const d=el('div',`${GAMES[i].e} ${GAMES[i].n}`);d.append(el('b',pts(r[0])+'점'));$('aS').append(d)});$('aK').hidden=true;$('pAgain').parentNode.hidden=false;$('pAgain').onclick=()=>{T={i:0,day:T.day,res:[]};begin(0,l)};$('pNext').textContent='내 꽃 보러 가기';$('pNext').onclick=()=>{home();document.querySelector('.bloom').scrollIntoView({block:'center'})}}}
+  else{const nx=l<2?[g,l+1]:g<5?[g+1,0]:null;$('pNext').textContent=nx?nx[0]===g?`다음 단계: ${LV[l+1]}`:`다음 놀이: ${GAMES[g+1].e} ${GAMES[g+1].n}`:'내 꽃 보러 가기';$('pNext').onclick=()=>{if(!nx)return home();save.lv=nx[1];store();begin(...nx)}}
+  store();$('after').hidden=false;sfx.ok();party(60);scrollTo(0,0);const me=G;setTimeout(()=>{if(G!==me)return;$('aM').focus({preventScroll:true});checkRank()},900)}
+async function share(txt){if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({text:txt});return 1}catch(e){if(e.name==='AbortError')return 0}}try{await navigator.clipboard.writeText(txt);return 2}catch(e){}const a=el('textarea');a.value=txt;(document.querySelector('.over:not([hidden])>div')||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok?2:3}
+$('pShare').onclick=async()=>{const x=await share(T?`🌼 순간 집중력, 오늘의 한 바퀴 (${LV[G.l]})\n${T.p}점! ${sayT(T.t)} 걸렸어요.\n오늘은 누구나 같은 문제예요. 같이 해 봐요!\n${HOME}`:`${GAMES[G.g].e} 순간 집중력 「${GAMES[G.g].n}」 ${LV[G.l]}\n${'⭐'.repeat(G.st)} ${sayT(G.secs)} 만에 끝냈어요!\n${HOME}`);if(x)say(['','보냈어요','복사했어요. 카톡에 붙여 넣으세요.','복사하지 못했어요. 화면을 사진으로 찍어 보내 주세요.'][x])};
+
+/* ── 마스터 상장 ── */
+const cert=el('canvas');cert.width=1200;cert.height=850;
+function paint(){const g=cert.getContext('2d'),F=(w,s)=>g.font=`${w} ${s}px "Noto Sans KR","Malgun Gothic",sans-serif`,T=(s,y)=>g.fillText(s,600,y);g.fillStyle='#fffaf0';g.fillRect(0,0,1200,850);g.strokeStyle='#3b2a22';g.lineWidth=16;g.strokeRect(30,30,1140,790);g.strokeStyle='#4f8f4a';g.lineWidth=5;g.strokeRect(54,54,1092,742);
+  g.textAlign='center';g.fillStyle='#3b2a22';F(900,86);T('상  장',170);g.fillStyle='#c93a25';F(900,44);T('🏆 순간 집중력 마스터',246);g.fillStyle='#3b2a22';F(900,70);T((save.who||'').trim()||'이름',352);g.beginPath();g.lineWidth=5;g.moveTo(370,380);g.lineTo(830,380);g.stroke();F(500,36);['위 사람은 맑은 눈과 차분한 마음으로','여섯 꽃잎의 집중력 꽃을 활짝 피웠기에','순간 집중력 마스터로 뽑아 이 상장을 드립니다.'].forEach((s,i)=>T(s,450+i*54));F(500,32);T(save.master||'',640);F(900,38);T('오호라 놀이터',704);F(500,27);T('코딩하는그랜파와 글로',748);$('aImg').src=cert.toDataURL('image/png')}
+function award(){$('aName').value=save.who;$('award').hidden=false;paint();$('aName').focus()}
+$('aName').oninput=()=>{save.who=$('aName').value;store();paint()};$('aX').onclick=()=>$('award').hidden=true;
+$('aSave').onclick=()=>{if(!save.who.trim()){$('aName').focus();return}cert.toBlob(b=>{const a=el('a');a.href=URL.createObjectURL(b);a.download='순간 집중력_마스터상장.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+if(self===top&&live)$('toSite').hidden=false;
+home();
+</script>
+</body>
+</html>
