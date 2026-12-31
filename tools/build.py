@@ -49,12 +49,19 @@ FOOT = '''<footer class="site">
 '''
 
 
+def find_desc(it):
+    """검색에 보이는 소개말. find는 사람들이 검색하는 말 (예: 무료 미로 게임)"""
+    d = it['desc']
+    if not it.get('find'): return d
+    return d + ('' if d[-1] in '.!?' else '.') + f" 설치 없이 바로 하는 {it['find']}."
+
+
 def info_page(it):
     room = rooms[it['room']]
     up = '../'
     others = [o for o in reg['items'] if o['id'] != it['id']]
-    out = HEAD.format(title=f"{it['title']} · 하는 법과 소개 | {site['name']}",
-                      desc=e(it['desc']), canon=f"{site['url']}/info/{it['id']}.html", up=up)
+    out = HEAD.format(title=e(f"{it['title']} · {it['find']} | {site['name']}") if it.get('find') else e(f"{it['title']} · 하는 법과 소개 | {site['name']}"),
+                      desc=e(find_desc(it)), canon=f"{site['url']}/info/{it['id']}.html", up=up)
     out += f'''<main class="page">
   <section class="hero" style="background:linear-gradient(135deg,{it['color']}22,{it['color']}55)">
     <div class="emo" aria-hidden="true">{e(it['emoji'])}</div>
