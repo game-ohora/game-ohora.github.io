@@ -279,7 +279,7 @@ function pearls(x,y,n,v=1,gold=0){for(let i=0;i<n&&G.P.length<170;i++){const a=-
 function popped(e,w){const g=G,right=e.w===w||w===3;e.dead=1;g.wash++;g.combo++;g.ct=g.lv?2.6:3.6;g.best=Math.max(g.best,g.combo);g.joy=.6;const m=mult(),big=e.ty==='tank'||e.ty==='puff';add((right?100:50)*(big?2:1),e.x,e.y-16,Math.min(34,18+m*2),right?WC[e.w]:'#fff');spark(e.x,e.y,WC[e.w],big?16:10,170);ring(e.x,e.y,WC[e.w],big?70:46);pearls(e.x,e.y,big?6:right?3:2);sweep(190+Math.min(g.combo,24)*22,700+g.combo*18,.12,.11,'triangle');if(big)thud(.25);
   if(e.art&&e.ty!=='puff'&&g.gone.length<12)g.gone.push({x:e.x,y:e.y,art:e.art,a:0,s:e.x<g.W/2?-1:1,z:e.z});
   if([10,20,30,50,70,100].includes(g.combo)){word(g.W/2,g.H*.3,`${g.combo}마리 연속! ×${m}`,'#ffe14d',34,1.5);[0,4,7,12].forEach((k,i)=>tone(mf(74+k),i*.06,.3,.1,'triangle'))}
-  if(e.ty==='puff'){g.stop=.05;g.shake=Math.max(g.shake,9);thud(.5,110);ring(e.x,e.y,'#ffb02e',130);ring(e.x,e.y,'#fff',90);spark(e.x,e.y,'#ffb02e',26,280);let n=0;for(const q of g.E)if(!q.dead&&q.t>0&&far(q,e)<112){n++;q.chain=.09+RN()*.12}for(const b of g.B)if(far(b,e)<112)b.x0=1;if(g.boss&&far(g.boss,e)<150)harm(16,3);if(n>1)word(e.x,e.y-40,'콰광! 줄줄이 팡!','#ffb02e',28)}}
+  if(e.ty==='puff'){g.stop=.05;g.shake=Math.max(g.shake,9);thud(.5,110);ring(e.x,e.y,'#ffb02e',130);ring(e.x,e.y,'#fff',90);spark(e.x,e.y,'#ffb02e',26,280);let n=0,p=0;for(const q of g.E)if(!q.dead&&q.t>0&&far(q,e)<112){n++;if(q.ty==='puff')p++;q.chain=.09+RN()*.12}for(const b of g.B)if(far(b,e)<112)b.x0=1;if(g.boss&&far(g.boss,e)<150)harm(16,3);if(n)word(e.x,e.y-40,p?'콰광! 줄줄이!':'펑!','#ffb02e',28)}}
 const DM=[3,4,1.5];
 function strike(e,d,w){if(e.dead||e.t<0||e.y<4)return;const k=w===3?3:e.w===w?2.6:1;e.hp-=d*k;e.fl=.09;if(k>1&&w<3&&!e.say&&e.H>6){e.say=1;word(e.x,e.y-26,'약점!',WC[w],16,.6)}if(e.hp<=0)popped(e,w)}
 function harm(d,w){const b=G.boss;if(!b||b.dead||b.in>0)return;const k=w===3?1.4:b.w===w?2.3:.8;d*=k*[1,1.9,1.75,1][w];b.hp-=d;b.fl=.08;b.ac=(b.ac||0)+d;if(b.ac>14){b.ac-=14;pearls(b.x+(RN()-.5)*90,b.y+20,k>1?2:1,.8);add(k>1?60:20)}if(k>1&&!(b.say>0)&&w<3){b.say=1.3;word(b.x+(RN()-.5)*80,b.y-50,'약점 명중!',WC[w],22,.8)}if(b.hp<=0)beaten()}
@@ -295,7 +295,7 @@ function wave(g){const n=g.wn++,first=g.i===0&&g.f===1&&n<3;let w=first?[0,1,2][
   if(pat==='arc')for(let k=0;k<12+(g.df>>1);k++)put({hp:5,r:18,z:.46,t:-(k>>1)*.42,s:k%2?1:-1});
   if(pat==='wheel'){const m=8;for(let k=0;k<m;k++)put({hp:9,t:-.2,q:k*TAU/m,R:56,c:0,s:pick([1])})}
   if(pat==='twin')for(const c of [-1,1])for(let k=0;k<5;k++)put({hp:9,t:c>0?-1.2:0,q:k*TAU/5,R:42,c,s:c});
-  if((g.df>=1&&n%2)||n===g.d.k-1)put({ty:'puff',art:'puff',pat:'float',hp:7,r:25,z:.56,w,u:RN()*1.2-.6,t:-1.4});
+  if((g.df>=1&&n%2)||n===g.d.k-1){const m=g.df>=3?3:2,u=RN()*.8-.4;for(let k=0;k<m;k++)put({ty:'puff',art:'puff',pat:'float',hp:7,r:25,z:.56,w,u:u+(k-(m-1)/2)*80/(hw-26),t:-1.4-(k%2)*.7})}
   if(first){const b=$('bar').children[w];g.tip=w;word(g.W/2,g.H*.36,[`⚡ 노란 테두리는 번개!`,`🌊 파란 테두리는 파도!`,`🌀 보라 테두리는 소용돌이!`][w],WC[w],26,2.8);if(b)g.tipt=6}
   if(n===1||n===4||(g.d.one&&n===2))drop('up');if(g.d.one&&n===3&&g.f%2===0)drop('heart')}
 function drop(k){G.V2.push({k,x:G.W/2+(RN()-.5)*G.cw*.6,y:-30,a:0})}
@@ -344,7 +344,7 @@ function update(dt){const g=G;g.beat+=dt*bpm()/60;g.scr+=dt*(g.boss?1.7:1);
   // 대해일
   const T=g.tide;if(T){T.y-=dt*760;for(const b of g.B)if(b.y>T.y-20)b.x0=1;for(const e of g.E)if(!e.dead&&e.t>0&&!T.hit.has(e)&&e.y>T.y){T.hit.add(e);strike(e,34,3)}if(g.boss&&!T.hit.has(g.boss)&&g.boss.y>T.y){T.hit.add(g.boss);harm(g.boss.H*.17/1.4,3)}if(T.y<-60)g.tide=null}
   // 물든 친구들
-  for(const e of g.E){e.t+=dt;e.fl-=dt;if(e.t<0)continue;if(e.chain!==undefined&&(e.chain-=dt)<=0&&!e.dead){delete e.chain;strike(e,g.clear?99:12,3);if(e.dead)continue}place(e,g,dt);if(g.clear)continue;if((e.sh-=dt)<=0&&e.y>20&&e.y<g.H*.52&&e.ty!=='puff'){e.sh=Math.max(1,(g.lv?2:4)+RN()*2.5-g.df*.14);if(RN()<(e.ty==='tank'?1:Math.min(.95,(g.lv?.68:.44)+g.df*.02)))ink(e.x,e.y+12,aimAt(e.x,e.y),shotV(g),7.5)}if(far(e,g)<e.r+12){hurt('물든 친구와 부딪쳤어요');if(e.ty!=='tank')e.chain=0}}
+  for(const e of g.E){e.t+=dt;e.fl-=dt;if(e.t<0)continue;if(e.chain!==undefined&&(e.chain-=dt)<=0&&!e.dead){delete e.chain;strike(e,g.clear||e.ty==='puff'?999:12,3);if(e.dead)continue}place(e,g,dt);if(g.clear)continue;if((e.sh-=dt)<=0&&e.y>20&&e.y<g.H*.52&&e.ty!=='puff'){e.sh=Math.max(1,(g.lv?2:4)+RN()*2.5-g.df*.14);if(RN()<(e.ty==='tank'?1:Math.min(.95,(g.lv?.68:.44)+g.df*.02)))ink(e.x,e.y+12,aimAt(e.x,e.y),shotV(g),7.5)}if(far(e,g)<e.r+12){hurt('물든 친구와 부딪쳤어요');if(e.ty!=='tank')e.chain=0}}
   g.E=g.E.filter(e=>!e.dead&&e.y<g.H+70&&e.t<30);
   for(const b of g.B){b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=dt;if(b.x<-30||b.x>g.W+30||b.y<-40||b.y>g.H+30||b.a>12)b.x0=1;else if(!b.x0&&Math.hypot(b.x-g.x,b.y-g.y)<b.r+9){b.x0=1;hurt('먹물에 맞았어요')}}g.B=g.B.filter(b=>!b.x0);
   for(const m of g.beams){m.t+=dt;if(m.t>0&&!m.s){m.s=1;g.shake=Math.max(g.shake,7);thud(.35)}if(m.t>.08&&m.t<.62&&Math.abs(m.x-g.x)<m.w+8)hurt(LEG[g.bi][1]+'에 맞았어요')}g.beams=g.beams.filter(m=>m.t<.85);
